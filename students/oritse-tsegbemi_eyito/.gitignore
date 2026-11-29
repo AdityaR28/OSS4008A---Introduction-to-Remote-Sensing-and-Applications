@@ -8,3 +8,6 @@ data/raw/
 data/images/
 data/annotations/
 results/models/mobilenet_baseline.pt
+**/.streamlit/secrets.toml
+.env
+.env.*

@@ -1,16 +1,25 @@
 # Ships and Ports in Canada
 
+
+[Open the shared dashboard](https://canada-ships-ports.streamlit.app/) · [Deployment source](https://github.com/EyitoCODE/ships-ports-dashboard)
+
 **Student:** Oritse-Tsegbemi Eyito  
 **Course:** OSS4008A - Introduction to Remote Sensing and Applications
 
-## Quick start for the November 23 demo
+## Open the dashboard
+
+Use the [public dashboard](https://canada-ships-ports.streamlit.app/) without running Colab cells. If the free host has put the app to sleep, click **Yes, get this app back up!** and allow it to start. Saved examples, facility filters, downloads, and the assistant use the hosted application.
+
+For development and reproducibility, open [Notebook 04 in Colab](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/oritse-tsegbemi_eyito/code/04_shared_dashboard.ipynb). The earlier notebook remains available for the original Colab demonstration.
+
+## Original Colab demonstration
 
 1. Open [Notebook 03 in Colab](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/oritse-tsegbemi_eyito/code/03_canada_dashboard.ipynb). Use **Runtime > Run all**. A CPU runtime is sufficient.
 2. Click **Load published demo files**. Colab retrieves the verified checkpoint and example outputs from the course repository.
 3. For the archived demo, select the July 26 Halifax or August 12 Vancouver entry under **Saved run**. The map and PNG work without Earth Engine authorization.
 4. For the live demo, set `EE_PROJECT` in the dashboard cell to a Google Cloud project you can access and click **Authorize Earth Engine**. Choose **Halifax example**, then **Load imagery** and **Detect ships**. Click a box to inspect its score. Choose **Vancouver (Pacific)** for the second case.
 
-The [current dashboard screenshot](results/dashboard_ui_preview.jpg), [bottom project bar](results/dashboard_ui_footer.jpg), and [eight-check UI report](results/dashboard_ui_checks.json) document the current interface.
+The [shared dashboard screenshot](results/shared_dashboard_preview.jpg) and [shared-app check report](results/shared_dashboard_checks.json) document the public app. The earlier [Colab screenshot](results/dashboard_ui_preview.jpg), [bottom project bar](results/dashboard_ui_footer.jpg), and [eight-check UI report](results/dashboard_ui_checks.json) preserve the original interface rehearsal.
 
 Saved evidence is available during a runtime interruption. Open the [Halifax preview](results/ships_2025-07-26_ccc66456ac88.png), [Vancouver preview](results/ships_2025-08-12_f33c2c479429.png), or [live run metadata](results/nov23_live_rehearsal.json). Predictions are experimental.
 
@@ -33,6 +42,9 @@ students/oritse-tsegbemi_eyito/
 │   ├── 01_halifax_harbour_baseline.ipynb
 │   ├── 02_ships_ports_detection.ipynb
 │   ├── 03_canada_dashboard.ipynb
+│   ├── 04_shared_dashboard.ipynb
+│   ├── app.py
+│   ├── requirements.txt
 │   └── supporting Python modules
 ├── data/
 └── results/
@@ -70,6 +82,10 @@ Implements the detection and assessment workflow:
 ### 03_canada_dashboard.ipynb
 
 Opens the current meeting dashboard with the trained detector, national references, analysis charts, map selection, and saved results. **Load published demo files** restores the verified checkpoint, example runs, and English Bay and Saint John review inputs. **Review Canadian labels** opens the unannotated Saint John scene.
+
+### 04_shared_dashboard.ipynb
+
+Develops and tests the Streamlit visitor application in Colab. It includes saved examples, the OpenRouter free-model assistant, per-visitor state, area selection, and downloadable results. Host credentials stay in private secret settings. A temporary Colab preview is available for development; the public deployment provides the sharing link.
 
 ## Data and model
 
@@ -187,6 +203,20 @@ Without a cloned repository, notebook 02 uses `/content/phase2_work/students/ori
 - Additional independent validation and higher-resolution model development are needed.
 
 ## Weekly progress log
+
+### Nov 29, 2026 | Hosted satellite connection review
+
+- **Deployment:** Confirmed the public deployment source has not changed since the previous app update. The course repository has newer work from another student; my assigned folder has no intervening edits.
+- **Live imagery:** The configured service account authenticates and retrieves scene statistics. Image download fails because `earthengine.thumbnails.create` is missing. After approval, I created and assigned the custom role `ShipsPortsImageDownloads`, containing only that permission. Hosted Halifax and Vancouver requests completed successfully with 6 and 20 predictions at confidence 0.55. Acquisition dates were July 26 and August 12, 2025. The live Halifax metadata download also passed; the recorded request ran on November 29, 2026. These are functional checks, not independent accuracy measurements.
+- **Availability:** The free host put the app to sleep after inactivity. Visitors can restart it using the displayed wake button.
+
+### Nov 23, 2026 | Meeting feedback implementation
+
+- **Feedback:** Add an AI chatbot and provide a visitor link that opens the dashboard directly.
+- **Implementation:** Added a Streamlit dashboard in `code/app.py`, a context-aware OpenRouter chat client, session-owned result exports, and `code/04_shared_dashboard.ipynb` for Colab development and preview. The app opens a saved Halifax result immediately and reuses the existing vessel detector for live analysis.
+- **Chat:** The assistant receives the displayed result summary and the visitor's conversation. Its map tools can select the Halifax or Vancouver example and filter the published facility references. The host stores the OpenRouter key. Visitors use the chat without their own keys.
+- **Hosting:** Deployed the visitor app at [canada-ships-ports.streamlit.app](https://canada-ships-ports.streamlit.app/). The owner-administered [deployment repository](https://github.com/EyitoCODE/ships-ports-dashboard) contains the public app, references, and saved results. The course project remains in this assigned folder.
+- **Verification:** Six shared-app checks passed in Colab, including session isolation, archived result integrity, map action validation, and provider error handling. Real OpenRouter requests answered the displayed ship count and acquisition date and switched the saved example. The download fallback retrieved and verified the preserved detector checkpoint. Hosted live imagery was awaiting the owner's Earth Engine service-account connection at this check.
 
 ### Nov 21, 2026 | Repository consistency
 
@@ -362,4 +392,32 @@ retrieval timestamps; research dates are not acquisition dates.
 - [Ontario imagery catalogue](https://geohub.lio.gov.on.ca/maps/lio::ontario-imagery-web-map-service-oiwms/about)
 - [Open Government Licence Ontario](https://www.ontario.ca/page/open-government-licence-ontario)
 - [SMDG terminal reference records](https://github.com/smdg-org/Terminal-Code-List/blob/master/SMDG%20Terminal%20Code%20List.csv)
+
+## Shared dashboard and AI assistant
+
+The visitor application starts at `code/app.py`. Notebook 04 develops and tests it in Google Colab. It opens the saved Halifax example immediately, with the national facility inventory, map filters, archived predictions, and downloads. The AI assistant can explain the current run, switch examples, and filter port references.
+
+The selected chatbot route is `openrouter/free`. Requests use the host's server-side API key and the current dashboard summary. Chat conversations remain in the visitor's session. Free-model availability and usage limits can interrupt responses. The client reports these interruptions and keeps the map available. [OpenRouter free router](https://openrouter.ai/docs/guides/routing/routers/free-router), [usage limits](https://openrouter.ai/docs/api_reference/limits)
+
+### Deploy on Streamlit Community Cloud
+
+1. Sign into [Streamlit Community Cloud](https://share.streamlit.io/) using the GitHub account with access to the course repository.
+2. Use the owner-administered deployment repository `EyitoCODE/ships-ports-dashboard`, branch `main`. Streamlit requires repository admin access, so the shared course repository is maintained as the coursework source.
+3. Set the deployment entry point to `code/app.py`. Its sibling `requirements.txt` declares the Python dependencies, including CPU PyTorch. Mirror reviewed app changes from this assigned folder into the deployment repository.
+4. Select a Python version supported by the pinned CPU dependencies. The existing deployment successfully loaded the checkpoint under Python 3.14; do not change its runtime without retesting.
+5. Add the `OPENROUTER_API_KEY` app secret. The application uses `openrouter/free` and has no paid-model fallback.
+6. For unattended live satellite analysis, add `EE_PROJECT` and `EE_SERVICE_ACCOUNT_JSON` as app secrets. Use a service account with Earth Engine Resource Viewer and Service Usage Consumer roles on the Earth Engine project. Image downloads also require `earthengine.thumbnails.create`; the deployed service account has the minimal custom role `ShipsPortsImageDownloads` for this permission. Google currently marks this custom-role permission as Testing. The host configures this access once. The hosted live connection has been verified for Halifax and Vancouver. Saved demonstrations remain available when an external service is interrupted.
+7. Deploy and set the app's audience to public. Test the returned `streamlit.app` link as a visitor. Verify the saved examples, chat, map tools, and downloads.
+
+Use this format in Streamlit's private secret editor. The complete downloaded JSON object belongs between the triple single quotes. Preserve its contents, including backslash escape sequences. Replace the placeholder there and retain the existing OpenRouter key.
+
+```toml
+OPENROUTER_API_KEY = "your key"
+EE_PROJECT = "fluent-edition-509318-a6"
+EE_SERVICE_ACCOUNT_JSON = '''
+PASTE_THE_ENTIRE_DOWNLOADED_JSON_FILE_HERE
+'''
+```
+
+Notebook 04 can expose the running Colab app through a temporary Cloudflare preview link. That preview depends on the Colab session. The deployed Streamlit URL is the stable sharing route. [Streamlit deployment](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app), [secret management](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management), [Earth Engine service accounts](https://developers.google.com/earth-engine/guides/service_account)
 
