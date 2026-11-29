@@ -1,0 +1,118 @@
+{
+  "generated_utc": "2026-11-29T19:36:48.550722+00:00",
+  "runtime": "Google Colab",
+  "python": "3.13.18",
+  "checks": {
+    "run": 21,
+    "failures": 0,
+    "errors": 0,
+    "environment": "Google Colab",
+    "generated_utc": "2026-11-29T19:36:38.972774+00:00"
+  },
+  "source_benchmark": {
+    "images": 399,
+    "ground_truth_boxes": 89,
+    "ap_50_95": 0.1038803267361191,
+    "ap_50": 0.24344639699439696,
+    "precision_at_threshold": 0.391304347826087,
+    "recall_at_threshold": 0.30337078651685395,
+    "score_threshold": 0.3,
+    "iou_threshold": 0.5,
+    "true_positives": 27,
+    "false_positives": 42,
+    "false_negatives": 62,
+    "seconds": 6.665149738999844,
+    "partition": "test",
+    "selection": "best validation AP50",
+    "epochs": 20,
+    "training_images": 1028,
+    "validation_best_ap50": 0.6275918894519639,
+    "dataset": "https://doi.org/10.5281/zenodo.15571607",
+    "seed": 42,
+    "architecture": "resnet18",
+    "canadian_accuracy_measured": false,
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130"
+  },
+  "checkpoint_sha256": "aa57b80886d48b592209a09e65cbd6b1b657585add4d7dd11f76867268201721",
+  "english_bay_reproduction": {
+    "true_positives": 6,
+    "false_positives": 4,
+    "false_negatives": 0,
+    "precision": 0.6,
+    "recall": 1.0,
+    "matches": [
+      {
+        "prediction": 0,
+        "label": 3,
+        "iou": 0.8672968003556047
+      },
+      {
+        "prediction": 1,
+        "label": 5,
+        "iou": 0.9198338971689102
+      },
+      {
+        "prediction": 2,
+        "label": 0,
+        "iou": 0.7853543065513667
+      },
+      {
+        "prediction": 3,
+        "label": 4,
+        "iou": 0.7495431496948335
+      },
+      {
+        "prediction": 4,
+        "label": 2,
+        "iou": 0.570775393952899
+      },
+      {
+        "prediction": 5,
+        "label": 1,
+        "iou": 0.7361919264187388
+      }
+    ],
+    "scene": "COPERNICUS/S2_HARMONIZED/20250810T191909_20250810T192442_T10UDV",
+    "reference_boxes": 6,
+    "score_threshold": 0.55,
+    "iou_threshold": 0.5,
+    "labels_sha256": "a35111234e701890f26166a6e2687f5587ae3ac738b91f185b3c0b55ab9b1026",
+    "image_sha256": "1db4566d665db38a9f05a779fc965a2d2b8dd86d9111d7bed8730cd5e851f7c7",
+    "scope": "Reproduction of one exploratory visual-reference scene; independent review pending",
+    "independent_accuracy": false
+  },
+  "archive_checks": {
+    "Halifax": {
+      "stem": "ships_2025-07-26_ccc66456ac88",
+      "predictions": 6,
+      "acquired_utc": "2025-07-26T15:20:32.404000+00:00",
+      "threshold": 0.55,
+      "source_scene": "COPERNICUS/S2_HARMONIZED/20250726T151649_20250726T151759_T20TMQ",
+      "clear_pixel_fraction": 0.9999872902897814,
+      "status": "four archived export types agree",
+      "accuracy_measured": false
+    },
+    "Vancouver": {
+      "stem": "ships_2025-08-12_f33c2c479429",
+      "predictions": 20,
+      "acquired_utc": "2025-08-12T19:21:17.741000+00:00",
+      "threshold": 0.55,
+      "source_scene": "COPERNICUS/S2_HARMONIZED/20250812T190931_20250812T191308_T10UDV",
+      "clear_pixel_fraction": 0.9994259632616488,
+      "status": "four archived export types agree",
+      "accuracy_measured": false
+    }
+  },
+  "canadian_national_accuracy_measured": false,
+  "independent_annotation_review": "pending",
+  "class_host_integration": "handoff prepared; external host not supplied",
+  "packages": {
+    "torch": "2.14.1+cpu",
+    "torchvision": "0.29.1+cpu",
+    "streamlit": "1.67.0",
+    "earthengine-api": "1.7.39",
+    "rasterio": "1.5.2",
+    "reportlab": "5.1.0"
+  }
+}

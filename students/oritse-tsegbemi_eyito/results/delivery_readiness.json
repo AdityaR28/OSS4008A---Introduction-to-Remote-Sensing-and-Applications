@@ -1,0 +1,45 @@
+{
+  "checked_date": "2026-11-29",
+  "target_meeting": "2026-12-07",
+  "fully_complete": false,
+  "software_checks": {
+    "run": 21,
+    "failures": 0,
+    "errors": 0,
+    "environment": "Google Colab",
+    "generated_utc": "2026-11-29T19:36:38.972774+00:00"
+  },
+  "completed": [
+    "Public Streamlit map and OpenRouter free-model chat",
+    "Hosted Halifax and Vancouver live detection checks",
+    "Colab assessment and source/pilot provenance checks",
+    "Case-study report and printable A3 poster",
+    "User manual, demo runbook and maintenance roadmap",
+    "Licence and attribution notice without selecting an instructor-reserved project licence",
+    "Blank independent review workflow, draft preservation and scoring gate",
+    "Class-host integration manifest"
+  ],
+  "remaining": [
+    {
+      "item": "Independent Canadian annotation review and scoring",
+      "owner": "Named visual reviewer",
+      "status": "Blank review copies prepared; not completed or scored"
+    },
+    {
+      "item": "Class-host integration",
+      "owner": "Class host maintainer",
+      "status": "No host URL or interface supplied; handoff prepared"
+    },
+    {
+      "item": "Port scope and final project licence",
+      "owner": "Instructor",
+      "status": "Confirmation pending"
+    },
+    {
+      "item": "Poster printing and oral rehearsal",
+      "owner": "Student",
+      "status": "Print-ready PDF and runbook prepared"
+    }
+  ],
+  "github_publication": "Published delivery files are recorded by the repository commit history."
+}

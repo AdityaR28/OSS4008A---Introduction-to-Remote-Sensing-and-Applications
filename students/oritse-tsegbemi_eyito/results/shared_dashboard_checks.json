@@ -64,5 +64,17 @@
     "assigned_folder_changes_since_6c91a64": false,
     "permission_grant": "approved, assigned and verified through two hosted live runs",
     "cold_start": "Woke from inactivity; deployment completed and both live checks passed."
+  },
+  "latest_delivery_assessment": "delivery_assessment.json",
+  "browser_followup_2026_11_29": {
+    "chat_answer": {
+      "predictions": 6,
+      "acquisition_date": "2025-07-26",
+      "model": "nvidia/nemotron-3.5-super-vl:free"
+    },
+    "preview": "shared_dashboard_preview.jpg",
+    "analysis_controls": "shared_dashboard_analysis.jpg",
+    "result_kind": "saved Halifax example",
+    "capture_date": "2026-11-29"
   }
 }
