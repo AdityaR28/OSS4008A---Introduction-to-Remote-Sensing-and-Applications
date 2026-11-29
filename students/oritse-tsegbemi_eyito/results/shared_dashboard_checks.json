@@ -1,0 +1,68 @@
+{
+  "checked_date": "2026-11-23",
+  "environment": "Google Colab CPU and Streamlit Community Cloud",
+  "public_url": "https://canada-ships-ports.streamlit.app/",
+  "deployment_repository": "https://github.com/EyitoCODE/ships-ports-dashboard",
+  "colab_notebook": "https://colab.research.google.com/drive/1Ijo5B3vDIPQQudFzppHIPovMT25Od0Vc#scrollTo=checks",
+  "tests": {
+    "passed": 6,
+    "failed": 0,
+    "scope": "Free-router requests, provider failures, allowed map actions, saved results, area constraints and session isolation",
+    "log": "test_app_startup_and_chat_navigation (__main__.SharedDashboardChecks.test_app_startup_and_chat_navigation) ... 2026-11-23 20:59:20.790 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-11-23 20:59:20.792 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-11-23 20:59:23.452 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-11-23 20:59:23.829 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-11-23 20:59:23.941 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\nok\ntest_examples_remain_immutable_and_georeferenced (__main__.SharedDashboardChecks.test_examples_remain_immutable_and_georeferenced) ... ok\ntest_free_router_and_bounded_history (__main__.SharedDashboardChecks.test_free_router_and_bounded_history) ... ok\ntest_only_defined_map_actions (__main__.SharedDashboardChecks.test_only_defined_map_actions) ... ok\ntest_provider_limits_and_malformed_response (__main__.SharedDashboardChecks.test_provider_limits_and_malformed_response) ... ok\ntest_selection_limits (__main__.SharedDashboardChecks.test_selection_limits) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 6.176s\n\nOK\n\n"
+  },
+  "live_provider_checks": {
+    "hosted_answer": {
+      "ship_count": 6,
+      "acquired_date": "2025-07-26"
+    },
+    "example_switch": "Vancouver",
+    "hosted_filter": {
+      "requested": "Yukon",
+      "references": 1,
+      "assistant_message": "Port reference filter set to Yukon."
+    },
+    "paid_fallback": false
+  },
+  "browser_checks": {
+    "saved_halifax": true,
+    "saved_vancouver": true,
+    "yukon_filter": true,
+    "csv_download": true,
+    "independent_second_session": true
+  },
+  "checkpoint_download_and_load": true,
+  "hosted_live_imagery": {
+    "checked_date": "2026-11-29",
+    "authentication": "Earth Engine service account stored privately in Streamlit",
+    "permission_fix": {
+      "role": "projects/fluent-edition-509318-a6/roles/ShipsPortsImageDownloads",
+      "added_permissions": [
+        "earthengine.thumbnails.create"
+      ],
+      "approved_and_assigned": true
+    },
+    "halifax": {
+      "detection_count": 6,
+      "acquired_utc": "2025-07-26T15:20:32.404000+00:00",
+      "run_utc": "2026-11-29T19:01:37.469930+00:00",
+      "threshold": 0.55,
+      "imagery_total_seconds": 5.360801990000027,
+      "inference_seconds": 0.9610646500000257,
+      "metadata_download": true
+    },
+    "vancouver": {
+      "detection_count": 20,
+      "acquired_utc": "2025-08-12T19:21:17.741000+00:00",
+      "threshold": 0.55,
+      "verified_in_browser": true
+    },
+    "canadian_accuracy_measured": false
+  },
+  "followup_review": {
+    "date": "2026-11-29",
+    "deployment_changes_since_c96be20": false,
+    "assigned_folder_changes_since_6c91a64": false,
+    "permission_grant": "approved, assigned and verified through two hosted live runs",
+    "cold_start": "Woke from inactivity; deployment completed and both live checks passed."
+  }
+}
