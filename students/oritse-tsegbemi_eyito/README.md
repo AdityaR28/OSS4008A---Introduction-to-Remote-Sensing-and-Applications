@@ -6,6 +6,22 @@
 **Student:** Oritse-Tsegbemi Eyito  
 **Course:** OSS4008A - Introduction to Remote Sensing and Applications
 
+## Current dashboard
+
+![Public Ships and Ports dashboard with the AI assistant and Halifax satellite predictions](results/shared_dashboard_preview.jpg)
+
+Captured November 29, 2026. The public Streamlit app shows the saved Halifax example and a live assistant response confirming six predictions from the July 26, 2025 observation. Predictions are experimental. [View the analysis controls](results/shared_dashboard_analysis.jpg).
+
+## December 7 delivery materials
+
+- [Delivery assessment notebook](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/oritse-tsegbemi_eyito/code/05_delivery_assessment.ipynb) ([versioned source](code/05_delivery_assessment.ipynb)): run in Google Colab to reproduce the checks, audit archived exports and rebuild the documents.
+- [Assessment report](results/delivery_report.pdf) and [research poster](results/delivery_poster.pdf).
+- [User manual](code/user_manual.md), [maintenance roadmap](results/maintenance_roadmap.pdf), [editable roadmap source](code/maintenance_roadmap.mmd), and [licence notice](code/license_notice.md).
+- [Demonstration runbook](code/demo_runbook.md), including an eight-minute sequence and service-interruption fallback.
+- [Class UI handoff](code/course_integration.json): public link, Python adapter contract and acceptance checks. The central class host has not been supplied.
+- [Blind annotation packet](results/annotation_review_packet.pdf): independent English Bay and Saint John review copies are available in Notebook 05. Unchecked copies are excluded from scoring and are not counted as negative examples.
+- [Machine-readable assessment](results/delivery_assessment.json) and [test log](results/delivery_test_log.txt).
+
 ## Open the dashboard
 
 Use the [public dashboard](https://canada-ships-ports.streamlit.app/) without running Colab cells. If the free host has put the app to sleep, click **Yes, get this app back up!** and allow it to start. Saved examples, facility filters, downloads, and the assistant use the hosted application.
@@ -27,7 +43,7 @@ Saved evidence is available during a runtime interruption. Open the [Halifax pre
 
 Develop a reproducible Python workflow in Google Colab to detect ships in satellite imagery and display predictions on an interactive Canadian map.
 
-**Dashboard notebook:** [03_canada_dashboard.ipynb in Colab](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/oritse-tsegbemi_eyito/code/03_canada_dashboard.ipynb).
+**Original Colab dashboard:** [03_canada_dashboard.ipynb in Colab](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/oritse-tsegbemi_eyito/code/03_canada_dashboard.ipynb).
 The standalone dashboard connects Earth Engine imagery, the existing trained vessel
 detector and an interactive Canada map. The shared course UI connection is pending.
 
@@ -43,6 +59,7 @@ students/oritse-tsegbemi_eyito/
 │   ├── 02_ships_ports_detection.ipynb
 │   ├── 03_canada_dashboard.ipynb
 │   ├── 04_shared_dashboard.ipynb
+│   ├── 05_delivery_assessment.ipynb
 │   ├── app.py
 │   ├── requirements.txt
 │   └── supporting Python modules
@@ -81,11 +98,15 @@ Implements the detection and assessment workflow:
 
 ### 03_canada_dashboard.ipynb
 
-Opens the current meeting dashboard with the trained detector, national references, analysis charts, map selection, and saved results. **Load published demo files** restores the verified checkpoint, example runs, and English Bay and Saint John review inputs. **Review Canadian labels** opens the unannotated Saint John scene.
+Opens the original Colab dashboard with the trained detector, national references, analysis charts, map selection, and saved results. **Load published demo files** restores the verified checkpoint, example runs, and English Bay and Saint John review inputs. **Review Canadian labels** opens the unannotated Saint John scene.
 
 ### 04_shared_dashboard.ipynb
 
 Develops and tests the Streamlit visitor application in Colab. It includes saved examples, the OpenRouter free-model assistant, per-visitor state, area selection, and downloadable results. Host credentials stay in private secret settings. A temporary Colab preview is available for development; the public deployment provides the sharing link.
+
+### 05_delivery_assessment.ipynb
+
+Reproduces the delivery checks and existing English Bay pilot in Colab, audits the archived exports and generates the assessment report, poster, maintenance roadmap and blind review packet. The latest run passed 21 checks. Independent English Bay and Saint John copies start blank; scoring requires checked labels saved by a named reviewer. Original pilot labels remain unchanged.
 
 ## Data and model
 
@@ -204,10 +225,18 @@ Without a cloned repository, notebook 02 uses `/content/phase2_work/students/ori
 
 ## Weekly progress log
 
+### Week of Nov 23–29, 2026 | Final delivery preparation
+
+- **Dashboard evidence:** Replaced the lead README image with the current public Streamlit dashboard and AI assistant. A fresh chat request correctly returned six Halifax predictions and the July 26, 2025 acquisition date. Added the current analysis-controls image and retained earlier Colab screenshots as historical links.
+- **Delivery package:** Added a reproducible Colab assessment, report, research poster, case-study discussion, demo runbook and maintenance plan. The report separates source-benchmark accuracy, the exploratory English Bay pilot, and Canadian functional demonstrations.
+- **Integrity:** Twenty-one checks passed in a fresh Colab session. The English Bay pilot reproduced 6 matches, 4 unmatched predictions and no missed reference boxes. Added a separate blank-copy review workflow and regression checks for preserving drafts, rejecting unchecked labels, duplicate matches, missing predictions, empty-reference interpretation and cross-file export consistency. The assessment verifies original labels and checkpoint provenance without changing them.
+- **Class UI handoff:** Added a public-link and Python-adapter manifest. No central class host or final template has been provided, so actual host integration remains unverified.
+- **Review:** Added blank, separate English Bay and Saint John review copies with draft preservation and scoring gates. Saint John remains a frozen blind review case. The independent Canadian review is pending; no new ground truth or national accuracy measurement is claimed.
+
 ### Nov 29, 2026 | Hosted satellite connection review
 
 - **Deployment:** Confirmed the public deployment source has not changed since the previous app update. The course repository has newer work from another student; my assigned folder has no intervening edits.
-- **Live imagery:** The configured service account authenticates and retrieves scene statistics. Image download fails because `earthengine.thumbnails.create` is missing. After approval, I created and assigned the custom role `ShipsPortsImageDownloads`, containing only that permission. Hosted Halifax and Vancouver requests completed successfully with 6 and 20 predictions at confidence 0.55. Acquisition dates were July 26 and August 12, 2025. The live Halifax metadata download also passed; the recorded request ran on November 29, 2026. These are functional checks, not independent accuracy measurements.
+- **Live imagery:** The configured service account authenticates and retrieves scene statistics. Image download initially failed because `earthengine.thumbnails.create` was missing. After approval, I created and assigned the custom role `ShipsPortsImageDownloads`, containing only that permission. Hosted Halifax and Vancouver requests completed successfully with 6 and 20 predictions at confidence 0.55. Acquisition dates were July 26 and August 12, 2025. The live Halifax metadata download also passed; the recorded request ran on November 29, 2026. These are functional checks, not independent accuracy measurements.
 - **Availability:** The free host put the app to sleep after inactivity. Visitors can restart it using the displayed wake button.
 
 ### Nov 23, 2026 | Meeting feedback implementation
@@ -265,13 +294,9 @@ Review the [unmarked scene](data/canadian_pilot/english_bay_pilot.png) first. Dr
 - **Problems and fixes:** Earth Engine authorization failed initially and succeeded on retry. Five Colab dashboard checks passed. The November 9 Halifax demo produced six experimental predictions at a confidence threshold of 0.55. Three Hamilton candidate boxes were saved as a draft and still need review.
 - **Next:** Rerun the live demo for November 23, review Canadian ship labels, measure performance on separate Canadian scenes and confirm the shared dashboard interface.
 
-**Canada overview**
+**Historical Canada overview (Nov 9–15):** [Original Colab screenshot](results/canada_dashboard_preview.png).
 
-![Colab dashboard showing port and marina reference points across Canada](results/canada_dashboard_preview.png)
-
-**Halifax inference demo**
-
-![Colab dashboard showing six experimental ship predictions in Halifax Harbour](results/earth_engine_authorization_retry.png)
+**Historical Halifax inference demo (Nov 9–15):** [Original Colab screenshot](results/earth_engine_authorization_retry.png).
 
 ### Week of Nov 2–8, 2026
 
@@ -328,9 +353,7 @@ still needs instructor clarification if detected port boundaries are expected.
 
 `create_project_view(project, model, device, metrics)` returns the complete view
 and controls for a project button to load. `DetectionRequest` and
-`run_detection` define a proposed Python backend contract. There is no assumed
-shared-dashboard framework, HTTP deployment or public tunnel. Aditya's host must
-agree on the interface before Phase III can be marked complete.
+`run_detection` define a proposed Python backend contract. The Python adapter does not impose a central hosting framework. The separate public Streamlit deployment is available above; the class host interface remains unconfirmed.
 
 ## Course milestones and implementation plan
 
@@ -350,7 +373,7 @@ Next: obtain independent review of additional Canadian scenes, freeze evaluation
 splits, and measure performance by region, scene and vessel size. Keep aerial
 modelling separate from 10 m Sentinel-2. Fine-tune with the training split and
 select the model and threshold using validation before evaluating the reserved
-test scenes. The final assessment, poster and maintenance plan remain delivery work.
+test scenes. The assessment report, poster, manual and maintenance roadmap are now prepared above. Independent Canadian review, class-host integration, instructor scope/licence confirmation and poster printing remain pending.
 
 ## Source provenance for the national continuation
 
