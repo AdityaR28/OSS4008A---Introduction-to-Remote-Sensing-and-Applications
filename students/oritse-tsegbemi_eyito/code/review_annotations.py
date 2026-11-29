@@ -6,11 +6,12 @@ from IPython.display import display, clear_output
 from PIL import Image, ImageDraw
 
 
-def annotation_review(project):
+def annotation_review(project, folders=None, include_pilot=True):
     root = Path(project)
-    choices = sorted((root/'data/canadian_review').glob('*.png')) + sorted((root/'data/aerial_review').glob('*.png'))
+    folders = folders or ['canadian_review', 'aerial_review']
+    choices = [p for folder in folders for p in sorted((root/'data'/folder).glob('*.png'))]
     pilot_image = root/'data/canadian_pilot/saint_john_pilot.png'
-    if pilot_image.with_suffix('.json').is_file() and pilot_image.is_file():
+    if include_pilot and pilot_image.with_suffix('.json').is_file() and pilot_image.is_file():
         choices.insert(0, pilot_image)
     if not choices:
         raise ValueError('Run the Canadian imagery cells first.')
@@ -47,7 +48,7 @@ def annotation_review(project):
         checked.value=False
         negative.value=False
         blind.value=False
-        blind.layout.display='' if Path(select.value) == pilot_image else 'none'
+        blind.layout.display='' if Path(select.value) == pilot_image or loaded.get('review_stage') == 'independent' else 'none'
         notes.value=loaded.get('review_notes','')
         show()
 
@@ -81,8 +82,8 @@ def annotation_review(project):
         from datetime import datetime,timezone
         path=Path(select.value).with_suffix('.json')
         label=json.loads(path.read_text())
-        if Path(select.value) == pilot_image:
-            prior_result = (root/'results/saint_john_pilot_metrics.json').exists()
+        if Path(select.value) == pilot_image or label.get('review_stage') == 'independent':
+            prior_result = (root/'results'/(path.stem+'_metrics.json')).exists()
             label['reviewed_before_predictions'] = bool(blind.value and not prior_result)
         history=path.parent/'review_history'
         history.mkdir(exist_ok=True)

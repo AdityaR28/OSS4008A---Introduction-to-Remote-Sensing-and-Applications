@@ -1,0 +1,16 @@
+flowchart TD
+    A[Before each demonstration: wake the app and check saved examples] --> B[Check live imagery, free chat and exports]
+    B --> C{Failure observed?}
+    C -->|Yes| D[Use saved results and inspect sanitized owner diagnostics]
+    D --> E[Reproduce the issue in Colab and add a regression check]
+    C -->|No| F[Record evidence and the weekly progress log]
+    E --> G[Run Notebook 05 and review changes inside the assigned folder]
+    G --> H[Publish reviewed course changes and mirror app files]
+    H --> B
+    F --> I[Next evaluation: independent Canadian annotation review]
+    I --> J[Freeze new geography and scenes before experiments]
+    J --> K[Train on train; select settings on validation; unlock test once]
+    K --> L[Report regional and vessel-size errors before replacing the model]
+    F --> M[Class host: supply link and Python adapter contract]
+    M --> N[Verify the maintainer's project button when the host is supplied]
+    F --> O[Instructor confirms project licence and port-detection scope]
