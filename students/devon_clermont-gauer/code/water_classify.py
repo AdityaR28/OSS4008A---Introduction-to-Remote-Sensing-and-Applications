@@ -10,6 +10,8 @@ a lake, river or pond, using its size and shape:
         a river is about the same width along its length (~1-2), while a lake with
         long bays has a wide open core and narrow arms (often 8+).
     Both are needed: a lake with long bays is elongated but not evenly narrow.
+    A river must also be narrow in absolute terms (typical width <= 300 m): long, narrow
+    glacial lakes have the same shape as a river but are much wider than most rivers.
   - Pond:  compact (not a river) and smaller than 2 ha (Biggs et al., 2005).
   - Lake:  compact and 2 ha or larger.
 
@@ -35,6 +37,7 @@ COLORS = {LAKE: (30, 110, 255),      # blue
 POND_MAX_M2 = 20_000       # ponds are under 2 ha (20,000 m²)
 RIVER_ELONGATION = 10      # elongation at or above this can be a river...
 RIVER_WIDTH_RATIO = 4      # ...if its widest point is at most this many times its typical width
+RIVER_MAX_WIDTH_M = 300    # ...and its typical width is at most this many metres
 MAX_RES_M = 20             # only classify at 10-20 m resolution
 MIN_PIXELS = 3             # ignore specks smaller than this (likely noise)
 
@@ -84,6 +87,7 @@ def classify_water(water, res):
     outline_of = np.zeros(n + 1, int)                                # which filled outline each body is in
     outline_of[bodies[water]] = outlines[water]
     elongation, width_ratio = f_elong[outline_of], f_ratio[outline_of]
+    typical_width_m = w_med[outline_of] * res
 
     # Bodies cut off by the edge of the scanned area (only partly visible)
     on_edge = np.zeros(n + 1, bool)
@@ -93,7 +97,8 @@ def classify_water(water, res):
 
     # 3. Apply the rules to every body
     is_body = (np.arange(n + 1) > 0) & (area_px >= MIN_PIXELS)
-    river = is_body & (elongation >= RIVER_ELONGATION) & (width_ratio <= RIVER_WIDTH_RATIO)
+    river = (is_body & (elongation >= RIVER_ELONGATION) & (width_ratio <= RIVER_WIDTH_RATIO)
+             & (typical_width_m <= RIVER_MAX_WIDTH_M))
     pond = is_body & ~river & (area_m2 < POND_MAX_M2)
     lake = is_body & ~river & ~pond
 
