@@ -3,8 +3,8 @@
 **Course:** OSS4008A – Introduction to Remote Sensing and Applications (Carleton University)
 **Owner:** Nifemi Ogunmeru (individual project, no group work)
 **Instructor:** M. Hamed Mozaffari | **Research Assistant (progress reviews):** Aditya Rawal
-**Version:** 1.7 (draft) | **Date:** 2026-11-30
-**Status:** Draft. Scope items marked **[TO CONFIRM]** must be validated with the RA at the Oct 19 meeting.
+**Version:** 1.8 (final delivery) | **Date:** 2026-12-01
+**Status:** Final delivery version (Dec 7). Items once marked **[TO CONFIRM]** were settled at the reviews unless noted.
 
 ---
 
@@ -53,6 +53,11 @@ The project is graded by the instructor's discretion (up to 15% of the final gra
 | 2026-11-30 | **Detector version 2** (notebook 05): all 231 plane-free chips in training + hard-negative mining (15 chips that fooled version 1, shown 3×); same test chips as version 1 | Unseen airports at confidence 0.7: false alarms 18 → 7, recall 1.00 → 0.98, F1 0.82 → 0.91. Dashboard switched to version 2 |
 | 2026-11-30 | Brightness-based **shadow check rejected** | Some real planes are darker than their surroundings; a cut-off keeping 99% of real planes (−59) removed no false alarms on the unseen airports and one real plane on the held-out chips |
 | 2026-11-30 | Model work frozen for the final delivery; residential rooftops as extra negatives recorded as a future improvement | One week left for case studies, user manual, poster and maintenance map |
+| 2026-12-01 | Final-delivery requirements (RA, Dec 1): one folder with Colab code, README, final report (summary + user manual + case studies, with screenshots), maintenance map, printed poster; UI must open in a new tab and have filters (reference: Windy.com) and a time slider if the project has a history | Drives the last week's work |
+| 2026-12-01 | Dashboard extras: English/French switch for the whole page and assistant; **Detect planes in view** button (runs the AI on the visible area) | Chosen by me as the novel ideas for the top grade (the brief lists multi-language as a novel idea) |
+| 2026-12-01 | **Filters** above the map: airport type, province/territory (flies there), scheduled passenger service only (295 facilities) | RA requirement; counts in the panel follow the filters |
+| 2026-12-01 | **Time slider tried and dropped**: a Sentinel-2 summer picture per year (2019–2026) was built, but its imagery did not display in the dashboard | The airport list and the Ontario imagery are each one current snapshot, so the project has no history for a slider; the requirement applies only to projects with a history |
+| 2026-12-01 | No separate slide deck for Dec 7 | Decided by me |
 
 ## 3. Goals and non-goals
 
@@ -221,17 +226,19 @@ Functionality; usefulness and user-friendliness; bugs and errors; presentation; 
 ### Mandatory rules
 Python only; Colab must run top to bottom; all code commented; deployable with minimal bugs using un-licensed data and code **[exact meaning TO CONFIRM]**; if AI is used I must understand how it works in detail and keep it as simple as possible; no ownership claim unless the instructor specifies.
 
-## 11. Current state (as of 2026-11-30)
+## 11. Current state (as of 2026-12-01)
 
 | Item | Status |
 |---|---|
-| Project folder | Course repository: `students/nifemi_ogunmeru/` (`README.md`, `code/`, `data/`, `docs/`, `results/`) |
-| `01_airports_loader_and_map.ipynb` | Rebuilt and **verified in Colab**: runs top to bottom on a fresh runtime. Map has 5 type layers, legend and click info (inspector). FR-1, FR-2, FR-3 met |
-| `data/canada_airports_clean.csv` | Regenerated from the 2026-10-18 download (2,477 rows) |
-| Course GitHub repository | Notebook 01, data, screenshots, README and PRD pushed; dashboard notebook 02 to push |
-| Dashboard (UI) | Built per the course UI draft in Streamlit; airport layers, popups, draw-a-box summary, rule-based assistant, project buttons, **AI plane detection on drawn boxes** with a confidence setting and full reset |
-| Progress 1 review (Oct 19) | Done. Project approved; RA asked for further work on airplane detection |
-| AI component | **Done:** 173 labelled training planes + 42 at 3 unseen airports; detector version 2 (unseen airports: F1 0.91, 7 false alarms vs 18 for version 1) integrated in the dashboard |
+| Project folder | Course repository: `students/nifemi_ogunmeru/` (`README.md`, `LICENSE_AND_DATA.md`, `code/`, `data/`, `docs/`, `results/`) |
+| Notebooks 01–05 | Run top to bottom in Colab; every code cell commented |
+| `data/` | Cleaned airports (2,477), chip indexes, 52 LabelMe files (215 planes) |
+| Dashboard (notebook 02) | Course UI layout; filters; English/French; popups; area summary; rule-based assistant; AI plane detection by box or *Detect planes in view*; confidence setting; full reset; opens in a new tab through a Cloudflare link |
+| AI component | Detector version 2 in the dashboard (unseen airports: 41 of 42 planes, 7 false alarms, F1 0.91) |
+| Final report | `docs/Final_Report.pdf`: summary, user manual and case studies with screenshots |
+| Maintenance map | `results/maintenance_map.png` |
+| Poster | `docs/poster.pdf`, 36 × 48 in portrait (size to confirm with the RA) |
+| Licences | `LICENSE_AND_DATA.md`; the project's own licence is set by the instructor |
 
 ## 12. Timeline
 
@@ -275,11 +282,11 @@ Other courses will compete for the same weeks, so keep buffer in the last two we
 ## 15. Open questions for the RA / instructor
 
 1. ~~Is the tiered scope (map plus an AI component on airport imagery, no full aircraft detection) acceptable?~~ **Answered Oct 19:** overall project approved, but airplane detection should be explored with higher-resolution imagery.
-2. Which UI framework and integration interface should my module follow (Flask, Streamlit, other)?
+2. ~~Which UI framework and integration interface should my module follow?~~ **Answered Nov 9:** follow the course UI draft; Streamlit accepted.
 3. What does "un-licensed data and code" mean exactly (open/permissive licences, or no licence at all)?
 4. Required structure or naming for the GitHub folder?
 5. What evidence of the AI model is expected (metrics, examples, size of dataset)?
-6. Poster size and format?
+6. Poster size and format? (Designed at 36 × 48 in portrait; still to confirm.)
 7. Should airports near the border (US side) be included for context?
 
 ## 16. Appendix A – Oct 19 meeting outline (9 minutes)
@@ -299,9 +306,12 @@ Repository: https://github.com/AdityaR28/OSS4008A---Introduction-to-Remote-Sensi
 
 ```
 students/nifemi_ogunmeru/
-├── README.md        project description and weekly progress log
+├── README.md            project description, deliverables and weekly progress log
+├── LICENSE_AND_DATA.md  licences of every dataset and library
 ├── docs/
-│   └── PRD.md       this document
+│   ├── PRD.md           this document
+│   ├── Final_Report.pdf summary + user manual + case studies
+│   └── poster.pdf       printed poster
 ├── code/            Colab notebooks (.ipynb)
 ├── data/            small datasets and CSVs
 └── results/         figures, map screenshots, outputs
