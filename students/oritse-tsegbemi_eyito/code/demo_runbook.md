@@ -18,10 +18,10 @@ Public link: https://canada-ships-ports.streamlit.app/
 | 0:45-2:00 | In Analyse, show Halifax, then Vancouver. Explain the acquisition date, 10 m pixels, confidence threshold, and prediction count. Click a red box. Counts are model outputs. |
 | 2:00-3:00 | In Ports, filter to Yukon. Explain the separate park-dock supplement and uneven facility coverage. Reset the filter. |
 | 3:00-4:00 | Ask: “How many predictions are displayed, and when was the image acquired?” Then ask “Show Halifax.” Explain that chat uses the current summary and two restricted map actions. |
-| 4:00-5:30 | Select Halifax, press Use this area, use June 1 to September 1, 2025, score 0.55, cloud maximum 30, then Detect ships. Confirm the heading says Live satellite analysis. Allow extra time for the first model load. |
+| 4:00-5:30 | Select Halifax, press Use this area, use the inclusive date slider from June 1 to August 31, 2025, score 0.55, cloud maximum 30, then Detect ships. Confirm the heading says Live satellite analysis. Allow extra time for the first model load. |
 | 5:30-6:15 | In Downloads, export the table and run details. Explain that PNG previews are convenient; GeoJSON carries geographic boxes and JSON carries provenance. |
 | 6:15-7:15 | Show source AP50 0.2434 and the exploratory English Bay 6 TP / 4 FP / 0 FN result. Explain that one visual-reference scene does not establish national accuracy. |
-| 7:15-8:00 | Show the report, reproducible notebook, and class-host handoff. Describe independent annotation review and the scope decision for port boundaries. |
+| 7:15-8:00 | Show the report, reproducible notebook, maintenance map and printed poster. Describe independent annotation review and the scope decision for port boundaries. |
 
 ## If a live service fails
 

@@ -13,7 +13,7 @@ Open **Ports**. Filter by province/territory, facility type, or a name fragment.
 ## Run a new satellite request
 
 1. In **Analyse**, choose a live analysis area and press **Use this area**, select a facility, or draw a rectangle on the map.
-2. Choose the start and end dates. The end is exclusive. For the rehearsed Halifax/Vancouver examples use June 1 to September 1, 2025.
+2. Use the Acquisition date range slider to choose the first and last dates. Both are included. For the rehearsed Halifax/Vancouver examples use June 1 to August 31, 2025. The backend converts the last day to an exclusive next-day bound.
 3. Set **Minimum confidence** and **Maximum scene cloud percentage**. The rehearsed score threshold is 0.55 and cloud limit is 30. Scene cloud percentage is not the cloud cover of the selected harbour.
 4. If needed, expand **Area coordinates** and enter west, south, east and north in decimal longitude/latitude. The request must stay within the supported Canadian map extent, at most 16 square kilometres, with sides between 100 m and 6 km.
 5. Press **Detect ships** and wait. The first request may need to load the model. A successful run changes the heading to **Live satellite analysis** and updates the dated result.

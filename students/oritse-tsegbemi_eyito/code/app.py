@@ -6,7 +6,7 @@ import logging
 import math
 import os
 import re
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 import traceback
 
@@ -172,8 +172,13 @@ with controls:
         ee_secret = setting("EE_SERVICE_ACCOUNT_JSON")
         live_enabled = bool(ee_secret) or os.environ.get("ALLOW_COLAB_AUTH") == "1"
         with st.form("live_analysis"):
-            start = st.date_input("From", date(2025, 6, 1))
-            end = st.date_input("To, exclusive", date(2025, 9, 1))
+            # The range slider controls the dates sent to Earth Engine.
+            start, last_day = st.slider(
+                "Acquisition date range", min_value=date(2015, 6, 23),
+                max_value=date.today(), value=(date(2025, 6, 1), date(2025, 8, 31)),
+                format="YYYY-MM-DD")
+            end = last_day + timedelta(days=1)
+            st.caption("Both selected dates are included in the search.")
             confidence = st.slider("Minimum confidence", .05, .95, .55, .05)
             clouds = st.slider("Maximum scene cloud percentage", 0, 100, 30)
             st.caption("Draw a rectangle on the map or edit the coordinates below. "

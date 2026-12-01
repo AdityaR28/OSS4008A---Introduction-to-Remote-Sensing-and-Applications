@@ -98,5 +98,26 @@ class SharedDashboardChecks(unittest.TestCase):
             self.assertEqual(other.session_state["messages"], [])
 
 
+    def test_date_slider_drives_live_request(self):
+        from datetime import date
+        from streamlit.testing.v1 import AppTest
+        result = load_example(PROJECT, "Halifax")
+        result["kind"] = "live"
+        result["label"] = "Live satellite analysis"
+        with patch("streamlit_folium.st_folium", return_value={}), patch.dict(
+                "os.environ", {"ALLOW_COLAB_AUTH": "1"}), patch(
+                "public_backend.load_model", return_value=(None, "cpu")), patch(
+                "public_backend.run_live", return_value=result) as live:
+            app = AppTest.from_file(str(PROJECT / "code/app.py")).run(timeout=45)
+            self.assertFalse(app.exception)
+            dates = next(widget for widget in app.slider if widget.label == "Acquisition date range")
+            dates.set_value((date(2025, 7, 1), date(2025, 7, 31)))
+            next(button for button in app.button if button.label == "Detect ships").click()
+            app.run(timeout=45)
+            self.assertFalse(app.exception)
+            self.assertEqual(live.call_count, 1)
+            self.assertEqual(live.call_args.args[4:6], ("2025-07-01", "2025-08-01"))
+            self.assertEqual(app.session_state["result"]["kind"], "live")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
