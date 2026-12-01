@@ -7,6 +7,8 @@ resolution so downloads stay a similar size (rougher: small water is missed).
 Image chunks are downloaded in parallel. The model predicts overlapping tiles that are
 blended together (no seams at tile edges), and holes inside water that are spectrally
 water (NDWI > 0) are filled, so the middle of large lakes isn't left with gaps.
+The same download also brings a lake hint: mapped lake outlines (HydroLAKES) on the same
+grid, used only to LABEL water as lake during classification (never to detect water).
 """
 import base64, io, json, math, time
 from concurrent.futures import ThreadPoolExecutor
@@ -26,6 +28,10 @@ STRIDE = 128                                   # tiles overlap by half, so every
 CHUNK = 512                                    # pixels per download request side
 WORKERS = 8                                    # download requests at once (tested: 10-12 gave no gain;
                                                # 12 exceeded the Earth Engine client's 10-connection pool)
+
+LAKES_ASSET = 'projects/sat-io/open-datasets/HydroLakes/lake_poly_v10'   # HydroLAKES (Messager et al., 2016)
+last_lake_hint = None                          # lake hint for the most recent scan (None if unavailable)
+_hint_ok = True                                # set False if the HydroLAKES asset can't be loaded
 
 _model, _mean, _std = None, None, None
 _device = 'cuda' if torch.cuda.is_available() else 'cpu'
@@ -61,11 +67,17 @@ def _s2_image(region):
             .select(BANDS).median().toInt16().unmask(0))
 
 
-def _fetch(image, x0, y_top, step, w, h):
-    """Download image pixels for the grid as a (5, h, w) array.
+def _lakes_image(region):
+    """1 inside mapped lakes (HydroLAKES), 0 elsewhere."""
+    lakes = ee.FeatureCollection(LAKES_ASSET).filterBounds(region)
+    return ee.Image(0).byte().paint(lakes, 1).rename('lake')
+
+
+def _fetch(image, x0, y_top, step, w, h, bands=BANDS):
+    """Download image pixels for the grid as a (len(bands), h, w) array.
     Chunks are requested in parallel; Earth Engine averages pixels on its side
     when the grid is coarser than 10 m."""
-    out = np.zeros((5, h, w), np.float32)
+    out = np.zeros((len(bands), h, w), np.float32)
     jobs = [(r, c) for r in range(0, h, CHUNK) for c in range(0, w, CHUNK)]
 
     def get(job):
@@ -84,7 +96,7 @@ def _fetch(image, x0, y_top, step, w, h):
                 if attempt == 3:
                     raise
                 time.sleep(2 ** attempt)
-        out[:, r:r + ch, c:c + cw] = np.stack([arr[b] for b in BANDS]).astype(np.float32)
+        out[:, r:r + ch, c:c + cw] = np.stack([arr[b] for b in bands]).astype(np.float32)
 
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         list(pool.map(get, jobs))
@@ -169,7 +181,22 @@ def detect_water_ai(region, max_km2=20000, detail_km2=400, max_res=60):
     step = res * stretch                                         # grid step in Web Mercator units
     w, h = int((x1 - x0) / step), int((y1 - y0) / step)
 
-    img = _fetch(_s2_image(region), x0, y1, step, w, h)
+    global last_lake_hint, _hint_ok
+    last_lake_hint = None
+    img = None
+    if _hint_ok:                                                 # satellite bands + lake hint in one download
+        try:
+            stack = _fetch(_s2_image(region).addBands(_lakes_image(region)), x0, y1, step, w, h,
+                           bands=BANDS + ['lake'])
+            img, last_lake_hint = stack[:5], stack[5] > 0
+        except Exception as e:
+            if 'lake' in str(e).lower() or 'asset' in str(e).lower() or 'not found' in str(e).lower():
+                _hint_ok = False                                 # HydroLAKES unavailable: carry on without it
+                print('Lake hint unavailable, classifying by shape only:', e)
+            else:
+                raise
+    if img is None:
+        img = _fetch(_s2_image(region), x0, y1, step, w, h)
     water = _predict(img)
 
     lon_w, lat_s = _from_merc(x0, y1 - h * step)
