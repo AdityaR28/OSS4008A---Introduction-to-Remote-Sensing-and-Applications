@@ -2,7 +2,20 @@
 
 **Student:** Nifemi Ogunmeru | **Course:** OSS4008A – Introduction to Remote Sensing and Applications (Carleton University)
 
-An interactive map of every active airport, heliport and seaplane base in Canada (2,477 facilities), built in Python on Google Colab, with an **AI plane detector**. A Streamlit dashboard (notebook 02) follows the course's UI draft: AI assistant on the left, interactive map on the right, project buttons at the bottom. **Draw a box around an Ontario airport and a Faster R-CNN model, fine-tuned on 173 hand-labelled planes, finds the planes in open 20 cm aerial imagery and draws them on the map.**
+An interactive map of every active airport, heliport and seaplane base in Canada (2,477 facilities), built in Python on Google Colab, with an **AI plane detector**. A Streamlit dashboard (notebook 02) follows the course's UI draft: AI assistant on the left, interactive map on the right, project buttons at the bottom. It opens in its own browser tab, has filters (airport type, province, scheduled passenger service) and switches between **English and French**. **Draw a box around an Ontario airport, or zoom in and press *Detect planes in view*, and a Faster R-CNN model, fine-tuned on 173 hand-labelled planes, finds the planes in open 20 cm aerial imagery and draws them on the map.**
+
+## Final delivery (Dec 7): where everything is
+| # | Deliverable | File |
+|---|---|---|
+| 1 | Tool code on Colab (Python only, every code cell commented, runs top to bottom) | `code/01` … `code/05` notebooks; the dashboard is `code/02_streamlit_ui.ipynb` |
+| 2 | GitHub repository with README and weekly progress log | this file |
+| 3 | Final report with screenshots: summary of what I did, user manual, case-study results | `docs/Final_Report.pdf` |
+| 4 | Maintenance and future-improvement map | `results/maintenance_map.png` |
+| 5 | Printed poster | `docs/poster.pdf` |
+| – | Licences of all data and software, disclaimer | `LICENSE_AND_DATA.md` |
+| – | Project plan and decision log | `docs/PRD.md` |
+
+**UI requirements:** opens in a new tab (Cloudflare link) ✔ · filters ✔ (type, province/territory, scheduled passenger service only) · time slider: not applicable. The airport list and the Ontario imagery are each one current snapshot, so the project has no history to slide through. A Sentinel-2 slider (one summer picture per year, 2019–2026) was built and tested, but its imagery did not display in the dashboard, so it was removed.
 
 ## Objectives
 1. Interactive map: airports by type, click for details, legend; then filters, search and summary statistics.
@@ -34,10 +47,12 @@ Datasets are primarily Canadian, as the course requires.
 
 **Dashboard (notebook 02):**
 1. Open `code/02_streamlit_ui.ipynb` in Google Colab (no Earth Engine login needed).
-2. Runtime → Run all, then click the `trycloudflare.com` link printed by the last cell. The link works while the Colab session is open.
-3. Runtime → Change runtime type → **T4 GPU** first, and allow Google Drive when asked (the trained model is loaded from Drive).
-4. Click an airport for details, draw a box (square tool) for an area summary, or ask the assistant (try `YOW`, `how many airports in ON`, `help`, `reset`).
-5. **Plane detection:** zoom in to an Ontario airport (e.g. type `YOW`), draw a box about 1 km across or smaller over the aprons, and the planes appear as red boxes. Set the confidence and click Apply.
+2. Runtime → Change runtime type → **T4 GPU**, then Runtime → Run all. Allow Google Drive when asked (the trained model is loaded from Drive).
+3. Click the `trycloudflare.com` link printed by the last cell: the dashboard opens in a new tab. The link works while the Colab session is open.
+4. Use the filters above the map (type, province, scheduled service), click an airport for details, draw a box (square tool) for an area summary, or ask the assistant (try `YOW`, `how many airports in ON`, `help`, `reset`). Switch **English / Français** at the top right or type `français`.
+5. **Plane detection:** zoom in to an Ontario airport (e.g. type `YOW`), then press **Detect planes in view**, or draw a box about 1 km across or smaller over the aprons. The planes appear as red boxes. Set the confidence and click Apply.
+
+Full instructions with screenshots: the user manual in `docs/Final_Report.pdf`.
 
 **Plane dataset and model (notebooks 03 and 04):**
 1. `code/03_plane_dataset_chips.ipynb` cuts 1024 × 1024 px chips (~215 m, 0.21 m per pixel) over the aprons of 7 Ontario airports (apron locations from OpenStreetMap) and saves them to Google Drive. The planes were then boxed by hand in LabelMe (free open-source version).
@@ -47,7 +62,8 @@ Datasets are primarily Canadian, as the course requires.
 ## Folder contents
 ```
 students/nifemi_ogunmeru/
-├── README.md                                this file: project description and weekly progress log
+├── README.md                                this file: project description, deliverables, weekly progress log
+├── LICENSE_AND_DATA.md                      licences of all data and software, disclaimer
 ├── code/01_airports_loader_and_map.ipynb    load + clean data, build the interactive map
 ├── code/02_streamlit_ui.ipynb               Streamlit dashboard (course UI draft) with AI plane detection, runs on Colab
 ├── code/03_plane_dataset_chips.ipynb        cuts the image chips for labelling
@@ -58,10 +74,16 @@ students/nifemi_ogunmeru/
 ├── data/plane_labels/                       41 LabelMe files with the 173 hand-drawn plane boxes (images stay in Google Drive)
 ├── data/plane_labels_unseen/                11 LabelMe files: 42 planes at the 3 unseen test airports (YGK, YQG, YPQ)
 ├── data/chips_index_unseen.csv              where each of the 120 unseen-airport chips is
+├── docs/Final_Report.pdf                     final report: summary, user manual, case studies (with screenshots)
+├── docs/poster.pdf                          printed poster (36 × 48 in)
 ├── docs/PRD.md                              project plan: requirements, decisions, timeline
 ├── docs/progress2_update.md                 Progress 2 update: work since Oct 19, UI status, buttons and their functions
 └── results/
-    ├── dashboard.png                      the Streamlit dashboard (overview)
+    ├── maintenance_map.png                maintenance and future-improvement map
+    ├── dashboard_filters.png              dashboard with filters: Ontario, scheduled passenger service only
+    ├── dashboard_detect_in_view.png       "Detect planes in view" at Ottawa airport (YOW)
+    ├── dashboard_french.png               the dashboard in French (popup and assistant answer)
+    ├── dashboard.png                      the Streamlit dashboard (overview, earlier version)
     ├── dashboard_popup.png                clicking an airport: details popup
     ├── dashboard_box_summary.png          drawing a box: area summary in the left panel
     ├── dashboard_yow_chat.png             assistant command "YYZ": zoom to Toronto Pearson, planes visible
@@ -128,10 +150,16 @@ On the unseen airports, version 2 cuts false alarms by 61% (18 → 7) at confide
 | Oct 19 | Progress 1: topic, objectives, datasets, tools | Done |
 | Nov 9 | Progress 2: uniform UI connection | Review done; dashboard built right after (behind schedule, caught up the same day) |
 | Nov 23 | Progress 3: AI component and testing | Done: AI integrated in the dashboard. RA feedback (false detections) addressed with version 2 (Nov 30) |
-| Dec 7 | Final delivery | Upcoming |
+| Dec 7 | Final delivery: testing and case studies | All deliverables in this folder (see the table at the top) |
 
 ## Weekly progress log
 <!-- Newest week first. Keep each week to 3–6 bullets: Done / Problems & fixes / Next. -->
+
+### Week of Nov 30 – Dec 6
+- **Done:** dashboard final version: filters above the map (airport type, province/territory, scheduled passenger service), English/French switch for the whole page and the assistant, and a **Detect planes in view** button that runs the AI on the visible map area.
+- **Done:** comments added to every code cell of notebooks 01–05; licence statement (`LICENSE_AND_DATA.md`); maintenance and future-improvement map; final report PDF (summary, user manual, case studies with screenshots); poster.
+- **Problems & fixes:** choosing Ontario with "scheduled only" crashed the map (no seaplane bases or heliports passed the filter, and an empty layer broke the popups); empty layers are now skipped. Switching language from the chat briefly showed two chat boxes; fixed by giving the boxes fixed keys. The Sentinel-2 time slider did not display its imagery and was removed (the project has no history for a slider to show).
+- **Next:** final delivery and presentation on Dec 7.
 
 ### Week of Nov 23 – 29 (and Nov 30)
 - **Done:** Progress 3 review with a live AI demo. RA feedback: tune the model so it does not detect objects that are not aircraft (at Kingston it boxed a display aircraft's shadow).
