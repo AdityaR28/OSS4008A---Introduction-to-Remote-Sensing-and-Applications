@@ -1,0 +1,442 @@
+{
+  "version": "7.11.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "plane",
+      "points": [
+        [
+          717.8816560918691,
+          548.9953336532535
+        ],
+        [
+          773.1472621401922,
+          508.82718787255516
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          695.46259237413,
+          554.2734089451897
+        ],
+        [
+          654.9602972655794,
+          595.5142291478537
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          625.1112304645835,
+          598.1427481279381
+        ],
+        [
+          579.5340424392743,
+          638.3236693064732
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          985.1542242488063,
+          341.4995787191174
+        ],
+        [
+          1022.4155462749864,
+          381.23232823162147
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          689.7896272400752,
+          205.2344696630113
+        ],
+        [
+          734.9671059618063,
+          243.1576261465894
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          749.3691102908995,
+          229.83049559687402
+        ],
+        [
+          798.8977977165953,
+          271.7213119766053
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          810.1309678864325,
+          259.6337201394643
+        ],
+        [
+          859.2869502926005,
+          298.0209219121341
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          869.8112771309632,
+          284.27577958020316
+        ],
+        [
+          917.2503072673694,
+          322.9179155641981
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          930.2460233423622,
+          315.67870195522335
+        ],
+        [
+          977.5191263056658,
+          354.2171812681468
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          885.3675042298908,
+          130.70899513328646
+        ],
+        [
+          933.4931163757924,
+          171.5891589700713
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          944.0634958458782,
+          161.15917500226132
+        ],
+        [
+          996.077571896253,
+          201.71167283434747
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          308.25520131996734,
+          368.66738021183414
+        ],
+        [
+          348.6127595859592,
+          397.9794213073529
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          382.8690326431147,
+          495.6885326906274
+        ],
+        [
+          428.15873596740073,
+          528.5537408719432
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          371.56441204465716,
+          556.7591418171156
+        ],
+        [
+          420.49862272430414,
+          593.3611538657094
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          356.2209297444376,
+          536.7168758424422
+        ],
+        [
+          316.98615299971186,
+          576.5669371668193
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          59.42055396743774,
+          184.25644404648287
+        ],
+        [
+          2.0052003603590265,
+          246.74347759601383
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          234.8263072710347,
+          416.6597304234136
+        ],
+        [
+          281.7611681892149,
+          451.3290236777017
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          167.76434255661775,
+          458.97383704314933
+        ],
+        [
+          209.86861135439858,
+          493.68734694384284
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          99.0306367108916,
+          507.0763081241069
+        ],
+        [
+          140.77711786985242,
+          543.7893590347378
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          28.137888630738075,
+          551.2360772343261
+        ],
+        [
+          75.60602678437141,
+          587.1026624140304
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          303.2612447559716,
+          606.9769739818129
+        ],
+        [
+          351.3193079420531,
+          646.2096852430561
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          237.18696364318066,
+          653.6196454865928
+        ],
+        [
+          278.09547050331014,
+          691.3381278569225
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          212.27914532768006,
+          634.4811815343352
+        ],
+        [
+          168.67988723512912,
+          669.054697554541
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "plane",
+      "points": [
+        [
+          32.859660371359496,
+          727.6152087539473
+        ],
+        [
+          75.26770823985964,
+          764.0897345720315
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "YPQ_19_148020_190168.jpg",
+  "imageData": null,
+  "imageHeight": 1024,
+  "imageWidth": 1024
+}
