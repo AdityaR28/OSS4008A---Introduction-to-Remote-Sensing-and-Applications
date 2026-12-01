@@ -3,7 +3,7 @@
 **Course:** OSS4008A – Introduction to Remote Sensing and Applications (Carleton University)
 **Owner:** Nifemi Ogunmeru (individual project, no group work)
 **Instructor:** M. Hamed Mozaffari | **Research Assistant (progress reviews):** Aditya Rawal
-**Version:** 1.6 (draft) | **Date:** 2026-11-22
+**Version:** 1.7 (draft) | **Date:** 2026-11-30
 **Status:** Draft. Scope items marked **[TO CONFIRM]** must be validated with the RA at the Oct 19 meeting.
 
 ---
@@ -48,6 +48,11 @@ The project is graded by the instructor's discretion (up to 15% of the final gra
 | 2026-11-21 | Model: **Faster R-CNN ResNet-50 FPN v2** (COCO-pretrained, torchvision), fine-tuned for one class, 20 epochs, rotations and mirrors as augmentation, 80/20 split by chip | Standard, well-documented detector with an open licence (BSD), runs on a free Colab T4 GPU. Test: precision 0.88, recall 0.97, F1 0.92, AP50 0.99 |
 | 2026-11-21 | Dashboard detection: drawn box (Ontario only, up to ~36 chips ≈ 1 km) → same chip grid as training → model → planes split across chips merged → red boxes on the map; default confidence 0.7 with an Apply button | Keeps detection fast and consistent with training; the Apply button stops rapid changes from freezing the map |
 | 2026-11-21 | `reset` and the project button reset the whole dashboard (view, drawn boxes, detections, confidence, chat) | Feedback from testing: reset only moved the map |
+| 2026-11-23 | **Progress 3 review:** AI demo accepted; RA asked to tune the model so it does not detect objects that are not aircraft (shadow of a display aircraft at Kingston) | RA feedback |
+| 2026-11-30 | Unseen-airport test set: 120 chips at Kingston (YGK), Windsor (YQG), Peterborough (YPQ), labelled by hand (42 planes); never used for training | A fair measure of false alarms on new airports |
+| 2026-11-30 | **Detector version 2** (notebook 05): all 231 plane-free chips in training + hard-negative mining (15 chips that fooled version 1, shown 3×); same test chips as version 1 | Unseen airports at confidence 0.7: false alarms 18 → 7, recall 1.00 → 0.98, F1 0.82 → 0.91. Dashboard switched to version 2 |
+| 2026-11-30 | Brightness-based **shadow check rejected** | Some real planes are darker than their surroundings; a cut-off keeping 99% of real planes (−59) removed no false alarms on the unseen airports and one real plane on the held-out chips |
+| 2026-11-30 | Model work frozen for the final delivery; residential rooftops as extra negatives recorded as a future improvement | One week left for case studies, user manual, poster and maintenance map |
 
 ## 3. Goals and non-goals
 
@@ -216,7 +221,7 @@ Functionality; usefulness and user-friendliness; bugs and errors; presentation; 
 ### Mandatory rules
 Python only; Colab must run top to bottom; all code commented; deployable with minimal bugs using un-licensed data and code **[exact meaning TO CONFIRM]**; if AI is used I must understand how it works in detail and keep it as simple as possible; no ownership claim unless the instructor specifies.
 
-## 11. Current state (as of 2026-11-22)
+## 11. Current state (as of 2026-11-30)
 
 | Item | Status |
 |---|---|
@@ -226,7 +231,7 @@ Python only; Colab must run top to bottom; all code commented; deployable with m
 | Course GitHub repository | Notebook 01, data, screenshots, README and PRD pushed; dashboard notebook 02 to push |
 | Dashboard (UI) | Built per the course UI draft in Streamlit; airport layers, popups, draw-a-box summary, rule-based assistant, project buttons, **AI plane detection on drawn boxes** with a confidence setting and full reset |
 | Progress 1 review (Oct 19) | Done. Project approved; RA asked for further work on airplane detection |
-| AI component | **Done:** 173 labelled planes, Faster R-CNN detector (F1 0.92 on held-out chips), integrated in the dashboard. Next: case studies across more Ontario airports for the final report |
+| AI component | **Done:** 173 labelled training planes + 42 at 3 unseen airports; detector version 2 (unseen airports: F1 0.91, 7 false alarms vs 18 for version 1) integrated in the dashboard |
 
 ## 12. Timeline
 
