@@ -44,9 +44,13 @@ students/devon_clermont-gauer/
 └── results/
     ├── performance/
     │   └── performance_tests.md
+    │   └── before_after_graphics_ottawa.png
+    │   └── before_after_major_river_trois_rivieres.png
+    │   └── before_after_lake_vs_river_wickstrom.png
     ├── dashboard/
     │   ├── dashboard_preview_V1.png
     │   └── dashboard_preview_V2.png
+    │   └── dashboard_preview_V3.png
     ├── baseline/
     │   ├── ndwi_vs_dynamic_world.png
     │   └── ndwi_vs_corrected_masks.png
