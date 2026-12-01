@@ -42,6 +42,7 @@ Datasets are primarily Canadian, as the course requires.
 **Plane dataset and model (notebooks 03 and 04):**
 1. `code/03_plane_dataset_chips.ipynb` cuts 1024 × 1024 px chips (~215 m, 0.21 m per pixel) over the aprons of 7 Ontario airports (apron locations from OpenStreetMap) and saves them to Google Drive. The planes were then boxed by hand in LabelMe (free open-source version).
 2. `code/04_train_plane_detector.ipynb` (T4 GPU) fine-tunes the detector and tests it on chips it never saw. The trained model (`plane_detector.pt`, ~170 MB) is too large for GitHub and stays in Google Drive; re-running notebook 04 recreates it.
+3. `code/05_reduce_false_detections.ipynb` (T4 GPU) trains **version 2** (used by the dashboard) and compares it with version 1 on the same held-out chips and on 3 airports neither model has seen. Model file: `plane_detector_v2.pt` in Google Drive. The unseen-airport chips are made with notebook 03 (`DATASET = 'unseen'`).
 
 ## Folder contents
 ```
@@ -50,10 +51,13 @@ students/nifemi_ogunmeru/
 ├── code/01_airports_loader_and_map.ipynb    load + clean data, build the interactive map
 ├── code/02_streamlit_ui.ipynb               Streamlit dashboard (course UI draft) with AI plane detection, runs on Colab
 ├── code/03_plane_dataset_chips.ipynb        cuts the image chips for labelling
-├── code/04_train_plane_detector.ipynb       trains and tests the plane detector
+├── code/04_train_plane_detector.ipynb       trains and tests the plane detector (version 1)
+├── code/05_reduce_false_detections.ipynb    version 2: fewer false detections, compared with version 1
 ├── data/canada_airports_clean.csv           cleaned table: 2,477 facilities
 ├── data/chips_index.csv                     where each of the 272 image chips is (corner coordinates)
 ├── data/plane_labels/                       41 LabelMe files with the 173 hand-drawn plane boxes (images stay in Google Drive)
+├── data/plane_labels_unseen/                11 LabelMe files: 42 planes at the 3 unseen test airports (YGK, YQG, YPQ)
+├── data/chips_index_unseen.csv              where each of the 120 unseen-airport chips is
 ├── docs/PRD.md                              project plan: requirements, decisions, timeline
 ├── docs/progress2_update.md                 Progress 2 update: work since Oct 19, UI status, buttons and their functions
 └── results/
@@ -65,7 +69,11 @@ students/nifemi_ogunmeru/
     ├── dashboard_detection_ygk.png        AI detection at Kingston, an airport not used in training
     ├── plane_detections_test.png          test chips: hand-drawn boxes (green) vs model (red)
     ├── training_loss.png                  training loss per epoch
-    ├── test_metrics.json                  test scores
+    ├── test_metrics.json                  test scores (version 1)
+    ├── v1_vs_v2_comparison.csv            version 1 vs version 2 on both test sets
+    ├── hard_negatives_v1.png              chips without planes where version 1 wrongly found one
+    ├── unseen_v1_vs_v2.png                unseen airports: version 1 (top) vs version 2 (bottom)
+    ├── shadow_check_contrast.png          brightness of real planes vs their surroundings (shadow check, rejected)
     ├── map_canada_airports.png            the national airport map
     ├── yow_aerial_planes.png              Ottawa airport (YOW) in Ontario aerial imagery (~20 cm): planes visible
     └── yow_sentinel2_vs_aerial.png        same airport in Sentinel-2 (10 m): planes not resolvable
@@ -83,7 +91,7 @@ students/nifemi_ogunmeru/
 
 **Result: 2,477 facilities** (15 large, 233 medium, 1,254 small, 525 heliports, 450 seaplane bases).
 
-## AI: plane detection (notebooks 03, 04 and the dashboard)
+## AI: plane detection (notebooks 03, 04, 05 and the dashboard)
 **Why aerial imagery:** a Boeing 737 (~40 m) is about 4 pixels in Sentinel-2 (10 m), but about 190 pixels in the Ontario imagery (0.21 m per pixel).
 
 **Dataset:** 272 chips of 1024 × 1024 px over the aprons of 7 Ontario airports (YYZ, YOW, YTZ, YHM, YKF, YXU, YOO). All chips were checked by hand in LabelMe: 41 contain planes, **173 planes** in total (YOO 70, YTZ 31, YYZ 23, YXU 20, YKF 15, YHM 7, YOW 7); chips without planes are used as "no plane" examples. A few chips have grey squares where a tile failed to download; chips with more than 25% missing were dropped.
@@ -96,19 +104,41 @@ students/nifemi_ogunmeru/
 |---|---|---|---|---|---|---|
 | 0.88 | 0.97 | 0.92 | 0.99 | 30 of 31 | 4 | 1 |
 
-**In the dashboard:** a drawn box (up to ~1 km across, Ontario only) is cut into the same 1024 px chips, the model runs on each chip, planes split across two chips are joined back into one box, and the results are drawn on the map with their confidence. At Kingston (YGK), an airport **not used in training**, it found 6 planes (average confidence 0.93).
+**Version 2: fewer false detections (notebook 05, RA feedback at Progress 3).** At the Nov 23 review the model boxed the shadow of a display aircraft at Kingston, and the RA asked to tune it so it does not detect objects that are not aircraft. Version 2 uses the same recipe with two changes: all 231 chips without planes in training (version 1 used ~60), and **hard-negative mining**: the 15 plane-free chips where version 1 still found a "plane" (runway markings, pale patches, a rooftop) are shown 3× as often. To test fairly, 120 chips from **3 airports neither model has seen** (Kingston YGK, Windsor YQG, Peterborough YPQ) were labelled by hand: 42 planes.
 
-**Limitations:** the test set is small (31 planes) and comes from the same 7 airports as the training chips, so the scores are optimistic for new airports; Oshawa (YOO) supplies 40% of the planes (mostly small private aircraft). Detection only works where open sub-metre imagery exists (Ontario). The model detects anything shaped like an aircraft from above, including static display aircraft (e.g. the jet outside London airport's terminal).
+| Test set (confidence ≥ 0.7, IoU ≥ 0.5) | Model | Planes found | False alarms | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|
+| Held-out chips (31 planes) | version 1 | 30 | 1 | 0.97 | 0.97 | 0.97 |
+| Held-out chips (31 planes) | **version 2** | 29 | **0** | 1.00 | 0.94 | 0.97 |
+| Unseen airports (42 planes) | version 1 | 42 | 18 | 0.70 | 1.00 | 0.82 |
+| Unseen airports (42 planes) | **version 2** | 41 | **7** | 0.85 | 0.98 | **0.91** |
+
+On the unseen airports, version 2 cuts false alarms by 61% (18 → 7) at confidence 0.7, and by 77% (35 → 8) at 0.5, while finding 41 of 42 planes. Full table: `results/v1_vs_v2_comparison.csv`. The dashboard uses version 2 with a default confidence of 0.7.
+
+**Tested and rejected: a shadow check.** Idea: planes are lighter than the ground around them, shadows darker, so drop boxes whose middle is darker than their surroundings. The cut-off was set from the 173 labelled planes, but some real planes are themselves darker than their surroundings (dark paint, shade), so a cut-off that keeps 99% of real planes (−59 on a 0–255 scale) lets shadows through: on the unseen airports it removed no false alarms, and on the held-out chips it removed one real plane. It is not used in the dashboard.
+
+**Remaining false alarms:** mostly rooftops in the houses next to Kingston airport; the training chips contain almost no residential streets. Adding such chips as negatives is the next improvement.
+
+**In the dashboard:** a drawn box (up to ~1 km across, Ontario only) is cut into the same 1024 px chips, the model runs on each chip, planes split across two chips are joined back into one box, and the results are drawn on the map with their confidence. At the Progress 3 demo at Kingston (YGK), version 1 found 6 boxes: 5 aircraft (including a static display aircraft) and 1 false alarm on that display aircraft's shadow, which led to version 2.
+
+**Limitations:** the test sets are small (31 and 42 planes); the held-out chips come from the same 7 airports as the training chips, so the unseen-airport results are the fairer measure; Oshawa (YOO) supplies 40% of the planes (mostly small private aircraft). Detection only works where open sub-metre imagery exists (Ontario). The model detects anything shaped like an aircraft from above, including static display aircraft (e.g. the jet outside London airport's terminal).
 ## Milestones
 | Date | Milestone | Status |
 |---|---|---|
 | Oct 19 | Progress 1: topic, objectives, datasets, tools | Done |
 | Nov 9 | Progress 2: uniform UI connection | Review done; dashboard built right after (behind schedule, caught up the same day) |
-| Nov 23 | Progress 3: AI component and testing | AI integrated in the dashboard; tested on held-out chips and an unseen airport |
+| Nov 23 | Progress 3: AI component and testing | Done: AI integrated in the dashboard. RA feedback (false detections) addressed with version 2 (Nov 30) |
 | Dec 7 | Final delivery | Upcoming |
 
 ## Weekly progress log
 <!-- Newest week first. Keep each week to 3–6 bullets: Done / Problems & fixes / Next. -->
+
+### Week of Nov 23 – 29 (and Nov 30)
+- **Done:** Progress 3 review with a live AI demo. RA feedback: tune the model so it does not detect objects that are not aircraft (at Kingston it boxed a display aircraft's shadow).
+- **Done:** unseen-airport test set: 120 chips from Kingston, Windsor and Peterborough (airports never used in training), labelled by hand: 42 planes.
+- **Done:** detector version 2 (notebook 05): all plane-free chips in training plus hard-negative mining. On the unseen airports, false alarms fell from 18 to 7 (confidence 0.7) while finding 41 of 42 planes (F1 0.82 → 0.91). The dashboard now uses version 2.
+- **Problems & fixes:** a brightness-based shadow check was tested and rejected (some real planes are darker than their surroundings, so it could not separate shadows without dropping real planes). Remaining false alarms are rooftops near Kingston airport.
+- **Next:** final delivery (Dec 7): case studies, user manual, poster, maintenance and future-improvement map, licence disclaimer.
 
 ### Week of Nov 16 – 22
 - **Done:** plane dataset. Notebook 03 cut 272 chips (0.21 m per pixel) over the aprons of 7 Ontario airports, using OpenStreetMap apron outlines to avoid empty fields. All chips were labelled in LabelMe: 173 planes in 41 chips.
