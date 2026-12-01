@@ -19,7 +19,7 @@ An interactive map that identifies lakes, rivers and ponds across Canada from Se
 | NDWI baseline | IoU 0.609 pooled, 0.468 averaged across regions |
 | U-Net training and evaluation | IoU 0.891 pooled, 0.840 averaged across regions |
 | AI detection in the dashboard (`water_ai.py`) | Scan view, drawn box and Auto AI; overlapping tiles, parallel downloads, up to 20,000 km² |
-| Lake / river / pond classification (`water_classify.py`) | Colour-coded results, counts in chat, Only lakes / rivers / ponds filters |
+| Lake / river / pond classification (`water_classify.py`) | Width-based rules with HydroLAKES lake hint; filters, legend, counts in chat |
 | Search (provinces, places, areas of interest) | Planned (web app) |
 | Local web app (Streamlit) | Final delivery |
 
@@ -55,7 +55,11 @@ students/devon_clermont-gauer/
 
 ## How to run
 
-**Dashboard:** click the **Open in Colab** badge above, replace `YOUR-PROJECT-ID` in Cell 1 with your Google Earth Engine Cloud project ID, then **Runtime → Run all**. The notebook automatically downloads `water_layers.py`, `water_ai.py` and `band_stats.json` from this repo, and the trained model from Google Drive, so nothing needs to be set up by hand. Draw a box on the map and click **AI: water in drawn box** to run the U-Net (boxes up to 5000 km²). A T4 GPU runtime makes detection faster, but CPU works.
+**Dashboard:** click the **Open in Colab** badge above, replace `YOUR-PROJECT-ID` in Cell 1 with your Google Earth Engine Cloud project ID, then **Runtime → Run all**. The notebook downloads `water_layers.py`, `water_ai.py`, `water_classify.py` and `band_stats.json` from this repo, and the trained model from Google Drive.
+
+- **Reference:** Base map, All water (reference) and Rivers (reference) show reference layers for country-scale viewing (JRC and HydroSHEDS, not AI output).
+- **AI:** **Scan view** runs the U-Net on the visible area; **Auto AI** scans automatically when a pan or zoom ends (and rescans when zooming in gives finer detail); **AI: drawn box** scans a rectangle; **Clear** removes results. Areas up to 400 km² run at 10 m; larger areas (up to 20,000 km²) run coarser (up to 60 m).
+- **Filter:** close-up scans (up to ~1,600 km², 10–20 m) sort water into lakes (blue), rivers (cyan) and ponds (magenta); **Only lakes / Only rivers / Only ponds** redraw the last scan without rescanning. A legend on the map shows the colours.
 
 **Other notebooks** (open them in Colab from the `code/` folder):
 - **water_dataset_export:** Cell 4 starts 14 Earth Engine exports to your Google Drive. If the exports already exist, run Cells 1–3, skip Cells 4–5, then run Cells 6–9.
@@ -66,12 +70,12 @@ students/devon_clermont-gauer/
 
 **Water detection rule:** water absorbs near-infrared (Sentinel-2 B8) and shortwave-infrared (B11) light, so it appears dark in those bands while land appears bright. The Normalized Difference Water Index, NDWI = (B3 − B8) / (B3 + B8), is positive over water (McFeeters, 1996). The U-Net learns this spectral pattern plus shape and context, which helps it reject look-alikes such as shadows, wet soil and asphalt.
 
-**Prediction:** the U-Net runs on overlapping 256 × 256 tiles, which are blended together (weighted towards each tile's centre) to avoid seams at tile edges. Gaps fully surrounded by detected water are filled if they are spectrally water (NDWI > 0); islands (NDWI < 0) remain land.
+**Prediction:** the U-Net runs on overlapping 256 × 256 tiles that are blended together (weighted towards each tile's centre), removing seams at tile edges. Gaps fully surrounded by detected water are filled if they are spectrally water (NDWI > 0); islands (NDWI < 0) remain land.
 
-**Classification rules (after detection, at 10–20 m resolution only):**
-- **River:** long, narrow shape. Elongation = (centre-line length)² / area ≥ 10, measured with islands filled in, so island-filled lakes aren't mistaken for rivers.
-- **Lake:** compact shape, area ≥ 2 ha
-- **Pond:** compact shape, area < 2 ha (Biggs et al., 2005)
+**Classification (10–20 m resolution only):** water is split into wide and narrow (< 300 m) parts by local width.
+- **River:** a narrow part ≥ 500 m long and thin (length ≥ 8× width when connected, ≥ 15× when standalone or a dead end) that leaves the scanned area or links two water bodies; broken river pieces within 150 m are rejoined. Also river widenings (joined to river channels, widest ≤ 1 km) and major rivers (long, evenly wide, crossing the view with 2+ tributaries, e.g. the St. Lawrence).
+- **Lake:** other water ≥ 2 ha, including dead-end bays. AI-detected water inside a mapped lake (HydroLAKES, ≥ 10 ha) is labelled lake; HydroLAKES only labels water the AI found and never adds or removes water.
+- **Pond:** other separate water < 2 ha (Biggs et al., 2005).
 
 Depth is the traditional lake/pond distinction, but it can't be measured from satellite imagery, so surface area is used instead.
 
@@ -102,30 +106,37 @@ Each tile is a GeoTIFF: `images/` hold Sentinel-2 bands B2, B3, B4, B8, B11 (blu
 | HydroSHEDS Free Flowing Rivers (WWF) | "Rivers" reference layer (approximate river courses, not AI) | Free use with attribution |
 | LSIB Simple 2017 (US Department of State) | Canada boundary | Public domain |
 | National Hydro Network (NRCan) | Planned: validating results against official Canadian data | Open Government Licence – Canada |
+| HydroLAKES v1.0 (Messager et al., 2016) | Labels AI-detected water inside mapped lakes as lake (not used for detection) | CC BY 4.0 |
 
 Global datasets are used for imagery and labels because no Canadian source offers free 10 m coverage nationwide; Canada's National Hydro Network is used for validation.
 
 ## Known limitations
 
 **Detection**
-- Water features narrower than ~10 m (small streams, very small ponds) are below the image resolution; rivers only 2–3 pixels wide (20–30 m) are often partly missed.
-- Water under tree canopy, very shallow or turbid water, and dark vegetated channels may be missed.
-- Gaps can remain in large water bodies where the summer composite shows cloud shadow, sun glint or algae, since these look like land in the bands as well.
+- Water features narrower than ~10 m are below the image resolution; rivers only 2–3 pixels wide (20–30 m), and dark vegetated or tundra channels, are often missed.
+- Water under tree canopy, very shallow or turbid water may be missed.
+- Gaps can remain in large water bodies where the summer composite shows cloud shadow, sun glint or algae.
 - Persistent cloud reduces usable imagery in some northern regions.
-- Training labels come from Dynamic World (itself a model output) and contain some errors; the model scores below Dynamic World on the test set (IoU 0.891 vs 0.929), partly because the corrected test masks were drafted from Dynamic World.
+- Training labels come from Dynamic World and contain some errors; the model scores below Dynamic World on the test set (IoU 0.891 vs 0.929), partly because the corrected test masks were drafted from Dynamic World.
 - Urban rivers are the weakest case (Winnipeg test region, IoU 0.783).
-- The test set is small (40 hand-corrected tiles from 4 regions), so a few tiles can change a region's score noticeably.
+- The test set is small (40 hand-corrected tiles from 4 regions).
 
 **Scale**
-- AI detection on areas larger than 400 km² runs at a coarser resolution (up to 60 m); water narrower than about three pixels (e.g. ~180 m wide at 60 m) may be missed, and accuracy at coarse resolution has not been formally evaluated (test scores apply at 10 m).
-- AI detection is limited to areas up to 20,000 km²; reference layers cover country-scale viewing.
+- Areas larger than 400 km² run at a coarser resolution (up to 60 m); water narrower than about three pixels may be missed, and coarse-resolution accuracy has not been evaluated.
+- AI detection is limited to 20,000 km²; reference layers cover country-scale viewing.
 - Auto AI scans when a pan or zoom ends; Colab can't run timers, so there's no delay before scanning.
 
 **Classification**
-- Lakes, rivers and ponds are only classified at 10–20 m resolution (areas up to ~1,600 km²); coarser scans show all water.
-- Classification uses shape and size only: rivers flowing into lakes join them into one body, classified by its overall shape.
-- Ocean and Great Lake water (e.g. Iqaluit, Fraser Delta, Toronto) are labelled as lakes.
-- Water bodies cut off by the edge of the scanned area are flagged as partial; their type may be less reliable.
+- Classification is a rule-based approximation, checked visually on case studies; it has not been measured quantitatively, since the test masks mark only water / not water.
+- Only applied at 10–20 m resolution (areas up to ~1,600 km²).
+- Water bodies cut off by the scan edge are judged only on the visible part (partly offset by the lake hint for mapped lakes).
+- In lake-chain landscapes, small unmapped lakes (< 10 ha), straits between islands and wetland networks can be confused with rivers.
+- River reaches inside a mapped reservoir (e.g. the lower Péribonka at Lac Saint-Jean) are labelled lake.
+- Very wide rivers are labelled river only when tributaries are in view; ocean and Great Lake water are labelled lake.
+- Narrow rivers the AI doesn't detect can't be classified.
+
+**Reference layers**
+- The HydroSHEDS river layer (derived from ~500 m elevation data) can be offset from the actual channel at close zoom.
 
 ## Progress log
 
@@ -148,19 +159,18 @@ Global datasets are used for imagery and labels because no Canadian source offer
 | 2026-11-17 | Simplified the dashboard to the base map, two reference layers (all water, rivers) and AI box detection; removed permanent/seasonal water layers; reference layers labelled as non-AI. |
 | 2026-11-17 | Raised AI detection limits after the parallel-download speed-up: boxes up to 20,000 km² (previously 5,000 km²). Full 10 m detail now applies up to 400 km² (previously 200 km²); larger areas run at a coarser resolution, up to 60 m (previously 50 m), reported in the chat. A large scan takes about 5 seconds on a T4 GPU. |
 | 2026-11-23 | Dashboard: added Scan view (AI on the visible map area), grouped toolbar, and placeholder Only lakes / rivers / ponds buttons. Auto AI not yet working; Scan view covers it. |
-| 2026-11-25 | Fixed classification of island-filled lakes (shape measured with islands filled; previously labelled as rivers). AI prediction now uses overlapping, blended tiles to remove tile-edge seams, and fills interior gaps that are spectrally water (NDWI > 0). Ponds shown in magenta. |
-| 2026-11-25 | Auto AI now scans when a pan or zoom ends, and rescans when zooming in gives finer resolution. |
+| 2026-11-25 | AI prediction uses overlapping, blended tiles and NDWI gap filling; island-filled lakes no longer classed as rivers; ponds in magenta; Auto AI scans on pan/zoom end. |
+| 2026-11-30 | Classification rebuilt around local water width (rivers, widenings, major rivers, bays, broken rivers) and HydroLAKES lake hint; tested across landscapes and documented in results/classification. |
 
 ## Next steps
 
-1. Classify AI-detected water into lakes, rivers and ponds (`water_postprocess.ipynb`), and show each type in its own colour.
-2. Let users ask the assistant for a specific water type (e.g. "show only lakes").
-3. Scan the visible map area with the AI (button, with optional automatic mode).
-4. Improve narrow and urban river detection (weakest cases: Winnipeg, narrow boreal channels).
-5. Validate results against NRCan's National Hydro Network.
-6. Case studies, user manual, poster and maintenance plan for final delivery.
+1. Local web app (Streamlit) using the same modules, with setup instructions.
+2. Search for provinces, places and areas of interest.
+3. Case studies, user manual, poster and maintenance plan for final delivery.
+4. Future: flow direction from elevation data and NRCan National Hydro Network to improve and measure classification.
 
 ## References
 
 - McFeeters, S. K. (1996). The use of the Normalized Difference Water Index (NDWI) in the delineation of open water features. *International Journal of Remote Sensing*, 17(7), 1425–1432.
 - Biggs, J., et al. (2005). 15 years of pond assessment in Britain. *Aquatic Conservation: Marine and Freshwater Ecosystems*, 15(6), 693–714.
+- - Messager, M. L., Lehner, B., Grill, G., Nedeva, I., & Schmitt, O. (2016). Estimating the volume and age of water stored in global lakes using a geo-statistical approach. *Nature Communications*, 7, 13603.
