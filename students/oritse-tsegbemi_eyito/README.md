@@ -14,6 +14,10 @@ Captured November 29, 2026. The public Streamlit app shows the saved Halifax exa
 
 ## December 7 delivery materials
 
+- [Final delivery notebook (06)](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/oritse-tsegbemi_eyito/code/06_final_delivery.ipynb): run all cells in a fresh CPU runtime to verify inputs, run 22 checks, reproduce the pilot, generate documents and download the complete project folder.
+- December 1: added an inclusive acquisition-date range slider, a regression check and an embedded report user manual. Colab passed 22 checks with zero failures/errors. The date range selects one usable satellite scene; it does not track vessels through time.
+- Before the meeting: print the A3 landscape poster and rehearse the eight-minute demonstration. Central class-host integration awaits a supplied host/interface; the adapter handoff is ready.
+
 - [Delivery assessment notebook](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/oritse-tsegbemi_eyito/code/05_delivery_assessment.ipynb) ([versioned source](code/05_delivery_assessment.ipynb)): run in Google Colab to reproduce the checks, audit archived exports and rebuild the documents.
 - [Assessment report](results/delivery_report.pdf) and [research poster](results/delivery_poster.pdf).
 - [User manual](code/user_manual.md), [maintenance roadmap](results/maintenance_roadmap.pdf), [editable roadmap source](code/maintenance_roadmap.mmd), and [licence notice](code/license_notice.md).
@@ -443,4 +447,5 @@ PASTE_THE_ENTIRE_DOWNLOADED_JSON_FILE_HERE
 ```
 
 Notebook 04 can expose the running Colab app through a temporary Cloudflare preview link. That preview depends on the Colab session. The deployed Streamlit URL is the stable sharing route. [Streamlit deployment](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app), [secret management](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management), [Earth Engine service accounts](https://developers.google.com/earth-engine/guides/service_account)
+
 
