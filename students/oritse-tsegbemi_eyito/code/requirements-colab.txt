@@ -1,0 +1,9 @@
+-r requirements.txt
+geemap>=0.35,<1
+ipyleaflet>=0.19,<1
+ipython>=8,<10
+ipywidgets>=8,<9
+pandas>=2.2,<4
+geopandas>=1,<2
+pycocotools>=2.0,<3
+reportlab>=4,<6

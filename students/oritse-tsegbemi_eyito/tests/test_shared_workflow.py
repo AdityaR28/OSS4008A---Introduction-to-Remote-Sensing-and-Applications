@@ -1,0 +1,124 @@
+"""Cross-entry regression tests for shared configuration and processing."""
+
+import copy
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from detection import DetectionRequest, run_detection
+from geometry import validate_bounds
+from project_config import CONFIG, PRESETS, load_config
+from public_backend import drawing_bounds, run_live, validate_selection
+
+PROJECT = Path(__file__).resolve().parents[1]
+
+
+class SharedWorkflowChecks(unittest.TestCase):
+    def test_area_validation_agrees_across_entry_points(self):
+        for bounds in PRESETS.values():
+            self.assertEqual(validate_bounds(bounds), validate_selection(bounds))
+            DetectionRequest(tuple(bounds), "2025-06-01", "2025-09-01").validate()
+        for bounds in [None, [], [1, 2, 3], [-140, 42, -53, 83], [float("nan"), 42, -53, 83]]:
+            for validator in [validate_bounds, validate_selection]:
+                with self.subTest(bounds=bounds, validator=validator):
+                    with self.assertRaises(ValueError):
+                        validator(bounds)
+
+    def test_bad_request_fails_before_credentials_or_network(self):
+        with patch("public_backend.initialize_imagery") as initialize:
+            for confidence in [float("nan"), float("inf"), -0.1, 1.1]:
+                with self.assertRaises(ValueError):
+                    run_live(
+                        PROJECT,
+                        None,
+                        "cpu",
+                        PRESETS["Halifax"],
+                        "2025-06-01",
+                        "2025-09-01",
+                        confidence,
+                        30,
+                        "unused",
+                    )
+            initialize.assert_not_called()
+
+    def test_malformed_drawing_has_a_user_readable_error(self):
+        for feature in [
+            None,
+            {},
+            {"geometry": None},
+            {"geometry": {"type": "Polygon", "coordinates": []}},
+        ]:
+            with self.subTest(feature=feature), self.assertRaises(ValueError):
+                drawing_bounds(feature)
+
+    def test_config_supports_another_location_without_code_changes(self):
+        config = copy.deepcopy(CONFIG)
+        config["presets"]["Extra harbour"] = PRESETS["Vancouver"]
+        config["preset_labels"]["Extra harbour"] = "Extra harbour"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "config.json"
+            path.write_text(json.dumps(config), encoding="utf-8")
+            self.assertIn("Extra harbour", load_config(path)["presets"])
+            config["pilot"]["bounds"]["../unsafe"] = PRESETS["Vancouver"]
+            path.write_text(json.dumps(config), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "safe file names"):
+                load_config(path)
+
+    def test_public_backend_does_not_import_training_or_notebook_ui(self):
+        check = 'import public_backend,sys; assert not ({"geemap","ipywidgets","training"} & sys.modules.keys())'
+        completed = subprocess.run(
+            [sys.executable, "-c", check], cwd=PROJECT / "code", capture_output=True, text=True
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+
+    def test_host_and_web_produce_the_same_geometry_and_keep_exports(self):
+        import numpy as np
+        from rasterio.transform import from_origin
+
+        rgb = np.zeros((128, 128, 3), dtype=np.uint8)
+        metadata = {
+            "acquired_utc": "2025-07-26T15:20:32Z",
+            "image_id": "synthetic",
+            "bounds_wgs84": PRESETS["Halifax"],
+            "raster_crs": "EPSG:4326",
+            "raster_transform": list(from_origin(-63.58, 44.64, 0.0001, 0.0001))[:6],
+        }
+        observation = (
+            rgb,
+            np.ones((128, 128), dtype=bool),
+            from_origin(-63.58, 44.64, 0.0001, 0.0001),
+            "EPSG:4326",
+            metadata,
+        )
+        boxes, scores = np.array([[10.0, 10.0, 20.0, 20.0]]), np.array([0.8])
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch(
+                "observation.fetch_observation",
+                side_effect=lambda *a: (*observation[:4], dict(metadata)),
+            ),
+            patch("observation.detect_raster", return_value=(boxes, scores)),
+            patch("public_backend.initialize_imagery"),
+        ):
+            request = DetectionRequest(tuple(PRESETS["Halifax"]), "2025-06-01", "2025-09-01")
+            host = run_detection(directory, object(), "cpu", request, "synthetic-checksum")
+            web = run_live(
+                directory,
+                object(),
+                "cpu",
+                request.bounds,
+                request.start,
+                request.end,
+                0.55,
+                30,
+                "unused",
+            )
+            self.assertEqual(host["geojson"], web["geojson"])
+            self.assertEqual(web["metadata"]["detection_count"], 1)
+            self.assertEqual(set(web["files"]), {"png", "csv", "geojson", "json"})
+            self.assertEqual(json.loads(web["files"]["json"])["detection_count"], 1)
+            self.assertTrue(web["files"]["png"].startswith(b"\x89PNG"))

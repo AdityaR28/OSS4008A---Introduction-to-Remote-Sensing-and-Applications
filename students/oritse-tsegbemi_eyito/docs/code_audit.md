@@ -1,0 +1,37 @@
+# Code audit and refactor
+
+Scope: the student's current coursework source and its public deployment mirror. Baseline coursework commit: `7876cda45c70f933d4c7e1e3c8639643eccc1eca`; deployment baseline: `96d87b4f33c5c6231b1d2ae081a292779eccb71d`. Other students' files and local lecture/lab material are outside this project.
+
+## Findings and changes
+
+| Finding | Effect | Resolution |
+|---|---|---|
+| Six notebooks retained inline Python copies and compressed update payloads | A fix to the modules could be overwritten by a later notebook cell; multiple entry points drifted | One thin `project.ipynb` checks out source and calls `workflow.py`; old versions remain in Git history |
+| Presets, saved examples, pilot regions and split plans were repeated across modules | Adding a location required editing application code | One validated `data/project_config.json`; both interfaces, chat actions and review workflows read it |
+| `ship_map.py` mixed scene retrieval and exports with notebook widgets | Public inference unnecessarily imported geemap, IPython and widget libraries | `observation.py` contains imagery processing; `colab_dashboard.py` contains the optional UI |
+| `ship_backend.py` mixed training, file operations and prediction | Deployments imported training/data-loading dependencies | `detector.py`, `training.py` and `file_utils.py` have separate responsibilities |
+| Web/host requests implemented separate coordinate checks and detection pipelines | Constraints and result metadata could diverge | Shared `geometry.py`, `DetectionRequest` and `run_detection`; web requests retain their own temporary export directories |
+| Constructing the notebook UI wrote two Halifax-specific reference files | Opening an interface modified project data and duplicated the national layer | Removed the side effects and old terminal layer; the maintained national reference layer is reused |
+| The deployment mirror retained an older test file | Published app and checked-in deployment tests did not represent the same revision | Mirror the reviewed runtime modules and current tests together |
+| Model assessment and PDF layout occupied one large module | Document work was entangled with evaluation code | `delivery_documents.py` owns rendering; `delivery_assessment.py` owns evidence and checks |
+| Tests and documentation were mixed into `code/` | Runtime, development and delivery responsibilities were difficult to distinguish | Dedicated `tests/` and `docs/`, plus server, Colab and development requirement groups |
+| Malformed drawing/action payloads could raise inconsistent exceptions | Unexpected input could escape the user-readable error path | Drawing validation and map-action parsing reject malformed inputs |
+| Runtime evidence labels always said Google Colab | A local assessment could be mislabelled | Record the actual platform in assessment/check evidence |
+| Windows Git checkout could rewrite frozen JSON line endings | Byte-based label checks failed even when the parsed annotation looked identical | Preserve data/results bytes with scoped Git attributes; normalize source files separately |
+
+## Validation
+
+The regression suite covers the original saved scenes, real widget construction/callbacks, Streamlit startup/session isolation, acquisition-date slider requests, provider limits, annotation gates and export consistency. Added checks cover common area validation, invalid requests before credential/network work, data-only location additions, malformed drawings, matching web/host geometry and self-contained exports, and imports without notebook/training dependencies.
+
+The checkpoint SHA-256 and frozen labels are preserved. The full assessment reruns the English Bay pilot and requires its original six matches, four unmatched predictions and zero missed labels. The historical source benchmark remains a preserved measurement, rather than a new test-set evaluation. Current results and test counts are recorded in `results/delivery_assessment.json` and `results/delivery_test_log.txt`.
+
+All 28 regression checks passed on Windows/Python 3.12 with CPU PyTorch 2.9.1 and torchvision 0.24.1. Original and refactored tiled inference produced exactly identical arrays for all ten English Bay prediction boxes and scores in that same environment. The full assessment reproduced six matches, four unmatched predictions and zero missed labels. Static checks use the project-local Ruff configuration. The optional training pipeline is retained and import-checked; the refactor does not retrain or replace the delivery model. Source-data acquisition and externally credentialed services are separate from the synthetic regression suite.
+
+## Remaining product/research limits
+
+- Independent Canadian annotation review and broader regional evaluation remain future research. No national accuracy claim is introduced.
+- The date interval selects one usable observation; this remains a detection tool rather than vessel tracking.
+- The class host/interface is external. Its existing adapter contract is preserved.
+- Printed delivery and the oral demonstration still require the student.
+
+Historical progress and source references are preserved in `progress_history.md`. Adding another harbour requires configuration and data, not another Python file or notebook.

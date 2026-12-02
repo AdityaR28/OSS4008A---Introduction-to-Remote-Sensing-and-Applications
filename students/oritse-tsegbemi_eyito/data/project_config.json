@@ -1,0 +1,179 @@
+{
+  "default_location": "Halifax",
+  "dates": {
+    "start": "2025-06-01",
+    "end_exclusive": "2025-09-01"
+  },
+  "presets": {
+    "Halifax": [
+      -63.58,
+      44.615,
+      -63.545,
+      44.64
+    ],
+    "Vancouver": [
+      -123.115,
+      49.285,
+      -123.08,
+      49.31
+    ],
+    "Montreal": [
+      -73.55,
+      45.53,
+      -73.515,
+      45.555
+    ],
+    "Churchill": [
+      -94.23,
+      58.765,
+      -94.195,
+      58.79
+    ],
+    "Iqaluit": [
+      -68.54,
+      63.725,
+      -68.505,
+      63.75
+    ],
+    "Prince Rupert": [
+      -130.345,
+      54.29,
+      -130.31,
+      54.315
+    ],
+    "Hamilton": [
+      -79.875,
+      43.27,
+      -79.862,
+      43.28
+    ],
+    "St Johns": [
+      -52.72,
+      47.555,
+      -52.685,
+      47.58
+    ],
+    "Simpson Point": [
+      -138.955,
+      69.554,
+      -138.877,
+      69.584
+    ]
+  },
+  "examples": {
+    "Halifax": "ships_2025-07-26_ccc66456ac88",
+    "Vancouver": "ships_2025-08-12_f33c2c479429"
+  },
+  "preset_labels": {
+    "Halifax": "Halifax (Atlantic)",
+    "Vancouver": "Vancouver (Pacific)",
+    "Montreal": "Montreal (St Lawrence)",
+    "Hamilton": "Hamilton (Great Lakes)",
+    "Churchill": "Churchill (Hudson Bay)",
+    "Iqaluit": "Iqaluit (Arctic)",
+    "Prince Rupert": "Prince Rupert (Pacific North)",
+    "St Johns": "St Johns (Newfoundland)",
+    "Simpson Point": "Simpson Point (Yukon)"
+  },
+  "pilot": {
+    "default_case": "saint_john_pilot",
+    "bounds": {
+      "saint_john_pilot": [
+        -66.091,
+        45.251,
+        -66.051,
+        45.279
+      ],
+      "english_bay_pilot": [
+        -123.23,
+        49.273,
+        -123.179,
+        49.304
+      ]
+    },
+    "start": "2025-05-01",
+    "end_exclusive": "2025-10-01",
+    "confidence": 0.55,
+    "iou": 0.5,
+    "reproduction_case": "english_bay_pilot"
+  },
+  "review_plan": [
+    [
+      "halifax_summer",
+      "Atlantic",
+      "Halifax",
+      "train",
+      "sentinel2_l1c_10m"
+    ],
+    [
+      "halifax_autumn",
+      "Atlantic",
+      "Halifax",
+      "train",
+      "sentinel2_l1c_10m"
+    ],
+    [
+      "vancouver",
+      "Pacific",
+      "Vancouver",
+      "val",
+      "sentinel2_l1c_10m"
+    ],
+    [
+      "montreal",
+      "St Lawrence",
+      "Montreal",
+      "test",
+      "sentinel2_l1c_10m"
+    ],
+    [
+      "hamilton",
+      "Great Lakes",
+      "Hamilton",
+      "train",
+      "ontario_aerial"
+    ],
+    [
+      "toronto",
+      "Great Lakes",
+      "Toronto",
+      "val",
+      "ontario_aerial"
+    ],
+    [
+      "kingston",
+      "Great Lakes",
+      "Kingston",
+      "test",
+      "ontario_aerial"
+    ],
+    [
+      "churchill",
+      "Hudson Bay",
+      "Churchill",
+      "test",
+      "sentinel2_l1c_10m"
+    ],
+    [
+      "iqaluit",
+      "Arctic",
+      "Iqaluit",
+      "test",
+      "sentinel2_l1c_10m"
+    ],
+    [
+      "prince_rupert",
+      "Pacific North",
+      "Prince Rupert",
+      "train",
+      "sentinel2_l1c_10m"
+    ],
+    [
+      "st_johns",
+      "Newfoundland",
+      "St Johns",
+      "val",
+      "sentinel2_l1c_10m"
+    ]
+  ]
+}

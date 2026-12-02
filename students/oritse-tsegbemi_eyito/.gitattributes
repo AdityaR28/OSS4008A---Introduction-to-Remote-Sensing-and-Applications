@@ -1,0 +1,13 @@
+code/** text eol=lf
+.gitattributes text eol=lf
+tests/** text eol=lf
+docs/** text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+data/** -text
+results/** -text
+*.pt binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary

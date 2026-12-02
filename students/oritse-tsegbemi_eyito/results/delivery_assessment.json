@@ -1,13 +1,13 @@
 {
-  "generated_utc": "2026-12-01T23:12:31.827492+00:00",
-  "runtime": "Google Colab",
-  "python": "3.13.18",
+  "generated_utc": "2026-12-02T04:29:46.020458+00:00",
+  "runtime": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.14",
   "checks": {
-    "run": 22,
+    "run": 28,
     "failures": 0,
     "errors": 0,
-    "environment": "Google Colab",
-    "generated_utc": "2026-12-01T23:12:19.892407+00:00"
+    "environment": "Windows-11-10.0.26300-SP0",
+    "generated_utc": "2026-12-02T04:29:44.339790+00:00"
   },
   "source_benchmark": {
     "images": 399,
@@ -45,17 +45,17 @@
       {
         "prediction": 0,
         "label": 3,
-        "iou": 0.8672968003556047
+        "iou": 0.8672968843286268
       },
       {
         "prediction": 1,
         "label": 5,
-        "iou": 0.9198338971689102
+        "iou": 0.9198337226618328
       },
       {
         "prediction": 2,
         "label": 0,
-        "iou": 0.7853543065513667
+        "iou": 0.7853544453400726
       },
       {
         "prediction": 3,
@@ -65,12 +65,12 @@
       {
         "prediction": 4,
         "label": 2,
-        "iou": 0.570775393952899
+        "iou": 0.5707748903803977
       },
       {
         "prediction": 5,
         "label": 1,
-        "iou": 0.7361919264187388
+        "iou": 0.736191576879632
       }
     ],
     "scene": "COPERNICUS/S2_HARMONIZED/20250810T191909_20250810T192442_T10UDV",
@@ -108,10 +108,10 @@
   "independent_annotation_review": "pending",
   "class_host_integration": "handoff prepared; external host not supplied",
   "packages": {
-    "torch": "2.14.1+cpu",
-    "torchvision": "0.29.1+cpu",
+    "torch": "2.9.1+cpu",
+    "torchvision": "0.24.1+cpu",
     "streamlit": "1.68.0",
-    "earthengine-api": "1.7.39",
+    "earthengine-api": "1.7.53",
     "rasterio": "1.5.2",
     "reportlab": "5.1.0"
   }
