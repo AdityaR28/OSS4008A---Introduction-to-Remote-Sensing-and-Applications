@@ -1,0 +1,11 @@
+{
+  "checked_date": "2026-12-01",
+  "app_url": "https://canada-ships-ports.streamlit.app/",
+  "deployment_commit": "96d87b4f33c5c6231b1d2ae081a292779eccb71d",
+  "observations": [
+    "Inclusive date slider visible: June 1 to August 31, 2025; bounds June 23, 2015 to December 1, 2026",
+    "Detect ships completed: Live satellite analysis, acquisition July 26, 2025, 6 predictions at threshold 0.55",
+    "Downloads tab exposed image, table, map features and run details for the live result"
+  ],
+  "scope": "Browser functional check; no independent accuracy measurement"
+}

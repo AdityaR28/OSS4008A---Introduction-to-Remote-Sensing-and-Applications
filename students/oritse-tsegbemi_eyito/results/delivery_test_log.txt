@@ -7,6 +7,7 @@ test_scene_selection_reports_exhausted_candidates (test_canada_dashboard.CanadaD
 test_scene_selection_tries_next_candidate (test_canada_dashboard.CanadaDashboardChecks.test_scene_selection_tries_next_candidate) ... ok
 test_widget_filters_and_stale_result (test_canada_dashboard.CanadaDashboardChecks.test_widget_filters_and_stale_result) ... ok
 test_app_startup_and_chat_navigation (test_public_dashboard.SharedDashboardChecks.test_app_startup_and_chat_navigation) ... ok
+test_date_slider_drives_live_request (test_public_dashboard.SharedDashboardChecks.test_date_slider_drives_live_request) ... ok
 test_examples_remain_immutable_and_georeferenced (test_public_dashboard.SharedDashboardChecks.test_examples_remain_immutable_and_georeferenced) ... ok
 test_free_router_and_bounded_history (test_public_dashboard.SharedDashboardChecks.test_free_router_and_bounded_history) ... ok
 test_only_defined_map_actions (test_public_dashboard.SharedDashboardChecks.test_only_defined_map_actions) ... ok
@@ -21,6 +22,6 @@ test_misses_and_empty_negative_have_defined_interpretation (test_delivery_assess
 test_score_pairing_and_iou_boundary (test_delivery_assessment.DeliveryChecks.test_score_pairing_and_iou_boundary) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 8.634s
+Ran 22 tests in 16.535s
 
 OK
