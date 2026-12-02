@@ -25,7 +25,7 @@ The regression suite covers the original saved scenes, real widget construction/
 
 The checkpoint SHA-256 and frozen labels are preserved. The full assessment reruns the English Bay pilot and requires its original six matches, four unmatched predictions and zero missed labels. The historical source benchmark remains a preserved measurement, rather than a new test-set evaluation. Current results and test counts are recorded in `results/delivery_assessment.json` and `results/delivery_test_log.txt`.
 
-All 28 regression checks passed on Windows/Python 3.12 with CPU PyTorch 2.9.1 and torchvision 0.24.1. Original and refactored tiled inference produced exactly identical arrays for all ten English Bay prediction boxes and scores in that same environment. The full assessment reproduced six matches, four unmatched predictions and zero missed labels. Static checks use the project-local Ruff configuration. The optional training pipeline is retained and import-checked; the refactor does not retrain or replace the delivery model. Source-data acquisition and externally credentialed services are separate from the synthetic regression suite.
+All 29 regression checks passed on Windows/Python 3.12 with CPU PyTorch 2.9.1 and torchvision 0.24.1. Original and refactored tiled inference produced exactly identical arrays for all ten English Bay prediction boxes and scores in that same environment. The full assessment reproduced six matches, four unmatched predictions and zero missed labels. Static checks use the project-local Ruff configuration. The optional training pipeline is retained and import-checked; the refactor does not retrain or replace the delivery model. Source-data acquisition and externally credentialed services are separate from the synthetic regression suite.
 
 ## Remaining product/research limits
 
@@ -35,3 +35,5 @@ All 28 regression checks passed on Windows/Python 3.12 with CPU PyTorch 2.9.1 an
 - Printed delivery and the oral demonstration still require the student.
 
 Historical progress and source references are preserved in `progress_history.md`. Adding another harbour requires configuration and data, not another Python file or notebook.
+
+The single notebook also completed top-to-bottom in Colab (28 checks before the final additional-example UI check was added). The final 29-check suite passed locally; the added UI check confirms a third configured example is visible and selectable.

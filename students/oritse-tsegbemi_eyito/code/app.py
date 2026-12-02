@@ -198,8 +198,9 @@ with controls:
         st.caption(
             "These scores summarize the displayed run. Independent Canadian validation is pending."
         )
-        buttons = st.columns(2)
-        for location, button in zip(EXAMPLES, buttons):
+        buttons = st.columns(min(len(EXAMPLES), 3))
+        for index, location in enumerate(EXAMPLES):
+            button = buttons[index % len(buttons)]
             button.button(
                 location + " example",
                 on_click=select_example,

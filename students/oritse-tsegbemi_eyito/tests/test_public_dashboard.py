@@ -130,6 +130,29 @@ class SharedDashboardChecks(unittest.TestCase):
             self.assertEqual(other.metric[0].value, "6")
             self.assertEqual(other.session_state["messages"], [])
 
+    def test_additional_configured_example_is_visible_and_selectable(self):
+        from streamlit.testing.v1 import AppTest
+
+        from project_config import PRESETS
+        from public_backend import EXAMPLES
+
+        with (
+            patch("streamlit_folium.st_folium", return_value={}),
+            patch.dict(EXAMPLES, {"Additional harbour": EXAMPLES["Halifax"]}),
+            patch.dict(PRESETS, {"Additional harbour": PRESETS["Halifax"]}),
+        ):
+            app = AppTest.from_file(str(PROJECT / "code/app.py")).run(timeout=45)
+            self.assertFalse(app.exception)
+            next(
+                button for button in app.button if button.label == "Additional harbour example"
+            ).click()
+            app.run(timeout=45)
+            self.assertFalse(app.exception)
+            self.assertEqual(app.metric[0].value, "6")
+            self.assertEqual(
+                app.session_state["result"]["label"], "Additional harbour saved example"
+            )
+
     def test_date_slider_drives_live_request(self):
         from datetime import date
 

@@ -6,6 +6,7 @@ test_saved_run_updates_analysis (test_colab_dashboard.CanadaDashboardChecks.test
 test_scene_selection_reports_exhausted_candidates (test_colab_dashboard.CanadaDashboardChecks.test_scene_selection_reports_exhausted_candidates) ... ok
 test_scene_selection_tries_next_candidate (test_colab_dashboard.CanadaDashboardChecks.test_scene_selection_tries_next_candidate) ... ok
 test_widget_filters_and_stale_result (test_colab_dashboard.CanadaDashboardChecks.test_widget_filters_and_stale_result) ... ok
+test_additional_configured_example_is_visible_and_selectable (test_public_dashboard.SharedDashboardChecks.test_additional_configured_example_is_visible_and_selectable) ... ok
 test_app_startup_and_chat_navigation (test_public_dashboard.SharedDashboardChecks.test_app_startup_and_chat_navigation) ... ok
 test_date_slider_drives_live_request (test_public_dashboard.SharedDashboardChecks.test_date_slider_drives_live_request) ... ok
 test_examples_remain_immutable_and_georeferenced (test_public_dashboard.SharedDashboardChecks.test_examples_remain_immutable_and_georeferenced) ... ok
@@ -28,6 +29,6 @@ test_malformed_drawing_has_a_user_readable_error (test_shared_workflow.SharedWor
 test_public_backend_does_not_import_training_or_notebook_ui (test_shared_workflow.SharedWorkflowChecks.test_public_backend_does_not_import_training_or_notebook_ui) ... ok
 
 ----------------------------------------------------------------------
-Ran 28 tests in 4.398s
+Ran 29 tests in 4.753s
 
 OK
