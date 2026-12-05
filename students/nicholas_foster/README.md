@@ -23,6 +23,7 @@ Below is the final version of the UI
 ![User Interface Final](NewUISetup.jpg)
 
 Brief User Manual:
+---
 Interactive Map
 The interactive map is located on the right side of the UI. The program uses the same background map for every year. The user is able to zoom into any location they please. Selected crops can be overlaid onto the map and certain years allow for a map containing drought conditions. 
 
