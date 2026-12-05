@@ -4,6 +4,16 @@ test_request_rejection_before_download (test_observations.CanadaDashboardChecks.
 test_review_gate (test_observations.CanadaDashboardChecks.test_review_gate) ... ok
 test_scene_selection_reports_exhausted_candidates (test_observations.CanadaDashboardChecks.test_scene_selection_reports_exhausted_candidates) ... ok
 test_scene_selection_tries_next_candidate (test_observations.CanadaDashboardChecks.test_scene_selection_tries_next_candidate) ... ok
+test_all_command_types_validate_and_reject_extra_or_unsafe_parameters (test_public_dashboard.AssistantCommandChecks.test_all_command_types_validate_and_reject_extra_or_unsafe_parameters) ... ok
+test_facility_navigation_resolves_only_a_published_reference (test_public_dashboard.AssistantCommandChecks.test_facility_navigation_resolves_only_a_published_reference) ... ok
+test_failed_analysis_keeps_previous_result_and_stops_dependent_commands (test_public_dashboard.AssistantCommandChecks.test_failed_analysis_keeps_previous_result_and_stops_dependent_commands) ... ok
+test_followup_failure_preserves_completed_commands (test_public_dashboard.AssistantCommandChecks.test_followup_failure_preserves_completed_commands) ... ok
+test_followup_request_contains_tool_results_and_updated_context (test_public_dashboard.AssistantCommandChecks.test_followup_request_contains_tool_results_and_updated_context) ... ok
+test_full_plan_updates_widgets_runs_once_and_prepares_exact_export (test_public_dashboard.AssistantCommandChecks.test_full_plan_updates_widgets_runs_once_and_prepares_exact_export) ... ok
+test_invalid_plan_changes_nothing_and_never_calls_detection (test_public_dashboard.AssistantCommandChecks.test_invalid_plan_changes_nothing_and_never_calls_detection) ... ok
+test_partial_model_plan_continues_after_actual_tool_results_without_repeating_analysis (test_public_dashboard.AssistantCommandChecks.test_partial_model_plan_continues_after_actual_tool_results_without_repeating_analysis) ... ok
+test_provider_can_return_a_multistep_plan (test_public_dashboard.AssistantCommandChecks.test_provider_can_return_a_multistep_plan) ... ok
+test_summary_or_export_without_analysis_cannot_invent_a_result (test_public_dashboard.AssistantCommandChecks.test_summary_or_export_without_analysis_cannot_invent_a_result) ... ok
 test_display_controls_do_not_rerun_inference_or_change_exports (test_public_dashboard.LiveFailureChecks.test_display_controls_do_not_rerun_inference_or_change_exports) ... ok
 test_failed_live_request_never_substitutes_precomputed_results (test_public_dashboard.LiveFailureChecks.test_failed_live_request_never_substitutes_precomputed_results) ... ok
 test_older_session_precomputed_result_is_cleared (test_public_dashboard.LiveFailureChecks.test_older_session_precomputed_result_is_cleared) ... ok
@@ -36,6 +46,6 @@ test_malformed_drawing_has_a_user_readable_error (test_shared_workflow.SharedWor
 test_public_backend_does_not_import_training_or_notebook_ui (test_shared_workflow.SharedWorkflowChecks.test_public_backend_does_not_import_training_or_notebook_ui) ... ok
 
 ----------------------------------------------------------------------
-Ran 36 tests in 5.360s
+Ran 46 tests in 5.964s
 
 OK

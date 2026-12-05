@@ -1,0 +1,26 @@
+{
+  "verified_date": "2026-12-05",
+  "public_url": "https://canada-ships-ports.streamlit.app/",
+  "deployment_commit": "6bb2139",
+  "request": "Go to Vancouver Harbour and analyse July 1–31, 2025, with confidence 0.70 and maximum clouds 20%. Show confidence labels and hide facility markers. List the five highest-confidence detections and prepare a GeoJSON download.",
+  "observed": [
+    "Selected Vancouver without a canned result",
+    "Inclusive dates and settings applied",
+    "Live detection completed",
+    "Confidence labels shown, facility markers hidden",
+    "Top five table displayed from actual scores",
+    "Prepared GeoJSON button downloaded successfully"
+  ],
+  "predictions": 15,
+  "acquired_utc": "2025-07-28T19:20:59.489000+00:00",
+  "top_five_confidences": [
+    0.998315691947937,
+    0.9973827004432678,
+    0.9966561794281006,
+    0.9948601722717285,
+    0.9942980408668518
+  ],
+  "download_sha256": "3b51616d2bcbe246f3ca24060816f6adf89f513adb119e87c68cd2385d0d9178",
+  "software_checks": 46,
+  "scope": "Hosted functional verification, not an accuracy evaluation. Downloaded live output is not bundled as an application example."
+}

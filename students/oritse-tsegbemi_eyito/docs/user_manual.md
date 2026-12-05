@@ -29,7 +29,24 @@ New runs create a separate clean preview directly from the downloaded RGB source
 
 ## Ask the assistant
 
-Open **Assistant**. Examples: “How many predictions are displayed, and when was the image acquired?”, “What does confidence mean?”, “Filter ports to Yukon”. The free-model assistant receives the question and current result summary. It can filter facility references. It cannot load detection results or run analysis. It cannot inspect image pixels, establish ground truth, identify ships, change credentials, or train models. Use **Clear conversation** to clear this visitor session's chat. Free provider quotas or availability can interrupt answers; the map remains usable.
+Open **Assistant** and ask a question or give commands. The assistant can combine up to eight commands in one message, with one live analysis. It reports completed actions and stops subsequent commands if analysis fails. Navigation, settings and image adjustments do not run the detector unless you request analysis. No saved detections are loaded.
+
+| Task | Example request |
+| --- | --- |
+| Navigate | “Go to Vancouver Harbour” or “Select the listed facility” |
+| Set analysis | “Use July 1–31, 2025, confidence 0.7 and maximum clouds 20%” |
+| Run detection | “Analyse the selected area” |
+| Adjust image | “Increase brightness to 1.1 and contrast to 1.2; turn off sharpening” |
+| Control layers | “Hide facilities and show confidence labels” |
+| Summarize | “List the five highest-confidence detections” |
+| Export | “Prepare a GeoJSON download” |
+| Combine | “Go to Halifax, analyse July 2025, then show labels and prepare a CSV” |
+
+Named navigation uses configured areas or published facility IDs listed in the context. For another facility, first ask to filter by name, then choose the matching entry. Custom bounds must be supplied as coordinates and still meet the area limits. Dates are inclusive. Inspect the selected area, dates and settings in **Analyse**; the assistant keeps these controls synchronized. Changing the requested area does not change an existing result's acquisition date or detections.
+
+Prepared download buttons appear below the conversation. You click them to save a file. A new successful analysis clears previously prepared downloads so the buttons cannot silently switch to a different run. The regular **Downloads** tab remains available. Ranked summaries use the actual completed result; before the first run the assistant reports that no result exists.
+
+The free-model assistant receives your question, conversation, current settings, result summary, the top twenty confidence scores, and up to twenty currently matching facility names/IDs. Satellite images and host credentials are not sent. It cannot inspect image pixels, establish ground truth, identify vessels, train models, change credentials, run arbitrary Python/system commands, or send files elsewhere. **Clear conversation** clears this session's chat. Free quotas or provider availability can interrupt answers; manual controls remain usable.
 
 ## Download results
 
@@ -57,3 +74,5 @@ For an independent visual review, call `ships_ports.open_review(PROJECT)` in a s
 The project notebook calls the shared workflow modules to check evidence, generate documents, open the map, or review annotations. Training is available through ships_ports.py with a separate output folder. Work only inside `students/oritse-tsegbemi_eyito/` in the course repository. The deployment mirror is `EyitoCODE/ships-ports-dashboard` with entry `code/app.py`.
 
 The host keeps OpenRouter and Earth Engine credentials in private Streamlit settings. Do not paste them into notebooks, chat, URLs or GitHub. The existing service-account setup supports image downloads through the approved minimal role. Review changes in Colab before deployment and update the weekly README. See `docs/course_integration.json` for the class-host contract and `docs/license_notice.md` for source attribution and the pending project-licence decision.
+
+Multi-step requests feed actual tool results back to the model so it can finish remaining steps. Execution is bounded to four planning rounds, eight commands and one live analysis per message. Repeated commands are skipped, and provider failure retains completed work. A combined request can require several free-model calls.

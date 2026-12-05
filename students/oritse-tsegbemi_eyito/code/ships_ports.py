@@ -1272,7 +1272,14 @@ def result_context(result, filtered_count, province, query, selection):
         "requested_area": selection,
         "requested_area_has_been_processed": bool(result) and result["kind"] == "live"
         and selection == metadata["bounds_wgs84"],
-        "capabilities": ["filter_ports"],
+        "capabilities": list(COMMAND_PROPERTIES),
+        "available_areas": list(PRESETS),
+        "top_predictions": sorted(
+            [{"id": f["properties"]["detection_id"],
+              "confidence": float(f["properties"]["confidence"])}
+             for f in (result["geojson"]["features"] if result else [])],
+            key=lambda p: p["confidence"], reverse=True,
+        )[:20],
     }
 
 
@@ -1342,28 +1349,286 @@ PROVINCES = {
     "Yukon": "YT",
 }
 
+# Inserted into the notebook's shared project-chat section.
+COMMAND_PROPERTIES = {
+    "filter_ports": {"province": {"type": "string", "enum": list(PROVINCES)},
+                     "query": {"type": "string", "maxLength": 100}},
+    "select_area": {"location": {"type": "string", "enum": list(PRESETS)},
+                    "reference_id": {"type": "string", "maxLength": 120},
+                    "bounds": {"type": "array", "items": {"type": "number"},
+                               "minItems": 4, "maxItems": 4}},
+    "set_analysis": {"start": {"type": "string", "description": "YYYY-MM-DD, inclusive"},
+                     "end": {"type": "string", "description": "YYYY-MM-DD, inclusive"},
+                     "confidence": {"type": "number", "minimum": 0.05, "maximum": 0.95},
+                     "cloud_max": {"type": "integer", "minimum": 0, "maximum": 100}},
+    "run_detection": {},
+    "set_display": {"brightness": {"type": "number", "minimum": 0.5, "maximum": 1.5},
+                    "contrast": {"type": "number", "minimum": 0.5, "maximum": 1.5},
+                    "sharpen": {"type": "boolean"}},
+    "set_layers": {key: {"type": "boolean"} for key in
+                   ["facilities", "predictions", "labels", "imagery"]},
+    "summarize_results": {"limit": {"type": "integer", "minimum": 1, "maximum": 50}},
+    "prepare_export": {"format": {"type": "string", "enum":
+                                  ["png", "clean_png", "csv", "geojson", "json"]}},
+}
+COMMAND_DESCRIPTIONS = {
+    "filter_ports": "Filter facility references by full province name and a name fragment.",
+    "select_area": "Move to exactly one named preset, facility reference_id from context, or small bounds [west,south,east,north]. Does not run analysis.",
+    "set_analysis": "Set any analysis settings. Dates must be supplied together; both are inclusive. Does not run analysis.",
+    "run_detection": "Run live detection once using the selected area and current analysis settings. Use only when the user asks to analyse/detect, not just navigate or change settings.",
+    "set_display": "Adjust image brightness, contrast or light sharpening without changing predictions.",
+    "set_layers": "Show/hide facilities, prediction boxes, confidence labels and satellite imagery.",
+    "summarize_results": "Report totals and up to limit detections ranked by confidence from the completed live result.",
+    "prepare_export": "Prepare a download button for the completed live result. Does not send files elsewhere.",
+}
 TOOLS = [
-    {
-        "type": "function",
-        "function": {
-            "name": "filter_ports",
-            "description": "Filter the published Canadian port and marina reference layer.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "province": {
-                        "type": "string",
-                        "enum": list(PROVINCES),
-                        "description": "Use the full Canadian province or territory name.",
-                    },
-                    "query": {"type": "string", "maxLength": 100},
-                },
-                "required": ["province", "query"],
-                "additionalProperties": False,
-            },
-        },
-    },
+    {"type": "function", "function": {
+        "name": name, "description": COMMAND_DESCRIPTIONS[name],
+        "parameters": {"type": "object", "properties": properties,
+                       "required": ({"filter_ports": ["province", "query"],
+                                     "summarize_results": ["limit"],
+                                     "prepare_export": ["format"]}.get(name, [])),
+                       "additionalProperties": False},
+    }} for name, properties in COMMAND_PROPERTIES.items()
 ]
+
+
+def validate_action(call):
+    """Parse only defined, typed dashboard commands; never execute model code."""
+    from datetime import date
+
+    try:
+        function = call["function"]
+        name = function["name"]
+        args = json.loads(function["arguments"])
+        if not isinstance(name, str) or name not in COMMAND_PROPERTIES or not isinstance(args, dict):
+            raise ValueError("Unknown command")
+        if set(args) - COMMAND_PROPERTIES[name].keys():
+            raise ValueError("Unexpected command arguments")
+        if name not in {"run_detection"} and not args:
+            raise ValueError("Command needs parameters")
+        if name == "filter_ports":
+            province = args.get("province")
+            if not isinstance(province, str) or province not in {*PROVINCES, *PROVINCES.values()}:
+                raise ValueError("Choose a known province")
+            if not isinstance(args.get("query"), str) or len(args["query"]) > 100:
+                raise ValueError("Invalid facility name filter")
+            args["province"] = PROVINCES.get(province, province)
+        if name == "select_area":
+            if len(args) != 1:
+                raise ValueError("Select exactly one area or facility")
+            if "location" in args and args["location"] not in PRESETS:
+                raise ValueError("Unknown area preset")
+            if "reference_id" in args and (not isinstance(args["reference_id"], str)
+                                          or not 1 <= len(args["reference_id"]) <= 120):
+                raise ValueError("Invalid facility reference")
+            if "bounds" in args:
+                args["bounds"] = validate_selection(args["bounds"])
+        if name == "set_analysis":
+            if ("start" in args) != ("end" in args):
+                raise ValueError("Supply both inclusive dates")
+            if "start" in args:
+                first, last = date.fromisoformat(args["start"]), date.fromisoformat(args["end"])
+                if not date(2015, 6, 23) <= first <= last <= date.today():
+                    raise ValueError("Choose available dates in chronological order")
+            for key, low, high in [("confidence", 0.05, 0.95), ("cloud_max", 0, 100)]:
+                if key in args and (type(args[key]) not in {int, float}
+                                    or not math.isfinite(args[key]) or not low <= args[key] <= high):
+                    raise ValueError("Invalid " + key)
+            if "cloud_max" in args and type(args["cloud_max"]) is not int:
+                raise ValueError("Cloud maximum must be a whole percentage")
+        if name == "set_display":
+            for key in ["brightness", "contrast"]:
+                if key in args and (type(args[key]) not in {int, float}
+                                    or not math.isfinite(args[key]) or not 0.5 <= args[key] <= 1.5):
+                    raise ValueError("Display adjustment out of range")
+            if "sharpen" in args and type(args["sharpen"]) is not bool:
+                raise ValueError("Sharpen must be true or false")
+        if name == "set_layers" and any(type(v) is not bool for v in args.values()):
+            raise ValueError("Layer visibility must be true or false")
+        if name == "summarize_results" and (type(args.get("limit")) is not int
+                                            or not 1 <= args["limit"] <= 50):
+            raise ValueError("Summary limit must be 1 to 50")
+        if name == "prepare_export" and args.get("format") not in {"png", "clean_png", "csv", "geojson", "json"}:
+            raise ValueError("Unknown export format")
+        return {"name": name, **args}
+    except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+        raise ChatUnavailable("The assistant returned an invalid dashboard command. Please try again.") from None
+
+
+def validate_command_plan(actions):
+    """Validate the complete plan before changing state or making a live request."""
+    if not isinstance(actions, list) or len(actions) > 8:
+        raise ChatUnavailable("Please use at most eight commands in one request.")
+    normalized = []
+    for action in actions:
+        if not isinstance(action, dict):
+            raise ChatUnavailable("Invalid command plan.")
+        normalized.append(validate_action({"function": {
+            "name": action.get("name"),
+            "arguments": json.dumps({k: v for k, v in action.items() if k != "name"}),
+        }}))
+    names = [a["name"] for a in normalized]
+    if names.count("run_detection") > 1:
+        raise ChatUnavailable("Run one analysis per message; choose one area first.")
+    if "run_detection" in names:
+        index = names.index("run_detection")
+        if any(n in {"select_area", "set_analysis"} for n in names[index + 1:]):
+            raise ChatUnavailable("Set the area and analysis settings before running detection.")
+        if any(n in {"summarize_results", "prepare_export"} for n in names[:index]):
+            raise ChatUnavailable("Run detection before summarizing or preparing its exports.")
+    return normalized
+
+
+def execute_assistant_commands(state, actions, records, run_callback):
+    """Execute a validated plan in order; report actual outcomes and stop on failure."""
+    from datetime import date
+
+    actions = validate_command_plan(actions)
+    # Resolve all references before any command is applied.
+    reference_by_id = {r["reference_id"]: r for r in records}
+    if any(a.get("reference_id") not in reference_by_id for a in actions if "reference_id" in a):
+        raise ChatUnavailable("That facility reference is unavailable. Filter the facilities and choose a listed reference.")
+    outcomes = []
+    for action in actions:
+        name = action["name"]
+        if name == "filter_ports":
+            state["province"], state["port_query"] = action["province"], action["query"]
+            province = next(n for n, code in PROVINCES.items() if code == action["province"])
+            outcomes.append("Port reference filter set to " + province + ".")
+        elif name == "select_area":
+            label = action.get("location", "Selected area")
+            if "reference_id" in action:
+                row = reference_by_id[action["reference_id"]]
+                lat, lon = float(row["latitude"]), float(row["longitude"])
+                dx = 0.009 / math.cos(math.radians(lat))
+                bounds = [lon - dx, lat - 0.009, lon + dx, lat + 0.009]
+                label = row["name"]
+            else:
+                bounds = PRESETS[action["location"]] if "location" in action else action["bounds"]
+            state["selection"] = validate_selection(bounds).copy()
+            if "location" in action:
+                state["preset"] = action["location"]
+            state["map_center"] = None
+            state["drawing_signature"] = None
+            outcomes.append("Selected " + label + ". Analysis has not been rerun.")
+        elif name == "set_analysis":
+            if "start" in action:
+                state["analysis_dates"] = (date.fromisoformat(action["start"]), date.fromisoformat(action["end"]))
+            for source, target in [("confidence", "analysis_confidence"), ("cloud_max", "analysis_clouds")]:
+                if source in action:
+                    state[target] = action[source]
+            first, last = state["analysis_dates"]
+            outcomes.append(f"Analysis settings: {first} to {last} inclusive; confidence {state['analysis_confidence']:.2f}, maximum scene clouds {state['analysis_clouds']}%. Settings alone do not rerun detection.")
+        elif name in {"set_display", "set_layers"}:
+            keys = ({"brightness": "image_brightness", "contrast": "image_contrast", "sharpen": "image_sharpen"}
+                    if name == "set_display" else {k: "layer_" + k for k in ["facilities", "predictions", "labels", "imagery"]})
+            for key, value in action.items():
+                if key != "name":
+                    state[keys[key]] = value
+            outcomes.append(("Image display" if name == "set_display" else "Map layers") + " updated; predictions are unchanged.")
+        elif name == "run_detection":
+            try:
+                result = run_callback(state)
+                if not isinstance(result, dict) or result.get("kind") != "live":
+                    raise ValueError("Live analysis did not return a completed result.")
+            except Exception as error:
+                reason = str(error)[:300] if isinstance(error, (ValueError, ChatUnavailable)) else type(error).__name__
+                outcomes.append("Live analysis could not finish: " + reason + ". Previous results are retained. Remaining commands were not run.")
+                break
+            state["result"] = result
+            state["prepared_exports"] = {}
+            count = len(result["geojson"]["features"])
+            outcomes.append(f"Live analysis completed: {count} predictions; acquired {result['metadata']['acquired_utc']}; confidence threshold {result['metadata']['threshold']:.2f}.")
+        elif name in {"summarize_results", "prepare_export"}:
+            result = state.get("result")
+            if not result:
+                outcomes.append("Run detection first; no completed live result is available. Remaining commands were not run.")
+                break
+            if name == "summarize_results":
+                features = sorted(result["geojson"]["features"], key=lambda f: float(f["properties"]["confidence"]), reverse=True)
+                lines = [f"{len(features)} predictions in the completed run acquired {result['metadata']['acquired_utc']}."]
+                if features:
+                    lines += [f"Top {min(action['limit'], len(features))} by model confidence:", "| Prediction | Confidence |", "| --- | --- |"]
+                    lines += [f"| {f['properties']['detection_id']} | {float(f['properties']['confidence']):.2f} |" for f in features[:action["limit"]]]
+                outcomes.append("\n\n".join(lines[:2]) + ("\n" + "\n".join(lines[2:]) if len(lines) > 2 else ""))
+            else:
+                fmt = action["format"]
+                key = "image_png" if fmt == "clean_png" else fmt
+                if key not in result["files"]:
+                    outcomes.append("That image export is unavailable for this older run. Run analysis again.")
+                    break
+                extension = "png" if fmt == "clean_png" else fmt
+                suffix = "_image" if fmt == "clean_png" else ""
+                mime = {"png": "image/png", "csv": "text/csv", "geojson": "application/geo+json", "json": "application/json"}[extension]
+                state.setdefault("prepared_exports", {})[fmt] = {
+                    "data": result["files"][key], "filename": result["stem"] + suffix + "." + extension,
+                    "mime": mime, "label": "Download prepared " + fmt.replace("_", " "),
+                }
+                outcomes.append("Prepared " + fmt.replace("_", " ") + "; use its download button below the conversation.")
+        state["map_revision"] = state.get("map_revision", 0) + 1
+    return outcomes
+
+
+def finish_assistant_request(state, response, records, run_callback, next_response=None):
+    """Feed actual tool outcomes back to the model; cap work and prevent replay."""
+    if not response["actions"]:
+        return response["text"], response["model"]
+    outcomes, conversation, completed, seen = [], [], [], set()
+    last_model = response["model"]
+    for round_index in range(4):
+        actions = validate_command_plan(response["actions"])
+        raw_calls = response.get("tool_calls") or [
+            {"id": f"command_{round_index}_{i}", "type": "function", "function": {
+                "name": action["name"],
+                "arguments": json.dumps({k: v for k, v in action.items() if k != "name"}),
+            }} for i, action in enumerate(actions)
+        ]
+        calls = [{"id": call.get("id") or f"command_{round_index}_{i}",
+                  "type": "function", "function": call["function"]}
+                 for i, call in enumerate(raw_calls)]
+        conversation.append({"role": "assistant", "content": response["text"] or None,
+                             "tool_calls": calls})
+        failed, advanced = False, False
+        for call, action in zip(calls, actions):
+            fingerprint = json.dumps(action, sort_keys=True)
+            already_ran = any(a["name"] == "run_detection" for a in completed)
+            if failed:
+                result = "Not executed because an earlier command failed."
+            elif fingerprint in seen or (action["name"] == "run_detection" and already_ran):
+                result = "Already completed in this request; not executed again."
+            elif len(completed) >= 8 or (already_ran and action["name"] in {"select_area", "set_analysis"}):
+                result = "Command limit or analysis order reached. Send a new request for another area or analysis."
+                outcomes.append(result)
+                failed = True
+            else:
+                try:
+                    result = "\n\n".join(execute_assistant_commands(state, [action], records, run_callback))
+                except (ChatUnavailable, ValueError) as error:
+                    result = str(error)
+                    failed = True
+                outcomes.append(result)
+                failed = failed or "Remaining commands were not run" in result
+                seen.add(fingerprint)
+                completed.append(action)
+                advanced = True
+            conversation.append({"role": "tool", "tool_call_id": call["id"],
+                                 "content": json.dumps({"command": action, "outcome": result})})
+        if failed or not advanced or next_response is None or round_index == 3:
+            break
+        try:
+            response = next_response(conversation, completed)
+            last_model = response["model"]
+        except ChatUnavailable as error:
+            outcomes.append("Completed commands are retained. Follow-up unavailable: " + str(error))
+            break
+        if not response["actions"]:
+            # Final prose is generated only after the model has actual tool results.
+            if response["text"]:
+                outcomes.append(response["text"])
+            break
+    return "\n\n".join(outcomes), last_model
+
 
 INSTRUCTIONS = """You are the Ships and Ports project assistant.
 Use the supplied dashboard context and the conversation to answer in plain language.
@@ -1380,46 +1645,28 @@ You cannot identify a vessel's name, ownership, speed, destination, or operation
 status from these results. You cannot inspect image pixels. Use the actual displayed
 run and its acquisition date when discussing counts. Clearly distinguish requests
 from completed inference. When displayed_run is null, no analysis has been run;
-never invent a count or acquisition date. The supplied tool can only filter
-reference records. It cannot select or load detection results.
+never invent a count or acquisition date.
+You can navigate to presets or listed facility reference IDs, set analysis dates and
+thresholds, run detection, adjust image display, control layers, summarize actual
+results, and prepare downloads. Use tools whenever a user requests these changes.
+For multi-step requests issue the tools in execution order (at most eight calls).
+Set the area and analysis parameters BEFORE run_detection; summarize or prepare
+exports AFTER it. At most one live analysis per message. Dates are inclusive.
+Only run detection when the user asks to analyse/detect; navigating and changing
+settings alone must not start it. Setting a month means that month's full date range.
+Use available_areas and matching_facilities from context; never invent reference IDs.
+Use custom bounds only for coordinates supplied by the visitor or requested_area
+in context; do not guess coordinates for an unknown place.
+If a named facility is not listed, filter by its name first and let the user choose
+a match on the next turn. For ranked lists use summarize_results, not invented data.
+For exports use prepare_export; the visitor clicks its download button.
+When using tools, leave the prose empty; the app reports their actual outcomes.
+Never claim a live request completed before execution. No saved examples exist.
 You cannot change credentials, train models, make purchases, or execute code.
 Keep answers under 180 words unless the user asks for more detail."""
 
 
-def validate_action(call):
-    """Accept only the defined facility-filter operation with bounded parameters."""
-    try:
-        function = call["function"]
-        arguments = json.loads(function["arguments"])
-        if (
-            not isinstance(function, dict)
-            or not isinstance(arguments, dict)
-            or not isinstance(function.get("name"), str)
-        ):
-            raise ValueError("Malformed map action")
-    except (KeyError, TypeError, ValueError):
-        raise ChatUnavailable(
-            "The assistant returned an invalid map action. Please try again."
-        ) from None
-    if (
-        function.get("name") == "filter_ports"
-        and isinstance(arguments, dict)
-        and set(arguments) == {"province", "query"}
-        and arguments["province"] in PROVINCES
-        and isinstance(arguments["query"], str)
-        and len(arguments["query"]) <= 100
-    ):
-        return {
-            "name": "filter_ports",
-            "province": PROVINCES[arguments["province"]],
-            "query": arguments["query"],
-        }
-    raise ChatUnavailable(
-        "That map action is unavailable. You can filter facility references."
-    )
-
-
-def ask_assistant(question, history, context, api_key):
+def ask_assistant(question, history, context, api_key, continuation=None, completed_commands=None):
     """Keep the API key on the server and route exclusively to free models."""
     if not api_key:
         raise ChatUnavailable(
@@ -1442,6 +1689,14 @@ def ask_assistant(question, history, context, api_key):
         *recent,
         {"role": "user", "content": question},
     ]
+    if continuation:
+        messages[0]["content"] += (
+            "\nContinue the SAME user request using the actual tool outcomes below. "
+            "Call tools for any remaining steps; do not repeat completed commands or analysis. "
+            "If everything is complete, respond briefly without tools. Completed commands: "
+            + json.dumps(completed_commands or [])
+        )
+        messages.extend(continuation)
     try:
         response = requests.post(
             "https://openrouter.ai/api/v1/chat/completions",
@@ -1454,7 +1709,7 @@ def ask_assistant(question, history, context, api_key):
                 "model": "openrouter/free",
                 "messages": messages,
                 "tools": TOOLS,
-                "max_tokens": 600,
+                "max_tokens": 1400,
                 "temperature": 0.2,
             },
             timeout=(10, 45),
@@ -1479,15 +1734,16 @@ def ask_assistant(question, history, context, api_key):
         data = response.json()
         message = data["choices"][0]["message"]
         calls = message.get("tool_calls") or []
-        if len(calls) > 2:
+        if len(calls) > 8:
             raise ValueError("Too many actions")
-        actions = [validate_action(call) for call in calls]
+        actions = validate_command_plan([validate_action(call) for call in calls])
         text = message.get("content") or ""
         if not isinstance(text, str) or (not text.strip() and not actions):
             raise ValueError("Empty answer")
         return {
             "text": text.strip(),
             "actions": actions,
+            "tool_calls": calls,
             "model": data.get("model", "openrouter/free"),
         }
     except (KeyError, IndexError, TypeError, ValueError, AttributeError):
@@ -2264,7 +2520,7 @@ def generate_report(project, evidence):
         ),
         img("results/shared_dashboard_preview.jpg", max_height=260),
         p(
-            "The assistant uses only openrouter/free with the host key stored privately. Questions and the current result summary are sent to the provider; images are not sent. Allowed map actions are limited to facility filtering. Visitors do not supply credentials. Free quotas can interrupt answers; Streamlit can sleep after inactivity and display a wake button."
+            "The assistant uses only openrouter/free with the host key stored privately. Questions and the current result summary are sent to the provider; images are not sent. Validated commands select areas, set analysis parameters, run one live analysis, adjust display and layers, summarize current detections, filter facilities, and prepare downloads. The app reports outcomes after execution. Visitors do not supply credentials. Free quotas can interrupt answers; Streamlit can sleep after inactivity and display a wake button."
         ),
         p("Shared class UI handoff", "Heading2"),
         p(
@@ -2291,7 +2547,7 @@ def generate_report(project, evidence):
             "The detector learned from satellite images containing labelled ship rectangles. A ResNet18 feature pyramid extracts image patterns at several scales. Faster R-CNN proposes candidate regions, then predicts a ship score and refines each rectangle. A confidence threshold controls which candidates are displayed. It can mistake docks, wakes or bright land objects for ships and miss small vessels."
         ),
         p(
-            "The chat assistant is a separate model. It receives the question and a summary of the displayed run. Its allowed map actions filter facility references. It does not examine satellite pixels."
+            "The chat assistant is a separate model. It receives the question and a summary of the displayed run. Its validated commands navigate, configure and run analysis, adjust the map, rank detections and prepare exports. It receives numerical result summaries and cannot execute arbitrary Python. It does not examine satellite pixels."
         ),
         PageBreak(),
     ]

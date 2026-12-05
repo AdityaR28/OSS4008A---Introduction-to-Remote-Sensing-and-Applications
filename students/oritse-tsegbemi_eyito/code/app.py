@@ -25,6 +25,7 @@ from ships_ports import (
     ask_assistant,
     drawing_bounds,
     filter_ports,
+    finish_assistant_request,
     load_model,
     map_overlay,
     read_map_references,
@@ -68,15 +69,43 @@ def clear_chat():
     st.session_state.pop("chat_model", None)
 
 
-def apply_chat_actions(actions):
-    confirmations = []
-    for action in actions:
-        if action["name"] == "filter_ports":
-            st.session_state.province = action["province"]
-            st.session_state.port_query = action["query"]
-            name = next(name for name, code in PROVINCES.items() if code == action["province"])
-            confirmations.append("Port reference filter set to " + name + ".")
-    return confirmations
+def assistant_context():
+    matching = filter_ports(references(), st.session_state.province,
+                            st.session_state.facility, st.session_state.port_query)
+    context = result_context(
+        st.session_state.result,
+        len(matching),
+        st.session_state.province,
+        st.session_state.port_query,
+        st.session_state.selection,
+    )
+    first, last = st.session_state.analysis_dates
+    context["analysis_settings"] = {
+        "start": first.isoformat(), "end_inclusive": last.isoformat(),
+        "confidence": st.session_state.analysis_confidence,
+        "cloud_max": st.session_state.analysis_clouds,
+    }
+    context["display_settings"] = {key: st.session_state[key] for key in
+        ["image_brightness", "image_contrast", "image_sharpen", "layer_facilities",
+         "layer_predictions", "layer_imagery", "layer_labels"]}
+    context["matching_facilities"] = [
+        {key: row[key] for key in ["reference_id", "name", "province"]} for row in matching[:20]
+    ]
+    return context
+
+
+def run_assistant_analysis(state):
+    """Use host-owned credentials and the same pipeline as the manual form."""
+    secret = setting("EE_SERVICE_ACCOUNT_JSON")
+    if not secret and os.environ.get("ALLOW_COLAB_AUTH") != "1":
+        raise ValueError("Live analysis is awaiting the host's Earth Engine connection")
+    model, device = detector()
+    first, last = state["analysis_dates"]
+    return run_live(
+        PROJECT, model, device, state["selection"], first.isoformat(),
+        (last + timedelta(days=1)).isoformat(), state["analysis_confidence"],
+        state["analysis_clouds"], setting("EE_PROJECT", "fluent-edition-509318-a6"), secret,
+    )
 
 
 if "result" not in st.session_state:
@@ -93,6 +122,18 @@ if "result" not in st.session_state:
         preset=DEFAULT_LOCATION,
     )
 
+# Initialize new controls for both fresh and existing browser sessions.
+for name, default in {
+    "analysis_dates": (date.fromisoformat(CONFIG["dates"]["start"]),
+                       date.fromisoformat(CONFIG["dates"]["end_exclusive"]) - timedelta(days=1)),
+    "analysis_confidence": 0.55, "analysis_clouds": 30,
+    "image_brightness": 1.0, "image_contrast": 1.0, "image_sharpen": True,
+    "layer_labels": False, "layer_facilities": True, "layer_predictions": True,
+    "layer_imagery": True, "prepared_exports": {},
+}.items():
+    if name not in st.session_state:
+        st.session_state[name] = default
+
 # Discard a precomputed result retained by an older browser session.
 if st.session_state.result and st.session_state.result.get("kind") != "live":
     st.session_state.result = None
@@ -100,8 +141,21 @@ if st.session_state.result and st.session_state.result.get("kind") != "live":
 if "pending_chat" in st.session_state:
     pending = st.session_state.pop("pending_chat")
     response = pending["response"]
-    confirmations = apply_chat_actions(response["actions"])
-    answer = "\n\n".join([response["text"], *confirmations]).strip()
+    try:
+        with st.spinner("Applying assistant commands…"):
+            def continue_request(conversation, completed):
+                return ask_assistant(
+                    pending["prompt"], st.session_state.messages, assistant_context(),
+                    setting("OPENROUTER_API_KEY"), continuation=conversation,
+                    completed_commands=completed,
+                )
+
+            answer, response["model"] = finish_assistant_request(
+                st.session_state, response, references(), run_assistant_analysis,
+                continue_request if setting("OPENROUTER_API_KEY") else None,
+            )
+    except (ChatUnavailable, ValueError) as error:
+        answer = str(error)
     st.session_state.messages.extend(
         [{"role": "user", "content": pending["prompt"]}, {"role": "assistant", "content": answer}]
     )
@@ -172,7 +226,7 @@ with controls:
             st.session_state.map_center = [lat, lon]
             st.session_state.map_revision += 1
             st.rerun()
-        show_references = st.checkbox("Show facility references", value=True)
+        show_references = st.checkbox("Show facility references", key="layer_facilities")
         st.caption(
             "Contains information licensed under the Open Government Licence – Canada. "
             "Blue markers identify published facilities. Source coverage varies."
@@ -191,10 +245,12 @@ with controls:
             "These scores summarize the displayed run. Independent Canadian validation is pending."
         )
         with st.expander("Image display"):
-            brightness = st.slider("Image brightness", 0.5, 1.5, 1.0, 0.05)
-            contrast = st.slider("Image contrast", 0.5, 1.5, 1.0, 0.05)
-            sharpen = st.checkbox("Light sharpening", value=True)
-            show_scores = st.checkbox("Show confidence labels", value=False)
+            brightness = st.slider("Image brightness", 0.5, 1.5, step=0.05, key="image_brightness")
+            contrast = st.slider("Image contrast", 0.5, 1.5, step=0.05, key="image_contrast")
+            sharpen = st.checkbox("Light sharpening", key="image_sharpen")
+            show_scores = st.checkbox("Show confidence labels", key="layer_labels")
+            show_imagery = st.checkbox("Show satellite imagery", key="layer_imagery")
+            show_predictions = st.checkbox("Show predictions", key="layer_predictions")
             st.caption("Display adjustments do not change detections. Source detail remains 10 m per pixel.")
         st.selectbox("Live analysis area", list(PRESETS), key="preset")
         if st.button("Use this area", use_container_width=True):
@@ -211,16 +267,13 @@ with controls:
                 "Acquisition date range",
                 min_value=date(2015, 6, 23),
                 max_value=date.today(),
-                value=(
-                    date.fromisoformat(CONFIG["dates"]["start"]),
-                    date.fromisoformat(CONFIG["dates"]["end_exclusive"]) - timedelta(days=1),
-                ),
+                key="analysis_dates",
                 format="YYYY-MM-DD",
             )
             end = last_day + timedelta(days=1)
             st.caption("Both selected dates are included in the search.")
-            confidence = st.slider("Minimum confidence", 0.05, 0.95, 0.55, 0.05)
-            clouds = st.slider("Maximum scene cloud percentage", 0, 100, 30)
+            confidence = st.slider("Minimum confidence", 0.05, 0.95, step=0.05, key="analysis_confidence")
+            clouds = st.slider("Maximum scene cloud percentage", 0, 100, key="analysis_clouds")
             st.caption(
                 "Draw a rectangle on the map or edit the coordinates below. "
                 "The selection may cover up to 16 km²."
@@ -261,6 +314,7 @@ with controls:
                         ee_secret,
                     )
                 st.session_state.result = result
+                st.session_state.prepared_exports = {}
                 st.session_state.selection = bounds
                 st.session_state.map_center = None
                 st.session_state.map_revision += 1
@@ -300,7 +354,7 @@ with controls:
             if not st.session_state.messages:
                 st.markdown(
                     "Try asking **How many ships are shown?**, **What does confidence mean?**, "
-                    "or **Filter ports to Yukon**."
+                    "or **Go to Halifax, analyse July 2025, then show confidence labels**."
                 )
             for message in st.session_state.messages:
                 with st.chat_message(message["role"]):
@@ -309,13 +363,7 @@ with controls:
             "Ask about ships, ports, or this result", disabled=not bool(api_key), max_chars=2000
         )
         if prompt:
-            context = result_context(
-                displayed,
-                len(rows),
-                st.session_state.province,
-                st.session_state.port_query,
-                st.session_state.selection,
-            )
+            context = assistant_context()
             try:
                 with st.spinner("Checking the displayed results…"):
                     response = ask_assistant(prompt, st.session_state.messages, context, api_key)
@@ -325,6 +373,9 @@ with controls:
                 st.rerun()
             except ChatUnavailable as error:
                 st.warning(str(error))
+        for fmt, export in st.session_state.prepared_exports.items():
+            st.download_button(export["label"], export["data"], file_name=export["filename"],
+                               mime=export["mime"], key="assistant_export_" + fmt)
         if st.session_state.get("chat_model"):
             st.caption("Last answer · " + st.session_state.chat_model)
         st.button("Clear conversation", on_click=clear_chat)
@@ -332,7 +383,9 @@ with controls:
             st.write(
                 "Open Analyse to select an area and run detection. Use Ports to filter "
                 "the national reference layer. Draw a rectangle to select a live analysis area. "
-                "Click a red prediction to inspect its score. Downloads exports the displayed result."
+                "Click a red prediction to inspect its score. Downloads exports the displayed result. "
+                "The assistant can navigate, set dates and thresholds, run detection, adjust imagery "
+                "and layers, rank detections and prepare downloads. You can combine those requests."
             )
 
     with downloads_tab:
@@ -386,53 +439,55 @@ with map_column:
         control_scale=True,
     )
     if displayed:
-        clean_image = displayed["files"].get("image_png")
-        if clean_image is None:
-            st.info("Run detection again to get the clearer image display.")
-        image, overlay_bounds = preview_overlay(
-            displayed["stem"], clean_image or displayed["files"]["png"], metadata,
-            brightness, contrast, sharpen,
-        )
-        folium.raster_layers.ImageOverlay(
-            "data:image/png;base64," + base64.b64encode(image).decode("ascii"),
-            bounds=overlay_bounds,
-            name="Satellite imagery",
-            pixelated=True,
-            opacity=1,
-        ).add_to(mapping)
-        folium.GeoJson(
-            displayed["geojson"],
-            name="Predicted ships",
-            style_function=lambda feature: {"color": "#ed4c59", "weight": 2, "fillOpacity": 0},
-            tooltip=folium.GeoJsonTooltip(
-                fields=["detection_id", "confidence"], aliases=["Prediction", "Model confidence"]
+        if show_imagery:
+            clean_image = displayed["files"].get("image_png")
+            if clean_image is None:
+                st.info("Run detection again to get the clearer image display.")
+            image, overlay_bounds = preview_overlay(
+                displayed["stem"], clean_image or displayed["files"]["png"], metadata,
+                brightness, contrast, sharpen,
             )
-            if features
-            else None,
-            popup=folium.GeoJsonPopup(
-                fields=["detection_id", "confidence", "acquired_utc"],
-                aliases=["Prediction", "Confidence", "Acquired"],
-            )
-            if features
-            else None,
-        ).add_to(mapping)
-        if show_scores:
-            labels = folium.FeatureGroup(name="Confidence labels")
-            for feature in features:
-                ring = feature["geometry"]["coordinates"][0][:-1]
-                lon = sum(point[0] for point in ring) / len(ring)
-                lat = max(point[1] for point in ring)
-                score = float(feature["properties"]["confidence"])
-                folium.Marker(
-                    [lat, lon],
-                    icon=folium.DivIcon(
-                        html=(f'<span style="background:white;color:#92212d;border:1px solid #92212d;'
-                              f'border-radius:3px;padding:1px 4px;font:600 12px sans-serif;'
-                              f'white-space:nowrap">{score:.2f}</span>'),
-                        icon_size=(40, 20), icon_anchor=(20, 24),
-                    ),
-                ).add_to(labels)
-            labels.add_to(mapping)
+            folium.raster_layers.ImageOverlay(
+                "data:image/png;base64," + base64.b64encode(image).decode("ascii"),
+                bounds=overlay_bounds,
+                name="Satellite imagery",
+                pixelated=True,
+                opacity=1,
+            ).add_to(mapping)
+        if show_predictions:
+            folium.GeoJson(
+                displayed["geojson"],
+                name="Predicted ships",
+                style_function=lambda feature: {"color": "#ed4c59", "weight": 2, "fillOpacity": 0},
+                tooltip=folium.GeoJsonTooltip(
+                    fields=["detection_id", "confidence"], aliases=["Prediction", "Model confidence"]
+                )
+                if features
+                else None,
+                popup=folium.GeoJsonPopup(
+                    fields=["detection_id", "confidence", "acquired_utc"],
+                    aliases=["Prediction", "Confidence", "Acquired"],
+                )
+                if features
+                else None,
+            ).add_to(mapping)
+            if show_scores:
+                labels = folium.FeatureGroup(name="Confidence labels")
+                for feature in features:
+                    ring = feature["geometry"]["coordinates"][0][:-1]
+                    lon = sum(point[0] for point in ring) / len(ring)
+                    lat = max(point[1] for point in ring)
+                    score = float(feature["properties"]["confidence"])
+                    folium.Marker(
+                        [lat, lon],
+                        icon=folium.DivIcon(
+                            html=(f'<span style="background:white;color:#92212d;border:1px solid #92212d;'
+                                  f'border-radius:3px;padding:1px 4px;font:600 12px sans-serif;'
+                                  f'white-space:nowrap">{score:.2f}</span>'),
+                            icon_size=(40, 20), icon_anchor=(20, 24),
+                        ),
+                    ).add_to(labels)
+                labels.add_to(mapping)
     if show_references:
         cluster = MarkerCluster(name="Published port and marina references").add_to(mapping)
         for row in rows:

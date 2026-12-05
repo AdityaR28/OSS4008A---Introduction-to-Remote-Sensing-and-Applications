@@ -25,12 +25,12 @@
     "open-dashboard"
   ],
   "checks": {
-    "run": 36,
+    "run": 46,
     "failures": 0,
     "errors": 0,
     "environment": "Windows-11-10.0.26300-SP0",
-    "generated_utc": "2026-12-05T21:15:09.999112+00:00"
+    "generated_utc": "2026-12-05T21:36:27.167344+00:00"
   },
   "platform_steps": "Git checkout, pip install and google.colab.files.download are platform setup/export cells; verified implementation cells ran in their published order.",
-  "notebook_sha256": "58d4cdf3b64198281f82eaf46feaad3a9fca26b27b500f383f5448db6013e467"
+  "notebook_sha256": "a46187367eef1b234dcd57061983344bb6f6c3725ef9a9bd1235b25b6be614bf"
 }

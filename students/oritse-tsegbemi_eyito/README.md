@@ -79,3 +79,9 @@ The dashboard starts without detection results. Select an area and run live anal
 ## Clearer image display
 
 Live runs generate a clean source-derived preview with a wider highlight stretch and a gentle tone curve. Geographic prediction boxes and optional confidence labels remain separate, sharp map layers. **Analyse → Image display** provides brightness, contrast and light sharpening without recomputing predictions. The detector still receives the original training-compatible RGB; native resolution remains 10 m. Downloads include both the annotated model-input PNG and the clean unannotated preview. Reprocess older browser results to obtain the new preview.
+
+## Assistant command tools — December 5
+
+The assistant now uses eight validated tools: facility filtering, area selection, analysis settings, live detection, image display, map layers, ranked summaries and export preparation. A message can contain up to eight ordered commands and one live analysis. All settings precede analysis; dependent summaries and exports follow it. Unknown commands, extra arguments, invalid coordinates, dates and out-of-range settings are rejected before execution. Host credentials stay in the existing private settings. Actual executor outcomes replace speculative model success messages, and failed analysis retains the previous result and stops dependent commands. Commands are consumed once before widgets render; manual controls show the resulting settings. Navigation/display changes alone do not rerun inference. The four-file code layout and live-only startup remain unchanged. Usage examples and context disclosure are in docs/user_manual.md.
+
+Multi-step requests feed actual tool results back to the model so it can finish remaining steps. Execution is bounded to four planning rounds, eight commands and one live analysis per message. Repeated commands are skipped, and provider failure retains completed work. A combined request can require several free-model calls.
