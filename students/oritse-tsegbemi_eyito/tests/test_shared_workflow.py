@@ -9,10 +9,17 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from detection import DetectionRequest, run_detection
-from geometry import validate_bounds
-from project_config import CONFIG, PRESETS, load_config
-from public_backend import drawing_bounds, run_live, validate_selection
+from ships_ports import (
+    CONFIG,
+    PRESETS,
+    DetectionRequest,
+    drawing_bounds,
+    load_config,
+    run_detection,
+    run_live,
+    validate_bounds,
+    validate_selection,
+)
 
 PROJECT = Path(__file__).resolve().parents[1]
 
@@ -29,7 +36,7 @@ class SharedWorkflowChecks(unittest.TestCase):
                         validator(bounds)
 
     def test_bad_request_fails_before_credentials_or_network(self):
-        with patch("public_backend.initialize_imagery") as initialize:
+        with patch("ships_ports.initialize_imagery") as initialize:
             for confidence in [float("nan"), float("inf"), -0.1, 1.1]:
                 with self.assertRaises(ValueError):
                     run_live(
@@ -69,7 +76,7 @@ class SharedWorkflowChecks(unittest.TestCase):
                 load_config(path)
 
     def test_public_backend_does_not_import_training_or_notebook_ui(self):
-        check = 'import public_backend,sys; assert not ({"geemap","ipywidgets","training"} & sys.modules.keys())'
+        check = 'import ships_ports,sys; assert not ({"geemap","ipywidgets","training"} & sys.modules.keys())'
         completed = subprocess.run(
             [sys.executable, "-c", check], cwd=PROJECT / "code", capture_output=True, text=True
         )
@@ -98,11 +105,11 @@ class SharedWorkflowChecks(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as directory,
             patch(
-                "observation.fetch_observation",
+                "ships_ports.fetch_observation",
                 side_effect=lambda *a: (*observation[:4], dict(metadata)),
             ),
-            patch("observation.detect_raster", return_value=(boxes, scores)),
-            patch("public_backend.initialize_imagery"),
+            patch("ships_ports.detect_raster", return_value=(boxes, scores)),
+            patch("ships_ports.initialize_imagery"),
         ):
             request = DetectionRequest(tuple(PRESETS["Halifax"]), "2025-06-01", "2025-09-01")
             host = run_detection(directory, object(), "cpu", request, "synthetic-checksum")
@@ -122,3 +129,67 @@ class SharedWorkflowChecks(unittest.TestCase):
             self.assertEqual(set(web["files"]), {"png", "csv", "geojson", "json"})
             self.assertEqual(json.loads(web["files"]["json"])["detection_count"], 1)
             self.assertTrue(web["files"]["png"].startswith(b"\x89PNG"))
+
+
+class NotebookDeliveryChecks(unittest.TestCase):
+    def test_generated_companion_matches_the_notebook(self):
+        notebook = json.loads((PROJECT / "code/project.ipynb").read_text(encoding="utf-8"))
+        cells = [
+            "".join(c["source"]).rstrip()
+            for c in notebook["cells"]
+            if c["cell_type"] == "code" and c.get("metadata", {}).get("ships_ports_library")
+        ]
+        expected = (
+            "# Generated from project.ipynb. Edit the notebook's Python sections, then export.\n"
+            + "\n\n".join(cells)
+            + "\n"
+            + notebook["metadata"]["ships_ports_companion_footer"]
+        )
+        self.assertEqual((PROJECT / "code/ships_ports.py").read_text(encoding="utf-8"), expected)
+        self.assertGreater(len(cells), 10)
+
+    def test_main_dashboard_opens_in_a_separate_tab(self):
+        from ships_ports import dashboard_link
+
+        link = dashboard_link()
+        self.assertEqual(link["target"], "_blank")
+        self.assertEqual(link["url"], "https://canada-ships-ports.streamlit.app/")
+        notebook = json.loads((PROJECT / "code/project.ipynb").read_text(encoding="utf-8"))
+        source = "".join(
+            next(c for c in notebook["cells"] if c["id"] == "open-dashboard")["source"]
+        )
+        self.assertIn('target="_blank"', source)
+        self.assertNotIn("IFrame(", source)
+
+
+class ColabEditingChecks(unittest.TestCase):
+    def test_export_uses_current_executed_cells_and_saves_their_edits(self):
+        from unittest.mock import Mock
+
+        notebook = json.loads((PROJECT / "code/project.ipynb").read_text(encoding="utf-8"))
+        history = [
+            "".join(c["source"])
+            for c in notebook["cells"]
+            if c.get("metadata", {}).get("ships_ports_library")
+        ]
+        history[0] += "\n# Current Colab edit preserved by export.\n"
+        session = Mock()
+        session.history_manager.input_hist_raw = history
+        exporter = "".join(next(c for c in notebook["cells"] if c["id"] == "export")["source"])
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch("IPython.get_ipython", return_value=session),
+        ):
+            project = Path(directory)
+            (project / "code").mkdir()
+            (project / "code/project.ipynb").write_text(json.dumps(notebook), encoding="utf-8")
+            exec(exporter, {"PROJECT": project, "json": json})
+            self.assertIn(
+                "Current Colab edit preserved by export.",
+                (project / "code/ships_ports.py").read_text(encoding="utf-8"),
+            )
+            saved = json.loads((project / "code/project.ipynb").read_text(encoding="utf-8"))
+            section = next(
+                c for c in saved["cells"] if c.get("metadata", {}).get("ships_ports_library")
+            )
+            self.assertIn("Current Colab edit preserved by export.", "".join(section["source"]))

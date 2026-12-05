@@ -1,0 +1,36 @@
+{
+  "verified_date": "2026-12-05",
+  "environment": "Local IPython, Python 3.12.14",
+  "executed_cells": [
+    "python-imports",
+    "python-file_utils",
+    "python-geometry",
+    "python-project_config",
+    "python-detector",
+    "python-training",
+    "python-national_data",
+    "python-observation",
+    "python-detection",
+    "python-public_backend",
+    "python-project_chat",
+    "python-canadian_validation",
+    "python-canadian_pilot",
+    "python-review_annotations",
+    "python-independent_review",
+    "python-delivery_documents",
+    "python-delivery_assessment",
+    "python-workflow",
+    "export",
+    "assessment",
+    "open-dashboard"
+  ],
+  "checks": {
+    "run": 30,
+    "failures": 0,
+    "errors": 0,
+    "environment": "Windows-11-10.0.26300-SP0",
+    "generated_utc": "2026-12-05T20:28:35.014760+00:00"
+  },
+  "platform_steps": "Git checkout, pip install and google.colab.files.download are platform setup/export cells; verified implementation cells ran in their published order.",
+  "notebook_sha256": "d37673159072f752627a8a5782730c2ea2aa5bd426dff0c28bd80e8f694dfd2e"
+}

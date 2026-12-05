@@ -1,3 +1,21 @@
+# Current code layout — December 5, 2026
+
+The final-delivery requirements were reviewed again at the student's request. The earlier split-module layout is superseded by a notebook-first, four-file `code/` directory.
+
+- `project.ipynb` contains the readable, commented Python implementation in ordered sections.
+- `ships_ports.py` is generated from the notebook's marked implementation cells. It is the same code used by Streamlit and command-line execution; a regression check detects drift.
+- `app.py` remains the separate web UI. The notebook opens its public URL in a new tab; the old in-cell main dashboard and widget adapter are removed.
+- `requirements.txt` combines the runtime, assessment, optional research and training dependencies.
+- Tests and documents remain outside `code/`. Locations and evidence remain data, and the frozen model/labels are unchanged.
+
+All 30 current regression checks passed. The notebook's 21 implementation, export, assessment and UI-link cells executed in order in a local IPython session; the checkout, dependency installation and Colab download cells are platform setup/export steps. The default assessment reproduced six pilot matches, four unmatched predictions and zero missed labels. The source benchmark was preserved, not rerun or reinterpreted as Canadian accuracy.
+
+The new Canva poster was checked against the saved research evidence and inspected visually. Its A3 PDF is preserved in `docs/poster_canva.pdf`; assessment regenerates the report and maintenance map while retaining this reviewed poster.
+
+The historical audit below describes the preceding revision and its original filenames.
+
+---
+
 # Code audit and refactor
 
 Scope: the student's current coursework source and its public deployment mirror. Baseline coursework commit: `7876cda45c70f933d4c7e1e3c8639643eccc1eca`; deployment baseline: `96d87b4f33c5c6231b1d2ae081a292779eccb71d`. Other students' files and local lecture/lab material are outside this project.

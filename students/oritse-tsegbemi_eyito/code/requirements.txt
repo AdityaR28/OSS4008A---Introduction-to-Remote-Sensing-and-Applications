@@ -10,3 +10,10 @@ numpy>=1.26,<3
 earthengine-api>=1.6,<2
 rasterio>=1.4,<2
 pyproj>=3.6,<4
+
+pandas>=2.2,<4
+ipython>=8,<10
+ipywidgets>=8,<9
+pycocotools>=2.0,<3
+reportlab>=4,<6
+geopandas>=1,<2
