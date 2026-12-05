@@ -18,3 +18,6 @@ Since then:
 Completed work on AI assistant. Fine-tuned to UI which now opens in separate window using Stream lit. Completed work on filters as well as adding a map displaying drought conditions for various years.
 
 
+Below is the final version of the UI
+![User Interface Final](NewUISetup.jpg)
+
