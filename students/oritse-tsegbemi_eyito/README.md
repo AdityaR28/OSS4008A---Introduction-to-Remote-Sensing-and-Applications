@@ -45,7 +45,7 @@ Change locations, examples and frozen review plans in [project_config.json](data
 ## Final delivery materials
 
 - [Report: summary, screenshots, user manual and case studies](results/delivery_report.pdf)
-- [Canva poster PDF, A3 landscape](results/delivery_poster.pdf); editable source is in the owner's Canva account (design `DAHc5Mxc8CI`)
+- [Canva poster PDF, A3 landscape](results/delivery_poster.pdf); editable source is in the owner's Canva account (design `DAHc5HIVmvg`)
 - [Maintenance map](results/maintenance_roadmap.pdf) and [editable source](docs/maintenance_roadmap.mmd)
 - [User manual](docs/user_manual.md), [demo runbook](docs/demo_runbook.md), [licence notice](docs/license_notice.md)
 - [Final delivery checklist](docs/final_delivery_checklist.md), [assessment](results/delivery_assessment.json), [test log](results/delivery_test_log.txt)

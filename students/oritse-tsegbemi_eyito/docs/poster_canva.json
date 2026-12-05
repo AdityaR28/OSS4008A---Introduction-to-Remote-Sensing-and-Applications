@@ -1,12 +1,13 @@
 {
-  "design_id": "DAHc5Mxc8CI",
-  "title": "Ships and Ports in Canada research poster",
+  "design_id": "DAHc5HIVmvg",
+  "title": "Ships and Ports \u2014 Final A3 Poster",
   "format": "A3 landscape",
   "reviewed_date": "2026-12-05",
+  "source_layout": "poster_source.html",
+  "export": "poster_canva.pdf",
   "source_figures": [
     "ships_2025-07-26_ccc66456ac88.png",
     "ships_2025-08-12_f33c2c479429.png"
   ],
-  "export": "poster_canva.pdf",
-  "review": "Text and figures checked against preserved project evidence; layout visually inspected in Canva."
+  "review": "Author/date, complete figure extents, counts, benchmark, limitations and A3 layout checked in Canva and exported PDF."
 }

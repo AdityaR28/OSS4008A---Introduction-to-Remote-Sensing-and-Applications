@@ -1,12 +1,12 @@
 # Canva poster — December 5, 2026
 
-1. Uploaded the existing public Halifax and Vancouver prediction images through the Canva connector. The source is the preserved project revision, with the original acquisition dates and model counts.
-2. Created one A3 landscape academic research poster, design `DAHc5Mxc8CI`, using those two figures and the preserved assessment facts.
-3. Followed the returned asynchronous polling interval, then read back the completed design's text, dimensions and thumbnail.
-4. Checked author, course, delivery date, source benchmark, cases, pilot counts, limitations and source attribution against the project evidence.
-5. Opened the Canva editor and visually inspected the full layout. Text and figures were aligned and readable; no corrective edit was required.
-6. Downloaded PDF with the Print preset and preserved it as `poster_canva.pdf`; the final poster output is the same Canva export.
+1. Used the project's preserved Halifax and Vancouver PNGs and verified evidence. No satellite-image pixels were altered.
+2. Generated a draft and inspected its text and layout. The PDF inspection showed that the draft cropped the images, so it was not selected for final delivery.
+3. Tested direct import of the existing research PDF; its header was not fully preserved, so it was not selected.
+4. Authored a precise A3 layout using the original complete images at their native aspect ratios and the verified facts. Imported that layout into a new editable Canva design, `DAHc5HIVmvg`.
+5. Read back the design content, then visually checked author/date, figure extents, captions, benchmark, limitations and source attribution in the Canva editor.
+6. Exported the final design with the PDF Print preset. The final PDF and source layout are preserved in this folder.
 
-Editable source: Canva design `DAHc5Mxc8CI` in the owner's Canva account. The direct edit link is supplied in chat.
+Editable source: Canva design `DAHc5HIVmvg` in the owner's Canva account. The direct edit link is supplied in chat.
 
-The design remains private to its existing access settings. No public-sharing permission, print order, payment or subscription was created.
+The design retains its existing access settings. No public-sharing permission, print order, payment or subscription was created. Drafts were not overwritten, and the inspection-only editing transaction was cancelled without edits.
