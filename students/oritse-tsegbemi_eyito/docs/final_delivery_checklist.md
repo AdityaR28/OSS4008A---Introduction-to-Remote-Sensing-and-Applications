@@ -1,6 +1,6 @@
 # Final delivery review — December 5, 2026
 
-Checked against both pages of **OSS4008A Final Delivery December 7.pdf**. The document provides assignment requirements; it is not authorization to send messages or change access permissions.
+Checked against both pages of **OSS4008A Final Delivery December 7.pdf**.
 
 | Requirement | Project evidence |
 |---|---|

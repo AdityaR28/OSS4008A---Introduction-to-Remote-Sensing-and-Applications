@@ -1,0 +1,38 @@
+{
+  "verified_date": "2026-12-05",
+  "removed_prototypes": [
+    "data/candidate_images.csv",
+    "data/study_area.geojson",
+    "results/run_metadata.json",
+    "results/halifax_20250726T151649_20250726T151759_T20TMQ.png"
+  ],
+  "archived_artifacts": [
+    "results/canada_dashboard_checks.json",
+    "results/canada_dashboard_preview.png",
+    "results/dashboard_ui_checks.json",
+    "results/dashboard_ui_footer.jpg",
+    "results/dashboard_ui_preview.jpg",
+    "results/earth_engine_authorization_retry.png",
+    "results/nov23_rehearsal.json",
+    "results/nov23_live_rehearsal.json",
+    "results/nov23_vancouver_dashboard.jpg",
+    "results/repository_cleanup_checks.json",
+    "results/shared_dashboard_analysis.jpg",
+    "results/shared_dashboard_checks.json",
+    "results/dec1_live_check.json"
+  ],
+  "archive": "docs/archive/verification_history.zip",
+  "archive_manifest_verified": true,
+  "code_file_count": 4,
+  "scope": "Source-folder cleanup; model, scientific inputs and runtime behavior preserved.",
+  "protected_file_count": 24,
+  "protected_hashes_match": true,
+  "software_checks": {
+    "run": 46,
+    "failures": 0,
+    "errors": 0,
+    "environment": "Windows-11-10.0.26300-SP0",
+    "generated_utc": "2026-12-05T22:27:25.026334+00:00"
+  },
+  "delivery_package_policy": "Exact tracked source inventory; obsolete tests and removed files excluded."
+}

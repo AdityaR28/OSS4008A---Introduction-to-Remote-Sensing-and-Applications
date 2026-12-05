@@ -51,7 +51,7 @@ Change locations, case-study evidence and frozen review plans in [project_config
 - [Final delivery checklist](docs/final_delivery_checklist.md), [assessment](results/delivery_assessment.json), [test log](results/delivery_test_log.txt)
 - [Class-host handoff](docs/course_integration.json), [code audit](docs/code_audit.md), [historical progress](docs/progress_history.md)
 
-The Canva design is editable; its exported PDF is preserved in `docs/poster_canva.pdf` so notebook assessment runs do not replace it with the earlier generated layout. `docs/poster_canva.json` records the design link and review details.
+The Canva design is editable; its exported PDF is preserved in `docs/poster_canva.pdf` so notebook assessment runs do not replace it with the earlier generated layout. `docs/poster_canva.json` records the design ID and review details.
 
 Print and bring the poster, rehearse, and present Monday December 7, 1:30–3:30 PM. Class-host installation remains external until its maintainer supplies the interface.
 
@@ -85,3 +85,7 @@ Live runs generate a clean source-derived preview with a wider highlight stretch
 The assistant now uses eight validated tools: facility filtering, area selection, analysis settings, live detection, image display, map layers, ranked summaries and export preparation. A message can contain up to eight ordered commands and one live analysis. All settings precede analysis; dependent summaries and exports follow it. Unknown commands, extra arguments, invalid coordinates, dates and out-of-range settings are rejected before execution. Host credentials stay in the existing private settings. Actual executor outcomes replace speculative model success messages, and failed analysis retains the previous result and stops dependent commands. Commands are consumed once before widgets render; manual controls show the resulting settings. Navigation/display changes alone do not rerun inference. The four-file code layout and live-only startup remain unchanged. Usage examples and context disclosure are in docs/user_manual.md.
 
 Multi-step requests feed actual tool results back to the model so it can finish remaining steps. Execution is bounded to four planning rounds, eight commands and one live analysis per message. Repeated commands are skipped, and provider failure retains completed work. A combined request can require several free-model calls.
+
+## Historical material
+
+The active results folder contains the final documents, case-study evidence and current verification records. Thirteen earlier UI screenshots/check logs are consolidated in [verification_history.zip](docs/archive/verification_history.zip); its manifest preserves original paths and hashes. [Progress history](docs/progress_history.md) retains versioned links to earlier notebooks. Unused early-prototype area/image-selection files have been removed.

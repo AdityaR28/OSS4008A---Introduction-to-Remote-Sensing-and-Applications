@@ -1,7 +1,7 @@
 flowchart TD
     A[Before each demonstration: wake the app and check the empty analysis state] --> B[Check live imagery, free chat and exports]
     B --> C{Failure observed?}
-    C -->|Yes| D[Use saved results and inspect sanitized owner diagnostics]
+    C -->|Yes| D[Retain a completed live result and inspect sanitized diagnostics]
     D --> E[Reproduce the issue in Colab and add a regression check]
     C -->|No| F[Record evidence and the weekly progress log]
     E --> G[Run the project notebook and review changes inside the assigned folder]

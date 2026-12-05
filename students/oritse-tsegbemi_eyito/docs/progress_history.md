@@ -1,6 +1,6 @@
 # Historical progress record
 
-Preserved before the shared-workflow refactor. File links point to that historical revision.
+This file records earlier project stages. Notebook and evidence links below are pinned to their historical revision; use [the current project notebook](../code/project.ipynb), [user manual](user_manual.md) and [demo runbook](demo_runbook.md) for the final workflow. Older UI verification artifacts are retained in [the verification archive](archive/verification_history.zip), with original paths and hashes in its manifest.
 
 # Ships and Ports in Canada
 
@@ -10,19 +10,19 @@ Preserved before the shared-workflow refactor. File links point to that historic
 **Student:** Oritse-Tsegbemi Eyito
 **Course:** OSS4008A - Introduction to Remote Sensing and Applications
 
-## Current dashboard
+## Historical dashboard (November 29)
 
 ![Public Ships and Ports dashboard with the AI assistant and Halifax satellite predictions](https://github.com/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/results/shared_dashboard_preview.jpg)
 
 Captured November 29, 2026. The public Streamlit app shows the saved Halifax example and a live assistant response confirming six predictions from the July 26, 2025 observation. Predictions are experimental. [View the analysis controls](https://github.com/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/results/shared_dashboard_analysis.jpg).
 
-## December 7 delivery materials
+## Historical delivery materials (before consolidation)
 
-- [Final delivery notebook (06)](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/oritse-tsegbemi_eyito/code/06_final_delivery.ipynb): run all cells in a fresh CPU runtime to verify inputs, run 22 checks, reproduce the pilot, generate documents and download the complete project folder.
+- [Final delivery notebook (06)](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/code/06_final_delivery.ipynb): run all cells in a fresh CPU runtime to verify inputs, run 22 checks, reproduce the pilot, generate documents and download the complete project folder.
 - December 1: added an inclusive acquisition-date range slider, a regression check and an embedded report user manual. Colab passed 22 checks with zero failures/errors. The date range selects one usable satellite scene; it does not track vessels through time.
 - Before the meeting: print the A3 landscape poster and rehearse the eight-minute demonstration. Central class-host integration awaits a supplied host/interface; the adapter handoff is ready.
 
-- [Delivery assessment notebook](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/oritse-tsegbemi_eyito/code/05_delivery_assessment.ipynb) ([versioned source](https://github.com/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/code/05_delivery_assessment.ipynb)): run in Google Colab to reproduce the checks, audit archived exports and rebuild the documents.
+- [Delivery assessment notebook](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/code/05_delivery_assessment.ipynb) ([versioned source](https://github.com/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/code/05_delivery_assessment.ipynb)): run in Google Colab to reproduce the checks, audit archived exports and rebuild the documents.
 - [Assessment report](https://github.com/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/results/delivery_report.pdf) and [research poster](https://github.com/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/results/delivery_poster.pdf).
 - [User manual](https://github.com/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/code/user_manual.md), [maintenance roadmap](https://github.com/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/results/maintenance_roadmap.pdf), [editable roadmap source](https://github.com/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/code/maintenance_roadmap.mmd), and [licence notice](https://github.com/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/code/license_notice.md).
 - [Demonstration runbook](https://github.com/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/code/demo_runbook.md), including an eight-minute sequence and service-interruption fallback.
@@ -34,11 +34,11 @@ Captured November 29, 2026. The public Streamlit app shows the saved Halifax exa
 
 Use the [public dashboard](https://canada-ships-ports.streamlit.app/) without running Colab cells. If the free host has put the app to sleep, click **Yes, get this app back up!** and allow it to start. Case-study evidence, facility filters, downloads, and the assistant use the hosted application.
 
-For development and reproducibility, open [Notebook 04 in Colab](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/oritse-tsegbemi_eyito/code/04_shared_dashboard.ipynb). The earlier notebook remains available for the original Colab demonstration.
+For development and reproducibility, open [Notebook 04 in Colab](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/code/04_shared_dashboard.ipynb). The earlier notebook remains available for the original Colab demonstration.
 
 ## Original Colab demonstration
 
-1. Open [Notebook 03 in Colab](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/oritse-tsegbemi_eyito/code/03_canada_dashboard.ipynb). Use **Runtime > Run all**. A CPU runtime is sufficient.
+1. Open [Notebook 03 in Colab](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/code/03_canada_dashboard.ipynb). Use **Runtime > Run all**. A CPU runtime is sufficient.
 2. Click **Load published demo files**. Colab retrieves the verified checkpoint and example outputs from the course repository.
 3. For the archived demo, select the July 26 Halifax or August 12 Vancouver entry under **Saved run**. The map and PNG work without Earth Engine authorization.
 4. For the live demo, set `EE_PROJECT` in the dashboard cell to a Google Cloud project you can access and click **Authorize Earth Engine**. Choose **Halifax example**, then **Load imagery** and **Detect ships**. Click a box to inspect its score. Choose **Vancouver (Pacific)** for the second case.
@@ -51,7 +51,7 @@ Saved evidence is available during a runtime interruption. Open the [Halifax pre
 
 Develop a reproducible Python workflow in Google Colab to detect ships in satellite imagery and display predictions on an interactive Canadian map.
 
-**Original Colab dashboard:** [03_canada_dashboard.ipynb in Colab](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/oritse-tsegbemi_eyito/code/03_canada_dashboard.ipynb).
+**Original Colab dashboard:** [03_canada_dashboard.ipynb in Colab](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/7876cda45c70f933d4c7e1e3c8639643eccc1eca/students/oritse-tsegbemi_eyito/code/03_canada_dashboard.ipynb).
 The standalone dashboard connects Earth Engine imagery, the existing trained vessel
 detector and an interactive Canada map. The shared course UI connection is pending.
 
@@ -426,7 +426,7 @@ retrieval timestamps; research dates are not acquisition dates.
 
 ## Shared dashboard and AI assistant
 
-The visitor application starts at `code/app.py`. Notebook 04 develops and tests it in Google Colab. That earlier version opened a historical Halifax result. This behavior was removed on December 5: the current application starts without detections, requires live analysis for predictions and exports, and limits assistant actions to facility filtering.
+The visitor application starts at `code/app.py`. Notebook 04 develops and tests it in Google Colab. That earlier version opened a historical Halifax result. This behavior was removed on December 5: the current application starts without detections, requires live analysis for predictions and exports, and initially limited assistant actions to facility filtering. The later December 5 command expansion added all eight validated tools; see the current user manual for supported commands.
 
 The selected chatbot route is `openrouter/free`. Requests use the host's server-side API key and the current dashboard summary. Chat conversations remain in the visitor's session. Free-model availability and usage limits can interrupt responses. The client reports these interruptions and keeps the map available. [OpenRouter free router](https://openrouter.ai/docs/guides/routing/routers/free-router), [usage limits](https://openrouter.ai/docs/api_reference/limits)
 

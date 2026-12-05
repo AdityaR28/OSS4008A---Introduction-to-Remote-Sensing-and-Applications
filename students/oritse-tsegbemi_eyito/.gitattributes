@@ -11,3 +11,4 @@ results/** -text
 *.jpg binary
 *.jpeg binary
 *.pdf binary
+*.zip binary
