@@ -10,7 +10,6 @@ from ships_ports import (
     ChatUnavailable,
     ask_assistant,
     drawing_bounds,
-    load_example,
     map_overlay,
     result_context,
     validate_action,
@@ -18,6 +17,29 @@ from ships_ports import (
 )
 
 PROJECT = Path(__file__).resolve().parents[1]
+
+
+def live_result():
+    """Synthetic completed inference; never load a bundled detection result."""
+    import io
+
+    from PIL import Image
+
+    image = io.BytesIO()
+    Image.new("RGB", (32, 32), color=(20, 40, 60)).save(image, format="PNG")
+    metadata = {
+        "acquired_utc": "2025-07-26T15:20:32Z", "image_id": "synthetic",
+        "threshold": 0.55, "bounds_wgs84": [-63.58, 44.615, -63.545, 44.64],
+        "raster_transform": [0.001, 0, -63.58, 0, -0.001, 44.64],
+        "raster_crs": "EPSG:4326", "detection_count": 0,
+    }
+    geojson = {"type": "FeatureCollection", "features": []}
+    return {
+        "kind": "live", "label": "Live satellite analysis", "stem": "synthetic",
+        "metadata": metadata, "geojson": geojson,
+        "files": {"png": image.getvalue(), "json": json.dumps(metadata).encode(),
+                  "geojson": json.dumps(geojson).encode(), "csv": b"detection_id,confidence\n"},
+    }
 
 
 class SharedDashboardChecks(unittest.TestCase):
@@ -53,7 +75,8 @@ class SharedDashboardChecks(unittest.TestCase):
 
     def test_only_defined_map_actions(self):
         call = {"function": {"name": "show_example", "arguments": '{"location":"Vancouver"}'}}
-        self.assertEqual(validate_action(call)["location"], "Vancouver")
+        with self.assertRaises(ChatUnavailable):
+            validate_action(call)
         reference_filter = {
             "function": {"name": "filter_ports", "arguments": '{"province":"Yukon","query":""}'}
         }
@@ -63,12 +86,12 @@ class SharedDashboardChecks(unittest.TestCase):
         with self.assertRaises(ChatUnavailable):
             validate_action(call)
 
-    def test_examples_remain_immutable_and_georeferenced(self):
-        result = load_example(PROJECT, "Halifax")
+    def test_live_context_is_immutable_and_georeferenced(self):
+        result = live_result()
         before = copy.deepcopy(result["metadata"])
         context = result_context(result, 1, "YT", "", [-123.115, 49.285, -123.08, 49.31])
         self.assertEqual(result["metadata"], before)
-        self.assertEqual(context["displayed_run"]["predicted_ships"], 6)
+        self.assertEqual(context["displayed_run"]["predicted_ships"], 0)
         self.assertFalse(context["requested_area_has_been_processed"])
         image, bounds = map_overlay(result)
         self.assertTrue(image.startswith(b"\x89PNG"))
@@ -94,72 +117,43 @@ class SharedDashboardChecks(unittest.TestCase):
         }
         self.assertEqual(drawing_bounds(feature), [-63.58, 44.615, -63.545, 44.64])
 
-    def test_app_startup_and_chat_navigation(self):
+    def test_app_starts_empty_and_chat_only_filters_facilities(self):
         from streamlit.testing.v1 import AppTest
 
         with patch("streamlit_folium.st_folium", return_value={}):
             app = AppTest.from_file(str(PROJECT / "code/app.py")).run(timeout=45)
             self.assertFalse(app.exception)
-            self.assertEqual(app.metric[0].value, "6")
-            app.session_state["pending_chat"] = {
-                "prompt": "Show Vancouver",
-                "response": {
-                    "text": "",
-                    "actions": [{"name": "show_example", "location": "Vancouver"}],
-                    "model": "test/free",
-                },
-            }
-            app.run(timeout=45)
-            self.assertFalse(app.exception)
-            self.assertEqual(app.metric[0].value, "20")
-            self.assertEqual(app.session_state["messages"][-1]["role"], "assistant")
+            self.assertIsNone(app.session_state["result"])
+            self.assertEqual(app.metric[0].value, "—")
+            self.assertFalse(any("example" in b.label.lower() for b in app.button))
+            self.assertEqual(len(app.get("download_button")), 0)
             app.session_state["pending_chat"] = {
                 "prompt": "Filter to Yukon",
-                "response": {
-                    "text": "",
-                    "actions": [{"name": "filter_ports", "province": "YT", "query": ""}],
-                    "model": "test/free",
-                },
+                "response": {"text": "", "actions": [
+                    {"name": "filter_ports", "province": "YT", "query": ""}
+                ], "model": "test/free"},
             }
             app.run(timeout=45)
             self.assertFalse(app.exception)
             self.assertEqual(app.session_state["province"], "YT")
-            self.assertIn(
-                "Port reference filter set to Yukon.", app.session_state["messages"][-1]["content"]
-            )
+            self.assertIsNone(app.session_state["result"])
             other = AppTest.from_file(str(PROJECT / "code/app.py")).run(timeout=45)
             self.assertFalse(other.exception)
-            self.assertEqual(other.metric[0].value, "6")
+            self.assertIsNone(other.session_state["result"])
             self.assertEqual(other.session_state["messages"], [])
 
-    def test_additional_configured_example_is_visible_and_selectable(self):
-        from streamlit.testing.v1 import AppTest
-
-        from ships_ports import EXAMPLES, PRESETS
-
-        with (
-            patch("streamlit_folium.st_folium", return_value={}),
-            patch.dict(EXAMPLES, {"Additional harbour": EXAMPLES["Halifax"]}),
-            patch.dict(PRESETS, {"Additional harbour": PRESETS["Halifax"]}),
-        ):
-            app = AppTest.from_file(str(PROJECT / "code/app.py")).run(timeout=45)
-            self.assertFalse(app.exception)
-            next(
-                button for button in app.button if button.label == "Additional harbour example"
-            ).click()
-            app.run(timeout=45)
-            self.assertFalse(app.exception)
-            self.assertEqual(app.metric[0].value, "6")
-            self.assertEqual(
-                app.session_state["result"]["label"], "Additional harbour saved example"
-            )
+    def test_no_result_context_does_not_invent_predictions(self):
+        context = result_context(None, 1396, "All", "", [-63.58, 44.615, -63.545, 44.64])
+        self.assertIsNone(context["displayed_run"])
+        self.assertFalse(context["requested_area_has_been_processed"])
+        self.assertEqual(context["capabilities"], ["filter_ports"])
 
     def test_date_slider_drives_live_request(self):
         from datetime import date
 
         from streamlit.testing.v1 import AppTest
 
-        result = load_example(PROJECT, "Halifax")
+        result = live_result()
         result["kind"] = "live"
         result["label"] = "Live satellite analysis"
         with (
@@ -180,6 +174,40 @@ class SharedDashboardChecks(unittest.TestCase):
             self.assertEqual(live.call_count, 1)
             self.assertEqual(live.call_args.args[4:6], ("2025-07-01", "2025-08-01"))
             self.assertEqual(app.session_state["result"]["kind"], "live")
+
+
+
+
+
+class LiveFailureChecks(unittest.TestCase):
+    def test_older_session_precomputed_result_is_cleared(self):
+        from streamlit.testing.v1 import AppTest
+
+        with patch("streamlit_folium.st_folium", return_value={}):
+            app = AppTest.from_file(str(PROJECT / "code/app.py")).run(timeout=45)
+            app.session_state["result"] = {"kind": "saved"}
+            app.run(timeout=45)
+            self.assertFalse(app.exception)
+            self.assertIsNone(app.session_state["result"])
+            self.assertEqual(len(app.get("download_button")), 0)
+
+    def test_failed_live_request_never_substitutes_precomputed_results(self):
+        from streamlit.testing.v1 import AppTest
+
+        with (
+            patch("streamlit_folium.st_folium", return_value={}),
+            patch.dict("os.environ", {"ALLOW_COLAB_AUTH": "1"}),
+            patch("ships_ports.load_model", return_value=(None, "cpu")),
+            patch("ships_ports.run_live", side_effect=ValueError("Service unavailable")),
+        ):
+            app = AppTest.from_file(str(PROJECT / "code/app.py")).run(timeout=45)
+            self.assertFalse(app.exception)
+            next(b for b in app.button if b.label == "Detect ships").click()
+            app.run(timeout=45)
+            self.assertFalse(app.exception)
+            self.assertIsNone(app.session_state["result"])
+            self.assertEqual(app.error[0].value, "Service unavailable")
+            self.assertEqual(len(app.get("download_button")), 0)
 
 
 if __name__ == "__main__":

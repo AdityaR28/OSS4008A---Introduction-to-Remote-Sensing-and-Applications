@@ -3,11 +3,11 @@
   "target_meeting": "2026-12-07",
   "fully_complete": false,
   "software_checks": {
-    "run": 30,
+    "run": 32,
     "failures": 0,
     "errors": 0,
     "environment": "Windows-11-10.0.26300-SP0",
-    "generated_utc": "2026-12-05T20:28:35.014760+00:00"
+    "generated_utc": "2026-12-05T20:59:14.055951+00:00"
   },
   "completed": [
     "Public Streamlit map and OpenRouter free-model chat",
@@ -23,10 +23,11 @@
     "Final top-down notebook 06 and complete project bundle",
     "Shared location configuration and single source notebook",
     "Separated inference, training, notebook UI and document generation",
-    "30 regression checks and exact original/refactored model-output equivalence",
+    "32 regression checks and exact original/refactored model-output equivalence",
     "Notebook-first implementation with four code files",
     "Editable Canva poster and reviewed A3 PDF",
-    "Main dashboard opens in a new tab from Colab"
+    "Main dashboard opens in a new tab from Colab",
+    "Live-only startup and no bundled example selection or fallback"
   ],
   "remaining": [
     {

@@ -97,14 +97,12 @@ def load_config(path):
     """Reject incomplete or unsafe case settings before either UI starts."""
     config = json.loads(Path(path).read_text(encoding="utf-8"))
     presets = config["presets"]
-    if config["default_location"] not in config["examples"]:
-        raise ValueError("The default location must have a saved example.")
+    if config["default_location"] not in presets:
+        raise ValueError("The default location must identify an area preset.")
     for name, bounds in presets.items():
         validate_bounds(bounds)
         if name not in config["preset_labels"]:
             raise ValueError("Every preset needs a display label.")
-    if not set(config["examples"]) <= presets.keys():
-        raise ValueError("Every saved example needs a matching area preset.")
     pilot = config["pilot"]
     for name, bounds in pilot["bounds"].items():
         if not re.fullmatch(r"[a-z0-9_]+", name):
@@ -125,7 +123,7 @@ if "PROJECT" not in globals():
 CONFIG_PATH = PROJECT / "data/project_config.json"
 CONFIG = load_config(CONFIG_PATH)
 PRESETS = CONFIG["presets"]
-EXAMPLES = CONFIG["examples"]
+CASE_STUDIES = CONFIG["case_studies"]
 DEFAULT_LOCATION = CONFIG["default_location"]
 DEFAULT_BOUNDS = PRESETS[DEFAULT_LOCATION]
 PRESET_LABELS = CONFIG["preset_labels"]
@@ -1095,28 +1093,6 @@ def run_detection(project, model, device, request, checkpoint_sha256=None):
 INFERENCE_LOCK = threading.Lock()
 
 
-def load_example(project, location):
-    """Read immutable published results without updating their measurements."""
-    stem = EXAMPLES[location]
-    folder = Path(project) / "results"
-    files = {
-        extension: (folder / f"{stem}.{extension}").read_bytes()
-        for extension in ["json", "geojson", "csv", "png"]
-    }
-    metadata = json.loads(files["json"])
-    features = json.loads(files["geojson"])
-    if metadata["detection_count"] != len(features["features"]):
-        raise ValueError("Saved prediction count differs from its metadata.")
-    return {
-        "label": location + " saved example",
-        "metadata": metadata,
-        "geojson": features,
-        "files": files,
-        "stem": stem,
-        "kind": "saved",
-    }
-
-
 def drawing_bounds(feature):
     try:
         geometry = feature["geometry"]
@@ -1237,9 +1213,9 @@ def run_live(
 
 
 def result_context(result, filtered_count, province, query, selection):
-    metadata = result["metadata"]
+    metadata = result["metadata"] if result else {}
     scores = [
-        float(feature["properties"]["confidence"]) for feature in result["geojson"]["features"]
+        float(feature["properties"]["confidence"]) for feature in (result["geojson"]["features"] if result else [])
     ]
     return {
         "displayed_run": {
@@ -1252,16 +1228,16 @@ def result_context(result, filtered_count, province, query, selection):
             "mean_model_confidence": sum(scores) / len(scores) if scores else None,
             "clear_pixel_fraction": metadata.get("clear_pixel_fraction"),
             "bounds": metadata["bounds_wgs84"],
-        },
+        } if result else None,
         "facility_filter": {
             "province": province,
             "query": query,
             "matching_references": filtered_count,
         },
         "requested_area": selection,
-        "requested_area_has_been_processed": result["kind"] == "live"
+        "requested_area_has_been_processed": bool(result) and result["kind"] == "live"
         and selection == metadata["bounds_wgs84"],
-        "capabilities": ["show_example", "filter_ports"],
+        "capabilities": ["filter_ports"],
     }
 
 
@@ -1325,19 +1301,6 @@ TOOLS = [
     {
         "type": "function",
         "function": {
-            "name": "show_example",
-            "description": "Display a saved ship-detection example on the map.",
-            "parameters": {
-                "type": "object",
-                "properties": {"location": {"type": "string", "enum": list(EXAMPLES)}},
-                "required": ["location"],
-                "additionalProperties": False,
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
             "name": "filter_ports",
             "description": "Filter the published Canadian port and marina reference layer.",
             "parameters": {
@@ -1371,14 +1334,15 @@ is pending. This does not establish national accuracy.
 You cannot identify a vessel's name, ownership, speed, destination, or operational
 status from these results. You cannot inspect image pixels. Use the actual displayed
 run and its acquisition date when discussing counts. Clearly distinguish requests
-from completed inference. Only the supplied tools can change the displayed example
-or filter reference records. Use a tool when the user asks for those changes.
+from completed inference. When displayed_run is null, no analysis has been run;
+never invent a count or acquisition date. The supplied tool can only filter
+reference records. It cannot select or load detection results.
 You cannot change credentials, train models, make purchases, or execute code.
 Keep answers under 180 words unless the user asks for more detail."""
 
 
 def validate_action(call):
-    """Accept only the two defined map operations with bounded parameters."""
+    """Accept only the defined facility-filter operation with bounded parameters."""
     try:
         function = call["function"]
         arguments = json.loads(function["arguments"])
@@ -1392,10 +1356,6 @@ def validate_action(call):
         raise ChatUnavailable(
             "The assistant returned an invalid map action. Please try again."
         ) from None
-    if function.get("name") == "show_example" and arguments in [
-        {"location": name} for name in EXAMPLES
-    ]:
-        return {"name": "show_example", **arguments}
     if (
         function.get("name") == "filter_ports"
         and isinstance(arguments, dict)
@@ -1410,7 +1370,7 @@ def validate_action(call):
             "query": arguments["query"],
         }
     raise ChatUnavailable(
-        "That map action is unavailable. Choose a saved example or a province filter."
+        "That map action is unavailable. You can filter facility references."
     )
 
 
@@ -1418,7 +1378,7 @@ def ask_assistant(question, history, context, api_key):
     """Keep the API key on the server and route exclusively to free models."""
     if not api_key:
         raise ChatUnavailable(
-            "AI chat is awaiting the host's OpenRouter connection. The map and examples are ready."
+            "AI chat is awaiting the host's OpenRouter connection. Facility references remain available."
         )
     question = question.strip()
     if not question or len(question) > 2000:
@@ -1464,7 +1424,7 @@ def ask_assistant(question, history, context, api_key):
         )
     if response.status_code in {401, 402, 403}:
         raise ChatUnavailable(
-            "The host's AI connection needs attention. The map and saved examples remain available."
+            "The host's AI connection needs attention. Facility references and completed live results remain available."
         )
     if response.status_code != 200:
         raise ChatUnavailable(
@@ -2115,7 +2075,7 @@ def generate_report(project, evidence):
                 ["Product", "Established result"],
                 [
                     "Public application",
-                    "Saved examples, national filters, map selection, downloads, and AI assistance.",
+                    "National filters, live area selection, live-result downloads, and AI assistance.",
                 ],
                 [
                     "Hosted live tests",
@@ -2241,7 +2201,7 @@ def generate_report(project, evidence):
                 ],
                 [
                     "Provider outage / quota",
-                    "Keep saved examples and downloads available; do not substitute paid AI routes.",
+                    "Keep facility references and completed live-result downloads available; do not substitute paid AI routes.",
                 ],
                 [
                     "Different requested and displayed settings",
@@ -2259,7 +2219,7 @@ def generate_report(project, evidence):
         ),
         img("results/shared_dashboard_preview.jpg", max_height=260),
         p(
-            "The assistant uses only openrouter/free with the host key stored privately. Questions and the current result summary are sent to the provider; images are not sent. Allowed map actions are limited to saved-example selection and facility filtering. Visitors do not supply credentials. Free quotas can interrupt answers; Streamlit can sleep after inactivity and display a wake button."
+            "The assistant uses only openrouter/free with the host key stored privately. Questions and the current result summary are sent to the provider; images are not sent. Allowed map actions are limited to facility filtering. Visitors do not supply credentials. Free quotas can interrupt answers; Streamlit can sleep after inactivity and display a wake button."
         ),
         p("Shared class UI handoff", "Heading2"),
         p(
@@ -2271,7 +2231,7 @@ def generate_report(project, evidence):
         p("User manual and AI explanation", "Heading1"),
         p("Open and explore", "Heading2"),
         p(
-            "Open the public dashboard in a browser tab. In Analyse, select Halifax or Vancouver to inspect a saved scene. Red boxes are ship candidates, and blue markers are published facility references. Read the acquisition date and confidence threshold with every result. Ports filters by province, facility type and name."
+            "Open the public dashboard in a browser tab. The dashboard starts without predictions. In Analyse, select an area and run detection. Red boxes are ship candidates, and blue markers are published facility references. Read the acquisition date and confidence threshold with every result. Ports filters by province, facility type and name."
         ),
         p("Select dates and analyse", "Heading2"),
         p(
@@ -2279,14 +2239,14 @@ def generate_report(project, evidence):
         ),
         p("Download and recover", "Heading2"),
         p(
-            "Downloads provides the displayed PNG, CSV, GeoJSON and run JSON. If imagery or AI services fail, retain the saved scene and continue with its exports. The user manual gives coordinate limits and troubleshooting instructions."
+            "Downloads provides the displayed PNG, CSV, GeoJSON and run JSON. If imagery fails, retry later; a completed live result in the current session remains available. Before the first successful run there are no predictions or downloads. The user manual gives coordinate limits and troubleshooting instructions."
         ),
         p("Explain the AI in plain language", "Heading2"),
         p(
             "The detector learned from satellite images containing labelled ship rectangles. A ResNet18 feature pyramid extracts image patterns at several scales. Faster R-CNN proposes candidate regions, then predicts a ship score and refines each rectangle. A confidence threshold controls which candidates are displayed. It can mistake docks, wakes or bright land objects for ships and miss small vessels."
         ),
         p(
-            "The chat assistant is a separate model. It receives the question and a summary of the displayed run. Its allowed map actions select a saved example or filter facility references. It does not examine satellite pixels."
+            "The chat assistant is a separate model. It receives the question and a summary of the displayed run. Its allowed map actions filter facility references. It does not examine satellite pixels."
         ),
         PageBreak(),
     ]
@@ -2294,7 +2254,7 @@ def generate_report(project, evidence):
         p("6. Delivery, maintenance and next evaluation", "Heading1"),
         p("Demonstration sequence", "Heading2"),
         p(
-            "Open the public link; wake it if necessary. Show Halifax, then Vancouver. Inspect a red box and its acquisition date. Filter the national references to Yukon and explain the single supplementary dock. Ask the assistant for the displayed count and date. Run a small live request, then export its table and metadata. If a provider is unavailable, use the archived examples and explain the recorded live evidence. Detailed timing and fallback steps are in docs/demo_runbook.md."
+            "Open the public link; wake it if necessary. Select an area and run detection. Inspect a red box and its acquisition date. Filter the national references to Yukon and explain the single supplementary dock. Ask the assistant for the displayed count and date. Run a small live request, then export its table and metadata. If a provider is unavailable, explain the service status and consult the case-study report. Detailed timing and fallback steps are in docs/demo_runbook.md."
         ),
         p("Maintenance plan", "Heading2"),
         p(
@@ -2477,9 +2437,9 @@ def generate_report(project, evidence):
         (
             "Before each demo",
             [
-                "Wake app and check saved examples",
+                "Wake app and check the empty analysis state",
                 "Check imagery, free chat and exports",
-                "Use saved evidence when a provider fails",
+                "Keep references available during outages",
             ],
         ),
         (
@@ -2702,7 +2662,7 @@ def build_delivery(project):
     assert digest(checkpoint) == CHECKPOINT_SHA
     saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
     pilot = reproduce_pilot(root, model, device)
-    archive = {location: audit_archive(root, stem) for location, stem in EXAMPLES.items()}
+    archive = {location: audit_archive(root, stem) for location, stem in CASE_STUDIES.items()}
     assert all(digest(p) == value for p, value in before.items()), "A frozen review input changed"
     evidence = dict(
         generated_utc=datetime.now(UTC).isoformat(),

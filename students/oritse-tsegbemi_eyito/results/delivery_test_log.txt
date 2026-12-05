@@ -4,11 +4,13 @@ test_request_rejection_before_download (test_observations.CanadaDashboardChecks.
 test_review_gate (test_observations.CanadaDashboardChecks.test_review_gate) ... ok
 test_scene_selection_reports_exhausted_candidates (test_observations.CanadaDashboardChecks.test_scene_selection_reports_exhausted_candidates) ... ok
 test_scene_selection_tries_next_candidate (test_observations.CanadaDashboardChecks.test_scene_selection_tries_next_candidate) ... ok
-test_additional_configured_example_is_visible_and_selectable (test_public_dashboard.SharedDashboardChecks.test_additional_configured_example_is_visible_and_selectable) ... ok
-test_app_startup_and_chat_navigation (test_public_dashboard.SharedDashboardChecks.test_app_startup_and_chat_navigation) ... ok
+test_failed_live_request_never_substitutes_precomputed_results (test_public_dashboard.LiveFailureChecks.test_failed_live_request_never_substitutes_precomputed_results) ... ok
+test_older_session_precomputed_result_is_cleared (test_public_dashboard.LiveFailureChecks.test_older_session_precomputed_result_is_cleared) ... ok
+test_app_starts_empty_and_chat_only_filters_facilities (test_public_dashboard.SharedDashboardChecks.test_app_starts_empty_and_chat_only_filters_facilities) ... ok
 test_date_slider_drives_live_request (test_public_dashboard.SharedDashboardChecks.test_date_slider_drives_live_request) ... ok
-test_examples_remain_immutable_and_georeferenced (test_public_dashboard.SharedDashboardChecks.test_examples_remain_immutable_and_georeferenced) ... ok
 test_free_router_and_bounded_history (test_public_dashboard.SharedDashboardChecks.test_free_router_and_bounded_history) ... ok
+test_live_context_is_immutable_and_georeferenced (test_public_dashboard.SharedDashboardChecks.test_live_context_is_immutable_and_georeferenced) ... ok
+test_no_result_context_does_not_invent_predictions (test_public_dashboard.SharedDashboardChecks.test_no_result_context_does_not_invent_predictions) ... ok
 test_only_defined_map_actions (test_public_dashboard.SharedDashboardChecks.test_only_defined_map_actions) ... ok
 test_provider_limits_and_malformed_response (test_public_dashboard.SharedDashboardChecks.test_provider_limits_and_malformed_response) ... ok
 test_selection_limits (test_public_dashboard.SharedDashboardChecks.test_selection_limits) ... ok
@@ -30,6 +32,6 @@ test_malformed_drawing_has_a_user_readable_error (test_shared_workflow.SharedWor
 test_public_backend_does_not_import_training_or_notebook_ui (test_shared_workflow.SharedWorkflowChecks.test_public_backend_does_not_import_training_or_notebook_ui) ... ok
 
 ----------------------------------------------------------------------
-Ran 30 tests in 4.856s
+Ran 32 tests in 5.017s
 
 OK

@@ -2,9 +2,9 @@
 
 Open https://canada-ships-ports.streamlit.app/ in a current browser. No installation, Colab session, Google sign-in or visitor API key is needed. If the free host is asleep, use its wake button and allow startup to finish.
 
-## Explore a saved example
+## Start a live analysis
 
-The app starts with Halifax. In **Analyse**, use **Halifax example** or **Vancouver example**. The heading identifies a saved example or a completed live analysis. Read the acquisition date, confidence threshold and prediction total together. A red box is a candidate ship, not a confirmed vessel. Click it for its score and acquisition time. Use the map's zoom controls and layers menu; **Canada** returns to the national view.
+The app starts with facility references and an unprocessed area. No prediction count, imagery or downloads appear until a live request completes. In **Analyse**, choose an area, dates and settings, then press **Detect ships**. Read the resulting acquisition date, threshold and prediction total together. Red boxes are candidate ships. **Canada** returns to the national view.
 
 ## Explore facilities
 
@@ -13,7 +13,7 @@ Open **Ports**. Filter by province/territory, facility type, or a name fragment.
 ## Run a new satellite request
 
 1. In **Analyse**, choose a live analysis area and press **Use this area**, select a facility, or draw a rectangle on the map.
-2. Use the Acquisition date range slider to choose the first and last dates. Both are included. For the rehearsed Halifax/Vancouver examples use June 1 to August 31, 2025. The backend converts the last day to an exclusive next-day bound.
+2. Use the Acquisition date range slider to choose the first and last dates. Both are included. For the Halifax/Vancouver case-study date range use June 1 to August 31, 2025. The backend converts the last day to an exclusive next-day bound.
 3. Set **Minimum confidence** and **Maximum scene cloud percentage**. The rehearsed score threshold is 0.55 and cloud limit is 30. Scene cloud percentage is not the cloud cover of the selected harbour.
 4. If needed, expand **Area coordinates** and enter west, south, east and north in decimal longitude/latitude. The request must stay within the supported Canadian map extent, at most 16 square kilometres, with sides between 100 m and 6 km.
 5. Press **Detect ships** and wait. The first request may need to load the model. A successful run changes the heading to **Live satellite analysis** and updates the dated result.
@@ -23,11 +23,11 @@ The pipeline rejects missing/partial or excessively cloudy observations. No usab
 
 ## Ask the assistant
 
-Open **Assistant**. Examples: “How many predictions are displayed, and when was the image acquired?”, “What does confidence mean?”, “Show Vancouver”, or “Filter ports to Yukon”. The free-model assistant receives the question and current result summary. It can select saved examples and filter facility references. It cannot inspect image pixels, establish ground truth, identify ships, change credentials, or train models. Use **Clear conversation** to clear this visitor session's chat. Free provider quotas or availability can interrupt answers; the map remains usable.
+Open **Assistant**. Examples: “How many predictions are displayed, and when was the image acquired?”, “What does confidence mean?”, “Filter ports to Yukon”. The free-model assistant receives the question and current result summary. It can filter facility references. It cannot load detection results or run analysis. It cannot inspect image pixels, establish ground truth, identify ships, change credentials, or train models. Use **Clear conversation** to clear this visitor session's chat. Free provider quotas or availability can interrupt answers; the map remains usable.
 
 ## Download results
 
-In **Downloads**, choose **Download image** (PNG preview), **Download table** (CSV centres and scores), **Download map features** (GeoJSON geographic box polygons), or **Download run details** (JSON imagery and processing provenance). Check acquisition and threshold before using an export. GeoJSON uses longitude, latitude in EPSG:4326. The PNG is a display product; the JSON records the native grid and transform. PNG previews do not replace raw scientific reflectance data.
+After a successful live run, in **Downloads**, choose **Download image** (PNG preview), **Download table** (CSV centres and scores), **Download map features** (GeoJSON geographic box polygons), or **Download run details** (JSON imagery and processing provenance). Check acquisition and threshold before using an export. GeoJSON uses longitude, latitude in EPSG:4326. The PNG is a display product; the JSON records the native grid and transform. PNG previews do not replace raw scientific reflectance data.
 
 ## Interpret the results
 
@@ -40,7 +40,7 @@ Sentinel-2 RGB pixels are 10 m. Small vessels and ambiguous bright objects are d
 | App asleep or starting | Use the host's wake button and allow it to start. |
 | No usable scene | Choose another date window or a small nearby area. |
 | Area rejected | Reduce the rectangle and check the decimal coordinates. |
-| Live service unavailable | Keep or open a saved example; retry later. The previously displayed result is retained. |
+| Live service unavailable | Retry later. A completed live result in this session is retained; before the first successful run there are no predictions. |
 | AI usage limit | Continue with saved maps and filters; try chat later. |
 | Confusing count | Check whether the displayed heading says saved or live, and read the displayed date/threshold. |
 

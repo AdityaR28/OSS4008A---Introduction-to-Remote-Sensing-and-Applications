@@ -19,14 +19,12 @@ from streamlit_folium import st_folium
 from ships_ports import (
     CONFIG,
     DEFAULT_LOCATION,
-    EXAMPLES,
     PRESETS,
     PROVINCES,
     ChatUnavailable,
     ask_assistant,
     drawing_bounds,
     filter_ports,
-    load_example,
     load_model,
     map_overlay,
     read_map_references,
@@ -54,11 +52,6 @@ def references():
     return read_map_references(PROJECT)
 
 
-@st.cache_data
-def example(location):
-    return load_example(PROJECT, location)
-
-
 @st.cache_resource
 def detector():
     return load_model(PROJECT)
@@ -69,14 +62,6 @@ def preview_overlay(stem, image, metadata):
     return map_overlay({"files": {"png": image}, "metadata": metadata})
 
 
-def select_example(location):
-    st.session_state.result = example(location)
-    st.session_state.selection = PRESETS[location].copy()
-    st.session_state.map_revision += 1
-    st.session_state.map_center = None
-    st.session_state.drawing_signature = None
-
-
 def clear_chat():
     st.session_state.messages = []
     st.session_state.pop("chat_model", None)
@@ -85,9 +70,6 @@ def clear_chat():
 def apply_chat_actions(actions):
     confirmations = []
     for action in actions:
-        if action["name"] == "show_example":
-            select_example(action["location"])
-            confirmations.append("Opened the saved " + action["location"] + " example.")
         if action["name"] == "filter_ports":
             st.session_state.province = action["province"]
             st.session_state.port_query = action["query"]
@@ -98,7 +80,7 @@ def apply_chat_actions(actions):
 
 if "result" not in st.session_state:
     st.session_state.update(
-        result=example(DEFAULT_LOCATION),
+        result=None,
         selection=PRESETS[DEFAULT_LOCATION].copy(),
         map_revision=0,
         map_center=None,
@@ -109,6 +91,10 @@ if "result" not in st.session_state:
         facility="All",
         preset=DEFAULT_LOCATION,
     )
+
+# Discard a precomputed result retained by an older browser session.
+if st.session_state.result and st.session_state.result.get("kind") != "live":
+    st.session_state.result = None
 
 if "pending_chat" in st.session_state:
     pending = st.session_state.pop("pending_chat")
@@ -192,26 +178,17 @@ with controls:
         )
 
     displayed = st.session_state.result
-    metadata = displayed["metadata"]
-    features = displayed["geojson"]["features"]
+    metadata = displayed["metadata"] if displayed else {}
+    features = displayed["geojson"]["features"] if displayed else []
     scores = [float(feature["properties"]["confidence"]) for feature in features]
 
     with analysis_tab:
         first, second = st.columns(2)
-        first.metric("Predicted ships", len(features))
+        first.metric("Predicted ships", len(features) if displayed else "—")
         second.metric("Mean confidence", f"{sum(scores) / len(scores):.0%}" if scores else "—")
         st.caption(
             "These scores summarize the displayed run. Independent Canadian validation is pending."
         )
-        buttons = st.columns(min(len(EXAMPLES), 3))
-        for index, location in enumerate(EXAMPLES):
-            button = buttons[index % len(buttons)]
-            button.button(
-                location + " example",
-                on_click=select_example,
-                args=(location,),
-                use_container_width=True,
-            )
         st.selectbox("Live analysis area", list(PRESETS), key="preset")
         if st.button("Use this area", use_container_width=True):
             st.session_state.selection = PRESETS[st.session_state.preset].copy()
@@ -252,7 +229,7 @@ with controls:
             )
         if not live_enabled:
             st.info(
-                "Saved examples are ready. Live analysis will become available after the host connects Earth Engine."
+                "Live analysis will become available after the host connects Earth Engine. Facility references are available now."
             )
         if submitted:
             stage = "area validation"
@@ -316,7 +293,7 @@ with controls:
             if not st.session_state.messages:
                 st.markdown(
                     "Try asking **How many ships are shown?**, **What does confidence mean?**, "
-                    "or **Show Vancouver**."
+                    "or **Filter ports to Yukon**."
                 )
             for message in st.session_state.messages:
                 with st.chat_message(message["role"]):
@@ -346,44 +323,48 @@ with controls:
         st.button("Clear conversation", on_click=clear_chat)
         with st.expander("Project guide"):
             st.write(
-                "Open Analyse to choose a saved example or run detection. Use Ports to filter "
+                "Open Analyse to select an area and run detection. Use Ports to filter "
                 "the national reference layer. Draw a rectangle to select a live analysis area. "
                 "Click a red prediction to inspect its score. Downloads exports the displayed result."
             )
 
     with downloads_tab:
-        st.write(displayed["label"])
-        st.caption(
-            "Acquired "
-            + metadata["acquired_utc"]
-            + f" · confidence threshold {metadata['threshold']:.0%}"
-        )
-        for extension, label, mime in [
-            ("png", "Download image", "image/png"),
-            ("csv", "Download table", "text/csv"),
-            ("geojson", "Download map features", "application/geo+json"),
-            ("json", "Download run details", "application/json"),
-        ]:
-            st.download_button(
-                label,
-                displayed["files"][extension],
-                file_name=displayed["stem"] + "." + extension,
-                mime=mime,
-                use_container_width=True,
+        if displayed:
+            st.write(displayed["label"])
+            st.caption(
+                "Acquired "
+                + metadata["acquired_utc"]
+                + f" · confidence threshold {metadata['threshold']:.0%}"
             )
-        st.image(displayed["files"]["png"], caption="Displayed prediction preview")
+            for extension, label, mime in [
+                ("png", "Download image", "image/png"),
+                ("csv", "Download table", "text/csv"),
+                ("geojson", "Download map features", "application/geo+json"),
+                ("json", "Download run details", "application/json"),
+            ]:
+                st.download_button(
+                    label,
+                    displayed["files"][extension],
+                    file_name=displayed["stem"] + "." + extension,
+                    mime=mime,
+                    use_container_width=True,
+                )
+            st.image(displayed["files"]["png"], caption="Displayed prediction preview")
+        else:
+            st.info("Run detection to create downloadable results.")
 
 with map_column:
     left, right = st.columns([3, 1])
-    left.subheader(displayed["label"])
+    left.subheader(displayed["label"] if displayed else "Select an area and run detection")
     if right.button("Canada", use_container_width=True):
         st.session_state.map_center = [58, -96]
         st.session_state.map_revision += 1
         st.rerun()
-    st.caption(
-        f"{metadata['acquired_utc'][:10]} · Sentinel-2 · 10 m · "
-        f"threshold {metadata['threshold']:.0%} · {len(features)} predictions"
-    )
+    if displayed:
+        st.caption(
+            f"{metadata['acquired_utc'][:10]} · Sentinel-2 · 10 m · "
+            f"threshold {metadata['threshold']:.0%} · {len(features)} predictions"
+        )
     center = st.session_state.map_center
     mapping = folium.Map(
         location=center or [58, -96],
@@ -391,29 +372,30 @@ with map_column:
         tiles="OpenStreetMap",
         control_scale=True,
     )
-    image, overlay_bounds = preview_overlay(displayed["stem"], displayed["files"]["png"], metadata)
-    folium.raster_layers.ImageOverlay(
-        "data:image/png;base64," + base64.b64encode(image).decode("ascii"),
-        bounds=overlay_bounds,
-        name="Satellite prediction preview",
-        opacity=1,
-    ).add_to(mapping)
-    folium.GeoJson(
-        displayed["geojson"],
-        name="Predicted ships",
-        style_function=lambda feature: {"color": "#ed4c59", "weight": 2, "fillOpacity": 0.08},
-        tooltip=folium.GeoJsonTooltip(
-            fields=["detection_id", "confidence"], aliases=["Prediction", "Model confidence"]
-        )
-        if features
-        else None,
-        popup=folium.GeoJsonPopup(
-            fields=["detection_id", "confidence", "acquired_utc"],
-            aliases=["Prediction", "Confidence", "Acquired"],
-        )
-        if features
-        else None,
-    ).add_to(mapping)
+    if displayed:
+        image, overlay_bounds = preview_overlay(displayed["stem"], displayed["files"]["png"], metadata)
+        folium.raster_layers.ImageOverlay(
+            "data:image/png;base64," + base64.b64encode(image).decode("ascii"),
+            bounds=overlay_bounds,
+            name="Satellite prediction preview",
+            opacity=1,
+        ).add_to(mapping)
+        folium.GeoJson(
+            displayed["geojson"],
+            name="Predicted ships",
+            style_function=lambda feature: {"color": "#ed4c59", "weight": 2, "fillOpacity": 0.08},
+            tooltip=folium.GeoJsonTooltip(
+                fields=["detection_id", "confidence"], aliases=["Prediction", "Model confidence"]
+            )
+            if features
+            else None,
+            popup=folium.GeoJsonPopup(
+                fields=["detection_id", "confidence", "acquired_utc"],
+                aliases=["Prediction", "Confidence", "Acquired"],
+            )
+            if features
+            else None,
+        ).add_to(mapping)
     if show_references:
         cluster = MarkerCluster(name="Published port and marina references").add_to(mapping)
         for row in rows:
@@ -481,4 +463,3 @@ with map_column:
     )
 
 st.divider()
-st.button("Ships and ports", type="primary", on_click=select_example, args=(DEFAULT_LOCATION,))

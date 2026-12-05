@@ -5,9 +5,9 @@ Public link: https://canada-ships-ports.streamlit.app/
 ## Before the session
 
 1. Open the public link early. If the app is asleep, click **Yes, get this app back up!** and let it start.
-2. Confirm the saved Halifax example opens and keep `results/delivery_report.pdf` available.
+2. Confirm the app starts without detection results and keep `results/delivery_report.pdf` available.
 3. Open the assigned GitHub folder and the project notebook. Run the assessment in Colab if its files or dependencies have changed.
-4. Check AI chat once. Free quotas can vary; retain the recorded provider checks and a working saved map.
+4. Check AI chat once. Free quotas can vary; retain the recorded provider checks and a completed live run in this session.
 5. Use the current public app rather than the expired temporary Cloudflare link.
 
 ## Demonstration sequence (about eight minutes)
@@ -15,7 +15,7 @@ Public link: https://canada-ships-ports.streamlit.app/
 | Time | Action and explanation |
 | --- | --- |
 | 0:00-0:45 | State the aim: find candidate ships in selected Canadian satellite imagery and explore published facilities. Explain that the two layers have different sources. |
-| 0:45-2:00 | In Analyse, show Halifax, then Vancouver. Explain the acquisition date, 10 m pixels, confidence threshold, and prediction count. Click a red box. Counts are model outputs. |
+| 0:45-2:00 | In Analyse, select an area and run live detection. Explain the acquisition date, 10 m pixels, confidence threshold, and prediction count. Click a red box. Counts are model outputs. |
 | 2:00-3:00 | In Ports, filter to Yukon. Explain the separate park-dock supplement and uneven facility coverage. Reset the filter. |
 | 3:00-4:00 | Ask: “How many predictions are displayed, and when was the image acquired?” Then ask “Show Halifax.” Explain that chat uses the current summary and two restricted map actions. |
 | 4:00-5:30 | Select Halifax, press Use this area, use the inclusive date slider from June 1 to August 31, 2025, score 0.55, cloud maximum 30, then Detect ships. Confirm the heading says Live satellite analysis. Allow extra time for the first model load. |
@@ -29,7 +29,7 @@ Public link: https://canada-ships-ports.streamlit.app/
 - Show the November 29 hosted checks and explain the distinction between acquisition date and processing date.
 - For no usable scene, try another date window or small area. Do not imply that no result means no ships.
 - For an AI quota error, continue with the map and reference filters. No paid-model fallback is configured.
-- If the host is starting, use saved PNGs and the PDF report while it wakes.
+- If the host is starting, consult the case-study report while it wakes.
 
 ## Discussion points
 

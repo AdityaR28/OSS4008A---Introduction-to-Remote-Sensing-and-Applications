@@ -40,7 +40,7 @@ Training remains optional and requires a separate output folder so the preserved
 python code/ships_ports.py train --output /path/to/new-training-run --epochs 20
 ```
 
-Change locations, examples and frozen review plans in [project_config.json](data/project_config.json). A new harbour needs configuration/data, not another Python file. Both selected web-slider dates are included; the backend interval uses an exclusive end date and selects one usable observation rather than tracking vessels over time.
+Change locations, case-study evidence and frozen review plans in [project_config.json](data/project_config.json). A new harbour needs configuration/data, not another Python file. Both selected web-slider dates are included; the backend interval uses an exclusive end date and selects one usable observation rather than tracking vessels over time.
 
 ## Final delivery materials
 
@@ -63,7 +63,7 @@ The model and frozen inputs remain unchanged. The tool uses Sentinel-2 L1C RGB a
 
 ## Hosting
 
-The deployment mirror is [EyitoCODE/ships-ports-dashboard](https://github.com/EyitoCODE/ships-ports-dashboard), entry point `code/app.py`. Publish the notebook, generated companion, app and configuration together after verification. The host keeps `OPENROUTER_API_KEY`, `EE_PROJECT`, and `EE_SERVICE_ACCOUNT_JSON` in private Streamlit settings; never put credentials in GitHub, notebook cells, URLs or chat. Chat uses `openrouter/free`; saved examples and exports remain available during provider interruptions. The free app may require waking after inactivity.
+The deployment mirror is [EyitoCODE/ships-ports-dashboard](https://github.com/EyitoCODE/ships-ports-dashboard), entry point `code/app.py`. Publish the notebook, generated companion, app and configuration together after verification. The host keeps `OPENROUTER_API_KEY`, `EE_PROJECT`, and `EE_SERVICE_ACCOUNT_JSON` in private Streamlit settings; never put credentials in GitHub, notebook cells, URLs or chat. Chat uses `openrouter/free`; facility references and completed live-result exports remain available during provider interruptions. The free app may require waking after inactivity.
 
 The instructor retains the final project-licence decision. Third-party data and software retain their own terms and attribution.
 
@@ -71,3 +71,7 @@ The instructor retains the final project-licence decision. Third-party data and 
 
 - December 1: prepared delivery documents and date slider; completed the shared-workflow audit and regression checks.
 - December 5: reread the final-delivery requirements; consolidated the implementation into the Colab notebook and generated companion, reduced `code/` to four files, removed the old in-cell dashboard, and created/reviewed the editable Canva research poster.
+
+## Live-only application
+
+The dashboard starts without detection results. Select an area and run live analysis to create predictions and downloads. There are no bundled detection buttons, automatic precomputed results or assistant actions for loading historical detections. Facility filtering works before the first analysis. If live retrieval fails, no substitute result is loaded. Historical case-study files support the report and reproducibility checks only.

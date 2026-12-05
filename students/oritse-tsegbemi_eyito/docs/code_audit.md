@@ -25,7 +25,7 @@ Scope: the student's current coursework source and its public deployment mirror.
 | Finding | Effect | Resolution |
 |---|---|---|
 | Six notebooks retained inline Python copies and compressed update payloads | A fix to the modules could be overwritten by a later notebook cell; multiple entry points drifted | One thin `project.ipynb` checks out source and calls `workflow.py`; old versions remain in Git history |
-| Presets, saved examples, pilot regions and split plans were repeated across modules | Adding a location required editing application code | One validated `data/project_config.json`; both interfaces, chat actions and review workflows read it |
+| Presets, case-study evidence, pilot regions and split plans were repeated across modules | Adding a location required editing application code | One validated `data/project_config.json`; both interfaces, chat actions and review workflows read it |
 | `ship_map.py` mixed scene retrieval and exports with notebook widgets | Public inference unnecessarily imported geemap, IPython and widget libraries | `observation.py` contains imagery processing; `colab_dashboard.py` contains the optional UI |
 | `ship_backend.py` mixed training, file operations and prediction | Deployments imported training/data-loading dependencies | `detector.py`, `training.py` and `file_utils.py` have separate responsibilities |
 | Web/host requests implemented separate coordinate checks and detection pipelines | Constraints and result metadata could diverge | Shared `geometry.py`, `DetectionRequest` and `run_detection`; web requests retain their own temporary export directories |
@@ -55,3 +55,7 @@ All 29 regression checks passed on Windows/Python 3.12 with CPU PyTorch 2.9.1 an
 Historical progress and source references are preserved in `progress_history.md`. Adding another harbour requires configuration and data, not another Python file or notebook.
 
 The single notebook also completed top-to-bottom in Colab (28 checks before the final additional-example UI check was added). The final 29-check suite passed locally; the added UI check confirms a third configured example is visible and selectable.
+
+## Live-only result flow — December 5
+
+Removed bundled-result loading from the notebook implementation and generated Python, the startup result, selection buttons, assistant tool and fallback messages. The initial result is null; metrics, map overlays and downloads appear only for completed live inference. Tests use synthetic live responses and check empty startup, rejected historical-result actions, per-visitor isolation, live date forwarding and failure without substitution. Case-study evidence remains available for report reproducibility, outside the application result flow.

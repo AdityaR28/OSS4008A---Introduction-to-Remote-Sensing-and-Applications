@@ -1,0 +1,13 @@
+{
+  "verified_date": "2026-12-05",
+  "url": "https://canada-ships-ports.streamlit.app/",
+  "observed": [
+    "No predictions or imagery at startup",
+    "No example buttons in Analyse",
+    "Downloads requests a live run",
+    "Live area and date controls available"
+  ],
+  "screenshot": "shared_dashboard_preview.jpg",
+  "deployment_commit": "3191342",
+  "scope": "Browser UI verification; inference covered by regression checks, not rerun in this browser session."
+}

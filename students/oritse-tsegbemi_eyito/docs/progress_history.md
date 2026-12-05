@@ -32,7 +32,7 @@ Captured November 29, 2026. The public Streamlit app shows the saved Halifax exa
 
 ## Open the dashboard
 
-Use the [public dashboard](https://canada-ships-ports.streamlit.app/) without running Colab cells. If the free host has put the app to sleep, click **Yes, get this app back up!** and allow it to start. Saved examples, facility filters, downloads, and the assistant use the hosted application.
+Use the [public dashboard](https://canada-ships-ports.streamlit.app/) without running Colab cells. If the free host has put the app to sleep, click **Yes, get this app back up!** and allow it to start. Case-study evidence, facility filters, downloads, and the assistant use the hosted application.
 
 For development and reproducibility, open [Notebook 04 in Colab](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/oritse-tsegbemi_eyito/code/04_shared_dashboard.ipynb). The earlier notebook remains available for the original Colab demonstration.
 
@@ -110,7 +110,7 @@ Opens the original Colab dashboard with the trained detector, national reference
 
 ### 04_shared_dashboard.ipynb
 
-Develops and tests the Streamlit visitor application in Colab. It includes saved examples, the OpenRouter free-model assistant, per-visitor state, area selection, and downloadable results. Host credentials stay in private secret settings. A temporary Colab preview is available for development; the public deployment provides the sharing link.
+Develops and tests the Streamlit visitor application in Colab. It includes case-study evidence, the OpenRouter free-model assistant, per-visitor state, area selection, and downloadable results. Host credentials stay in private secret settings. A temporary Colab preview is available for development; the public deployment provides the sharing link.
 
 ### 05_delivery_assessment.ipynb
 
@@ -253,7 +253,7 @@ Without a cloned repository, notebook 02 uses `/content/phase2_work/students/ori
 - **Implementation:** Added a Streamlit dashboard in `code/app.py`, a context-aware OpenRouter chat client, session-owned result exports, and `code/04_shared_dashboard.ipynb` for Colab development and preview. The app opens a saved Halifax result immediately and reuses the existing vessel detector for live analysis.
 - **Chat:** The assistant receives the displayed result summary and the visitor's conversation. Its map tools can select the Halifax or Vancouver example and filter the published facility references. The host stores the OpenRouter key. Visitors use the chat without their own keys.
 - **Hosting:** Deployed the visitor app at [canada-ships-ports.streamlit.app](https://canada-ships-ports.streamlit.app/). The owner-administered [deployment repository](https://github.com/EyitoCODE/ships-ports-dashboard) contains the public app, references, and saved results. The course project remains in this assigned folder.
-- **Verification:** Six shared-app checks passed in Colab, including session isolation, archived result integrity, map action validation, and provider error handling. Real OpenRouter requests answered the displayed ship count and acquisition date and switched the saved example. The download fallback retrieved and verified the preserved detector checkpoint. Hosted live imagery was awaiting the owner's Earth Engine service-account connection at this check.
+- **Verification:** Six shared-app checks passed in Colab, including session isolation, archived result integrity, map action validation, and provider error handling. Real OpenRouter requests answered the displayed ship count and acquisition date and switched the case-study record. The download fallback retrieved and verified the preserved detector checkpoint. Hosted live imagery was awaiting the owner's Earth Engine service-account connection at this check.
 
 ### Nov 21, 2026 | Repository consistency
 
@@ -338,7 +338,7 @@ still needs instructor clarification if detected port boundaries are expected.
    `results/models/vessel_detector.pt`. In a standalone session, upload that same file
    with Colab's **Files > Upload to session storage**, then click
    **Restore checkpoint / project ZIP**. The project ZIP is an alternative for restoring
-   saved examples and review imagery along with the model.
+   case-study evidence and review imagery along with the model.
 3. Use **Authorize Earth Engine** before loading new imagery. Choose a region,
    reference, rectangle or numeric bounds. Requests remain at most 16 km2 and
    6 km per side. The coordinate envelope is a Canadian map extent, not a
@@ -426,7 +426,7 @@ retrieval timestamps; research dates are not acquisition dates.
 
 ## Shared dashboard and AI assistant
 
-The visitor application starts at `code/app.py`. Notebook 04 develops and tests it in Google Colab. It opens the saved Halifax example immediately, with the national facility inventory, map filters, archived predictions, and downloads. The AI assistant can explain the current run, switch examples, and filter port references.
+The visitor application starts at `code/app.py`. Notebook 04 develops and tests it in Google Colab. That earlier version opened a historical Halifax result. This behavior was removed on December 5: the current application starts without detections, requires live analysis for predictions and exports, and limits assistant actions to facility filtering.
 
 The selected chatbot route is `openrouter/free`. Requests use the host's server-side API key and the current dashboard summary. Chat conversations remain in the visitor's session. Free-model availability and usage limits can interrupt responses. The client reports these interruptions and keeps the map available. [OpenRouter free router](https://openrouter.ai/docs/guides/routing/routers/free-router), [usage limits](https://openrouter.ai/docs/api_reference/limits)
 
@@ -438,7 +438,7 @@ The selected chatbot route is `openrouter/free`. Requests use the host's server-
 4. Select a Python version supported by the pinned CPU dependencies. The existing deployment successfully loaded the checkpoint under Python 3.14; do not change its runtime without retesting.
 5. Add the `OPENROUTER_API_KEY` app secret. The application uses `openrouter/free` and has no paid-model fallback.
 6. For unattended live satellite analysis, add `EE_PROJECT` and `EE_SERVICE_ACCOUNT_JSON` as app secrets. Use a service account with Earth Engine Resource Viewer and Service Usage Consumer roles on the Earth Engine project. Image downloads also require `earthengine.thumbnails.create`; the deployed service account has the minimal custom role `ShipsPortsImageDownloads` for this permission. Google currently marks this custom-role permission as Testing. The host configures this access once. The hosted live connection has been verified for Halifax and Vancouver. Saved demonstrations remain available when an external service is interrupted.
-7. Deploy and set the app's audience to public. Test the returned `streamlit.app` link as a visitor. Verify the saved examples, chat, map tools, and downloads.
+7. Deploy and set the app's audience to public. Test the returned `streamlit.app` link as a visitor. Verify the case-study evidence, chat, map tools, and downloads.
 
 Use this format in Streamlit's private secret editor. The complete downloaded JSON object belongs between the triple single quotes. Preserve its contents, including backslash escape sequences. Replace the placeholder there and retain the existing OpenRouter key.
 

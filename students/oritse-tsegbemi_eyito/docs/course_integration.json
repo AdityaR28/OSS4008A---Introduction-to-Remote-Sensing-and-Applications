@@ -21,11 +21,11 @@
   },
   "credentials": "Host-owned server-side secrets only; never include credentials in URL parameters or source control.",
   "acceptance_checks": [
-    "Project button opens the working view",
-    "Map reloads with Ships and ports selected",
+    "Public link opens the working view",
+    "Dashboard starts without detection results",
     "Displayed acquisition, threshold and predictions agree with exports",
     "Another project's state does not change",
-    "Saved examples remain usable during an external-service interruption"
+    "Facility references remain usable during an external-service interruption"
   ],
   "integration_owner_action": "Provide the central host repository/interface and confirm whether reference-based port mapping meets the expected scope."
 }
