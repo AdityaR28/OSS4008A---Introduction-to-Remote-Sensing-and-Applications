@@ -5,15 +5,17 @@
 An interactive map of every active airport, heliport and seaplane base in Canada (2,477 facilities), built in Python on Google Colab, with an **AI plane detector**. A Streamlit dashboard (notebook 02) follows the course's UI draft: AI assistant on the left, interactive map on the right, project buttons at the bottom. It opens in its own browser tab, has filters (airport type, province, scheduled passenger service) and switches between **English and French**. **Draw a box around an Ontario airport, or zoom in and press *Detect planes in view*, and a Faster R-CNN model, fine-tuned on 173 hand-labelled planes, finds the planes in open 20 cm aerial imagery and draws them on the map.**
 
 ## Final delivery (Dec 7): where everything is
-| # | Deliverable | File |
-|---|---|---|
-| 1 | Tool code on Colab (Python only, every code cell commented, runs top to bottom) | `code/01` … `code/05` notebooks; the dashboard is `code/02_streamlit_ui.ipynb` |
-| 2 | GitHub repository with README and weekly progress log | this file |
-| 3 | Final report with screenshots: summary of what I did, user manual, case-study results | `docs/Final_Report.pdf` |
-| 4 | Maintenance and future-improvement map | `results/maintenance_map.png` |
-| 5 | Printed poster | `docs/poster.pdf` |
-| – | Licences of all data and software, disclaimer | `LICENSE_AND_DATA.md` |
-| – | Project plan and decision log | `docs/PRD.md` |
+**Status (Dec 5): all deliverables are uploaded in this folder.** As confirmed by the RA, the poster is submitted digitally here (no printed copy).
+
+| # | Deliverable | File | Status |
+|---|---|---|---|
+| 1 | Tool code on Colab (Python only, every code cell commented, runs top to bottom) | `code/01` … `code/05` notebooks; the dashboard is `code/02_streamlit_ui.ipynb` | ✔ |
+| 2 | GitHub repository with README and weekly progress log | this file | ✔ |
+| 3 | Final report with screenshots: summary of what I did, user manual, case-study results (22 pages) | `docs/Final_Report.pdf` | ✔ |
+| 4 | Maintenance and future-improvement map | `results/maintenance_map.png` (also in the final report) | ✔ |
+| 5 | Poster (36 × 48 in, digital) | `docs/poster.pdf` | ✔ |
+| – | Licences of all data and software, disclaimer | `LICENSE_AND_DATA.md` | ✔ |
+| – | Project plan and decision log | `docs/PRD.md` | ✔ |
 
 **UI requirements:** opens in a new tab (Cloudflare link) ✔ · filters ✔ (type, province/territory, scheduled passenger service only) · time slider: not applicable. The airport list and the Ontario imagery are each one current snapshot, so the project has no history to slide through. A Sentinel-2 slider (one summer picture per year, 2019–2026) was built and tested, but its imagery did not display in the dashboard, so it was removed.
 
@@ -75,7 +77,7 @@ students/nifemi_ogunmeru/
 ├── data/plane_labels_unseen/                11 LabelMe files: 42 planes at the 3 unseen test airports (YGK, YQG, YPQ)
 ├── data/chips_index_unseen.csv              where each of the 120 unseen-airport chips is
 ├── docs/Final_Report.pdf                     final report: summary, user manual, case studies (with screenshots)
-├── docs/poster.pdf                          printed poster (36 × 48 in)
+├── docs/poster.pdf                          poster (36 × 48 in, digital)
 ├── docs/PRD.md                              project plan: requirements, decisions, timeline
 ├── docs/progress2_update.md                 Progress 2 update: work since Oct 19, UI status, buttons and their functions
 └── results/
@@ -159,6 +161,7 @@ On the unseen airports, version 2 cuts false alarms by 61% (18 → 7) at confide
 - **Done:** dashboard final version: filters above the map (airport type, province/territory, scheduled passenger service), English/French switch for the whole page and the assistant, and a **Detect planes in view** button that runs the AI on the visible map area.
 - **Done:** comments added to every code cell of notebooks 01–05; licence statement (`LICENSE_AND_DATA.md`); maintenance and future-improvement map; final report PDF (summary, user manual, case studies with screenshots); poster.
 - **Problems & fixes:** choosing Ontario with "scheduled only" crashed the map (no seaplane bases or heliports passed the filter, and an empty layer broke the popups); empty layers are now skipped. Switching language from the chat briefly showed two chat boxes; fixed by giving the boxes fixed keys. The Sentinel-2 time slider did not display its imagery and was removed (the project has no history for a slider to show).
+- **Done (Dec 5):** final report (with cover page) and poster uploaded to `docs/`. The RA confirmed the poster is digital only and goes in this folder with the other documents.
 - **Next:** final delivery and presentation on Dec 7.
 
 ### Week of Nov 23 – 29 (and Nov 30)
