@@ -3,8 +3,8 @@
 **Course:** OSS4008A – Introduction to Remote Sensing and Applications (Carleton University)
 **Owner:** Nifemi Ogunmeru (individual project, no group work)
 **Instructor:** M. Hamed Mozaffari | **Research Assistant (progress reviews):** Aditya Rawal
-**Version:** 1.8 (final delivery) | **Date:** 2026-12-01
-**Status:** Final delivery version (Dec 7). Items once marked **[TO CONFIRM]** were settled at the reviews unless noted.
+**Version:** 1.9 (final) | **Date:** 2026-12-05
+**Status:** Final. Describes the delivered product (Dec 7 delivery); §6.5 gives the final status of every requirement. Earlier rows of the decision log are kept as history.
 
 ---
 
@@ -58,6 +58,8 @@ The project is graded by the instructor's discretion (up to 15% of the final gra
 | 2026-12-01 | **Filters** above the map: airport type, province/territory (flies there), scheduled passenger service only (295 facilities) | RA requirement; counts in the panel follow the filters |
 | 2026-12-01 | **Time slider tried and dropped**: a Sentinel-2 summer picture per year (2019–2026) was built, but its imagery did not display in the dashboard | The airport list and the Ontario imagery are each one current snapshot, so the project has no history for a slider; the requirement applies only to projects with a history |
 | 2026-12-01 | No separate slide deck for Dec 7 | Decided by me |
+| 2026-12-05 | Poster is **digital only**: uploaded to `docs/poster.pdf` with the other documents (no printed copy) | RA answer by email, Dec 5 |
+| 2026-12-05 | All deliverables uploaded to the course repository: code, README, final report (`docs/Final_Report.pdf`, 22 pages), maintenance map, poster, licences | Final delivery complete before Dec 7 |
 
 ## 3. Goals and non-goals
 
@@ -88,8 +90,8 @@ The project is graded by the instructor's discretion (up to 15% of the final gra
 
 | Tier | Content | Status |
 |---|---|---|
-| **Core (must)** | Cleaned airport dataset → GEE FeatureCollection → interactive map with type layers, click info, legend, summary statistics, filters | Core v1 built (see §11) |
-| **Aircraft detection (should, RA request 2026-10-19)** | Detect aircraft at selected Canadian airports. Test (1) a pretrained aerial "plane" detector on open high-resolution orthoimagery and (2) the same on Sentinel-2 at 10 m, to measure what resolution is actually needed | Imagery survey done (§7); feasibility spike next |
+| **Core (must)** | Cleaned airport dataset → GEE FeatureCollection → interactive map with type layers, click info, legend, summary statistics, filters | **Delivered:** notebook 01 (GEE map) and the dashboard (notebook 02) |
+| **Aircraft detection (should, RA request 2026-10-19)** | Detect aircraft at selected Canadian airports. Test (1) a pretrained aerial "plane" detector on open high-resolution orthoimagery and (2) the same on Sentinel-2 at 10 m, to measure what resolution is actually needed | **Delivered:** Faster R-CNN detector on open 20 cm Ontario imagery (version 2: 41 of 42 planes, 7 false alarms at 3 unseen airports); Sentinel-2 at 10 m shown to be too coarse |
 
 ## 6. Functional requirements
 
@@ -108,7 +110,7 @@ Priority: **M** = must, **S** = should, **C** = could.
 | FR-8 | Satellite basemap option (e.g. Sentinel-2 mosaic) | S | Toggle on/off without errors |
 | FR-9 | Runway geometry from OpenStreetMap `aeroway` data for major airports | C | Runway lines render for selected airports; ODbL attribution included |
 
-### 6.2 AI component (proposed, see §7)
+### 6.2 AI component (delivered, see §7)
 | ID | Requirement | Pri | Acceptance criteria |
 |---|---|---|---|
 | FR-10 | Documented dataset of imagery chips and labels (with licences and sources) | M (if AI is confirmed) | Folder with images and labels plus a data card |
@@ -119,7 +121,7 @@ Priority: **M** = must, **S** = should, **C** = could.
 ### 6.3 Integration (shared dashboard)
 | ID | Requirement | Pri | Acceptance criteria |
 |---|---|---|---|
-| FR-14 | Expose the map through one entry function with a documented interface (inputs, outputs) | M | Another notebook can import and call it **[interface TO CONFIRM with RA]** |
+| FR-14 | Expose the map through one entry function with a documented interface (inputs, outputs) | M | Another notebook can import and call it (the shared interface was never specified; see §6.5) |
 | FR-15 | Keep UI-independent logic (data, model, map layers) separate from UI code | M | Modules importable without running UI |
 | FR-16 | Follow the shared UI layout: map on right, AI/analysis panel on left, project button at bottom | S | Matches the instructor's sketch |
 
@@ -130,8 +132,36 @@ Priority: **M** = must, **S** = should, **C** = could.
 | FR-18 | User manual for a non-expert | M |
 | FR-19 | Case-study testing results | M |
 | FR-20 | Maintenance and future-improvement plan, as a map or diagram | M |
-| FR-21 | Printed poster | M |
+| FR-21 | Poster (digital, confirmed by the RA on Dec 5) | M |
 | FR-22 | GitHub folder updated at least weekly, with papers, datasets and files organised | M |
+
+### 6.5 Final status of the requirements (Dec 5)
+| ID | Status | Where / note |
+|---|---|---|
+| FR-1 | Done | Five type layers in notebook 01 and in the dashboard; layer menu and type filter |
+| FR-2 | Done | Popup: name, type, IATA/ICAO codes, municipality and province, elevation, scheduled service (English or French) |
+| FR-3 | Done | Legend in notebook 01; colour key in the user manual; layer names in the dashboard menu |
+| FR-4 | Done | Filter bar above the dashboard map: type, province/territory, scheduled passenger service only |
+| FR-5 | Done | Type an IATA or ICAO code in the assistant (e.g. `YOW`) and the map flies there |
+| FR-6 | Done | Draw a box: count, bar chart by type and table of main airports; counts follow the filters |
+| FR-7 | Done | Panel counts by type for Canada, a province or a box; the assistant answers counts by province or type |
+| FR-8 | Partly | Ontario aerial imagery (~20 cm) layer in the dashboard; Sentinel-2 comparison in notebook 01. A Sentinel-2 year slider was built but dropped (imagery did not display) |
+| FR-9 | Not done | Recorded as future work |
+| FR-10 | Done | `data/plane_labels/`, `data/plane_labels_unseen/`, chip indexes; sources and licences in `LICENSE_AND_DATA.md`; images re-created by notebook 03 |
+| FR-11 | Done | Notebooks 04 and 05; metrics in `results/` and the final report |
+| FR-12 | Done | Draw a box or press *Detect planes in view* on an Ontario airport: red boxes with confidence |
+| FR-13 | Not done | Plane detection does not change the airport list; recorded as future work |
+| FR-14 | Partly | The dashboard is one Streamlit app laid out on the course UI draft, ready to merge; there is no separate importable function because the shared interface was never specified |
+| FR-15 | Partly | Data cleaning, training and evaluation live in their own notebooks; the detection and map functions sit inside the app file |
+| FR-16 | Done | Assistant left, map right, project buttons at the bottom |
+| FR-17 | Done | `README.md` |
+| FR-18 | Done | User manual, part 2 of `docs/Final_Report.pdf` |
+| FR-19 | Done | Case studies, part 3 of `docs/Final_Report.pdf` |
+| FR-20 | Done | `results/maintenance_map.png` |
+| FR-21 | Done | `docs/poster.pdf` (36 × 48 in, digital) |
+| FR-22 | Done | Weekly progress log in the README; folder organised into `code/`, `data/`, `docs/`, `results/` |
+
+Added beyond the original requirements: English/French switch for the whole dashboard and assistant; *Detect planes in view*; full dashboard reset; confidence setting.
 
 ## 7. AI component design
 
@@ -167,7 +197,7 @@ Dataset licences, availability and terms for any external dataset (including ann
 
 ## 8. Non-functional requirements
 
-- **Language/stack:** Python only. GEE Python API, geemap, pandas, PyTorch (AI), Flask or Streamlit for UI integration **[framework TO CONFIRM]**.
+- **Language/stack:** Python only. GEE Python API, geemap, pandas, PyTorch (AI), Streamlit for the dashboard (accepted at the Nov 9 review), opened through a Cloudflare quick tunnel.
 - **Colab:** every notebook runs **top to bottom without errors on a fresh runtime**.
 - **Code quality:** all code commented; sources cited in comments; meaningful names; no secrets in code (project ID is a placeholder).
 - **Data:** open data only, **primarily from Canada** (non-Canadian data only when nothing Canadian exists, with the reason documented); licences recorded; data files versioned with a download date; files under 50 MB, large imagery linked or downloaded by code instead of committed.
@@ -215,7 +245,7 @@ A single folder containing:
 3. Code uploaded to the course GitHub folder, with a detailed README.
 4. Case-study results of testing the tool on the data.
 5. Maintenance and future-improvement plan, drawn as a map (AI may help).
-6. Printed poster of the work.
+6. Poster of the work (digital; confirmed by the RA on Dec 5).
 7. Licence disclaimer (instructor decides).
 
 If merged into the shared tool, everything must follow the same standard and remain functional.
@@ -224,9 +254,9 @@ If merged into the shared tool, everything must follow the same standard and rem
 Functionality; usefulness and user-friendliness; bugs and errors; presentation; modularity (can merge with other projects); following the terms with regular progress and an active GitHub repository; novel ideas (e.g. multi-language, multi-platform); value of the data pipeline.
 
 ### Mandatory rules
-Python only; Colab must run top to bottom; all code commented; deployable with minimal bugs using un-licensed data and code **[exact meaning TO CONFIRM]**; if AI is used I must understand how it works in detail and keep it as simple as possible; no ownership claim unless the instructor specifies.
+Python only; Colab must run top to bottom; all code commented; deployable with minimal bugs using un-licensed data and code (never clarified; everything used is openly licensed and listed in `LICENSE_AND_DATA.md`); if AI is used I must understand how it works in detail and keep it as simple as possible; no ownership claim unless the instructor specifies.
 
-## 11. Current state (as of 2026-12-01)
+## 11. Current state (as of 2026-12-05)
 
 | Item | Status |
 |---|---|
@@ -235,9 +265,9 @@ Python only; Colab must run top to bottom; all code commented; deployable with m
 | `data/` | Cleaned airports (2,477), chip indexes, 52 LabelMe files (215 planes) |
 | Dashboard (notebook 02) | Course UI layout; filters; English/French; popups; area summary; rule-based assistant; AI plane detection by box or *Detect planes in view*; confidence setting; full reset; opens in a new tab through a Cloudflare link |
 | AI component | Detector version 2 in the dashboard (unseen airports: 41 of 42 planes, 7 false alarms, F1 0.91) |
-| Final report | `docs/Final_Report.pdf`: summary, user manual and case studies with screenshots |
+| Final report | `docs/Final_Report.pdf` (22 pages, uploaded Dec 5): summary, user manual and case studies with screenshots |
 | Maintenance map | `results/maintenance_map.png` |
-| Poster | `docs/poster.pdf`, 36 × 48 in portrait (size to confirm with the RA) |
+| Poster | `docs/poster.pdf`, 36 × 48 in portrait, digital (uploaded Dec 5) |
 | Licences | `LICENSE_AND_DATA.md`; the project's own licence is set by the instructor |
 
 ## 12. Timeline
@@ -286,7 +316,7 @@ Other courses will compete for the same weeks, so keep buffer in the last two we
 3. What does "un-licensed data and code" mean exactly (open/permissive licences, or no licence at all)?
 4. Required structure or naming for the GitHub folder?
 5. What evidence of the AI model is expected (metrics, examples, size of dataset)?
-6. Poster size and format? (Designed at 36 × 48 in portrait; still to confirm.)
+6. ~~Poster size and format?~~ **Answered Dec 5:** no printed copy; upload the poster to GitHub with the other documents.
 7. Should airports near the border (US side) be included for context?
 
 ## 16. Appendix A – Oct 19 meeting outline (9 minutes)
@@ -311,7 +341,7 @@ students/nifemi_ogunmeru/
 ├── docs/
 │   ├── PRD.md           this document
 │   ├── Final_Report.pdf summary + user manual + case studies
-│   └── poster.pdf       printed poster
+│   └── poster.pdf       poster (digital)
 ├── code/            Colab notebooks (.ipynb)
 ├── data/            small datasets and CSVs
 └── results/         figures, map screenshots, outputs
