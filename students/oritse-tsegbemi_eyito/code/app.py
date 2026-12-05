@@ -16,15 +16,20 @@ import streamlit as st
 from folium.plugins import Draw, MarkerCluster
 from streamlit_folium import st_folium
 
-from national_data import filter_ports, read_map_references
-from project_chat import PROVINCES, ChatUnavailable, ask_assistant
-from project_config import CONFIG, DEFAULT_LOCATION, PRESETS
-from public_backend import (
+from ships_ports import (
+    CONFIG,
+    DEFAULT_LOCATION,
     EXAMPLES,
+    PRESETS,
+    PROVINCES,
+    ChatUnavailable,
+    ask_assistant,
     drawing_bounds,
+    filter_ports,
     load_example,
     load_model,
     map_overlay,
+    read_map_references,
     result_context,
     run_live,
     validate_selection,

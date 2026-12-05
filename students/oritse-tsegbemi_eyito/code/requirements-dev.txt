@@ -1,2 +1,0 @@
--r requirements-colab.txt
-ruff>=0.14,<1

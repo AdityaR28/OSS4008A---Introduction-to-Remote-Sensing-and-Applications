@@ -1,0 +1,31 @@
+{
+  "project_id": "ships-ports",
+  "title": "Ships and ports",
+  "student_folder": "students/oritse-tsegbemi_eyito",
+  "public_url": "https://canada-ships-ports.streamlit.app/",
+  "status": "Standalone deployed; external class host not supplied",
+  "preferred_host_action": "Open the public URL in a new tab; do not embed the dashboard in Colab.",
+  "embedding": "Open as a normal link. An iframe is optional and must be tested against the class host and Streamlit framing policy; embedding has not been verified.",
+  "python_detection_call": "ships_ports.run_detection(project, model, device, ships_ports.DetectionRequest(bounds, start, end, confidence, scene_cloud_max))",
+  "adapter_return": [
+    "geojson",
+    "metadata",
+    "output_stem"
+  ],
+  "geojson_crs": "EPSG:4326 longitude, latitude",
+  "constraints": {
+    "maximum_area_km2": 16,
+    "maximum_side_km": 6,
+    "minimum_side_km": 0.1,
+    "end_date": "exclusive"
+  },
+  "credentials": "Host-owned server-side secrets only; never include credentials in URL parameters or source control.",
+  "acceptance_checks": [
+    "Project button opens the working view",
+    "Map reloads with Ships and ports selected",
+    "Displayed acquisition, threshold and predictions agree with exports",
+    "Another project's state does not change",
+    "Saved examples remain usable during an external-service interruption"
+  ],
+  "integration_owner_action": "Provide the central host repository/interface and confirm whether reference-based port mapping meets the expected scope."
+}

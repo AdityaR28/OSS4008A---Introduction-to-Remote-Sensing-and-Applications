@@ -6,9 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from canadian_pilot import score_boxes
-from canadian_validation import checked_annotation
-from delivery_assessment import audit_archive
+from ships_ports import audit_archive, checked_annotation, score_boxes
 
 PROJECT = Path(__file__).resolve().parents[1]
 
@@ -43,7 +41,7 @@ class DeliveryChecks(unittest.TestCase):
             self.assertFalse(result["accuracy_measured"])
 
     def test_corrupt_export_count_fails_closed(self):
-        from delivery_assessment import read_json
+        from ships_ports import read_json
 
         def corrupt(path):
             data = read_json(path)
@@ -51,7 +49,7 @@ class DeliveryChecks(unittest.TestCase):
                 data["detection_count"] += 1
             return data
 
-        with patch("delivery_assessment.read_json", side_effect=corrupt):
+        with patch("ships_ports.read_json", side_effect=corrupt):
             with self.assertRaises(AssertionError):
                 audit_archive(PROJECT, "ships_2025-07-26_ccc66456ac88")
 
@@ -64,7 +62,7 @@ class DeliveryChecks(unittest.TestCase):
     def test_independent_review_preserves_drafts_and_rejects_templates(self):
         import shutil
 
-        from independent_review import prepare_reviews, score_review, sha
+        from ships_ports import prepare_reviews, score_review, sha
 
         original = PROJECT / "data/canadian_pilot/english_bay_pilot.json"
         before = sha(original)

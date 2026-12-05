@@ -1,11 +1,9 @@
-test_geographic_plan_keeps_halifax_together (test_colab_dashboard.CanadaDashboardChecks.test_geographic_plan_keeps_halifax_together) ... ok
-test_reference_filter (test_colab_dashboard.CanadaDashboardChecks.test_reference_filter) ... ok
-test_request_rejection_before_download (test_colab_dashboard.CanadaDashboardChecks.test_request_rejection_before_download) ... ok
-test_review_gate (test_colab_dashboard.CanadaDashboardChecks.test_review_gate) ... ok
-test_saved_run_updates_analysis (test_colab_dashboard.CanadaDashboardChecks.test_saved_run_updates_analysis) ... ok
-test_scene_selection_reports_exhausted_candidates (test_colab_dashboard.CanadaDashboardChecks.test_scene_selection_reports_exhausted_candidates) ... ok
-test_scene_selection_tries_next_candidate (test_colab_dashboard.CanadaDashboardChecks.test_scene_selection_tries_next_candidate) ... ok
-test_widget_filters_and_stale_result (test_colab_dashboard.CanadaDashboardChecks.test_widget_filters_and_stale_result) ... ok
+test_geographic_plan_keeps_halifax_together (test_observations.CanadaDashboardChecks.test_geographic_plan_keeps_halifax_together) ... ok
+test_reference_filter (test_observations.CanadaDashboardChecks.test_reference_filter) ... ok
+test_request_rejection_before_download (test_observations.CanadaDashboardChecks.test_request_rejection_before_download) ... ok
+test_review_gate (test_observations.CanadaDashboardChecks.test_review_gate) ... ok
+test_scene_selection_reports_exhausted_candidates (test_observations.CanadaDashboardChecks.test_scene_selection_reports_exhausted_candidates) ... ok
+test_scene_selection_tries_next_candidate (test_observations.CanadaDashboardChecks.test_scene_selection_tries_next_candidate) ... ok
 test_additional_configured_example_is_visible_and_selectable (test_public_dashboard.SharedDashboardChecks.test_additional_configured_example_is_visible_and_selectable) ... ok
 test_app_startup_and_chat_navigation (test_public_dashboard.SharedDashboardChecks.test_app_startup_and_chat_navigation) ... ok
 test_date_slider_drives_live_request (test_public_dashboard.SharedDashboardChecks.test_date_slider_drives_live_request) ... ok
@@ -21,6 +19,9 @@ test_duplicate_predictions_cannot_match_one_label_twice (test_delivery_assessmen
 test_independent_review_preserves_drafts_and_rejects_templates (test_delivery_assessment.DeliveryChecks.test_independent_review_preserves_drafts_and_rejects_templates) ... ok
 test_misses_and_empty_negative_have_defined_interpretation (test_delivery_assessment.DeliveryChecks.test_misses_and_empty_negative_have_defined_interpretation) ... ok
 test_score_pairing_and_iou_boundary (test_delivery_assessment.DeliveryChecks.test_score_pairing_and_iou_boundary) ... ok
+test_export_uses_current_executed_cells_and_saves_their_edits (test_shared_workflow.ColabEditingChecks.test_export_uses_current_executed_cells_and_saves_their_edits) ... ok
+test_generated_companion_matches_the_notebook (test_shared_workflow.NotebookDeliveryChecks.test_generated_companion_matches_the_notebook) ... ok
+test_main_dashboard_opens_in_a_separate_tab (test_shared_workflow.NotebookDeliveryChecks.test_main_dashboard_opens_in_a_separate_tab) ... ok
 test_area_validation_agrees_across_entry_points (test_shared_workflow.SharedWorkflowChecks.test_area_validation_agrees_across_entry_points) ... ok
 test_bad_request_fails_before_credentials_or_network (test_shared_workflow.SharedWorkflowChecks.test_bad_request_fails_before_credentials_or_network) ... ok
 test_config_supports_another_location_without_code_changes (test_shared_workflow.SharedWorkflowChecks.test_config_supports_another_location_without_code_changes) ... ok
@@ -29,6 +30,6 @@ test_malformed_drawing_has_a_user_readable_error (test_shared_workflow.SharedWor
 test_public_backend_does_not_import_training_or_notebook_ui (test_shared_workflow.SharedWorkflowChecks.test_public_backend_does_not_import_training_or_notebook_ui) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 4.753s
+Ran 30 tests in 4.856s
 
 OK

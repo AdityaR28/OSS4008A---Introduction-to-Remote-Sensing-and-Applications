@@ -6,12 +6,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from project_chat import ChatUnavailable, ask_assistant, validate_action
-from public_backend import (
+from ships_ports import (
+    ChatUnavailable,
+    ask_assistant,
     drawing_bounds,
     load_example,
     map_overlay,
     result_context,
+    validate_action,
     validate_selection,
 )
 
@@ -25,7 +27,7 @@ class SharedDashboardChecks(unittest.TestCase):
             "model": "free-provider/model",
             "choices": [{"message": {"content": "Six predictions."}}],
         }
-        with patch("project_chat.requests.post", return_value=response) as post:
+        with patch("ships_ports.requests.post", return_value=response) as post:
             history = [{"role": "user", "content": "A previous question"}] * 20
             answer = ask_assistant("How many ships?", history, {"predictions": 6}, "test-key")
         self.assertEqual(answer["text"], "Six predictions.")
@@ -35,16 +37,16 @@ class SharedDashboardChecks(unittest.TestCase):
         self.assertNotIn("test-key", json.dumps(payload))
 
     def test_provider_limits_and_malformed_response(self):
-        with patch("project_chat.requests.post", return_value=Mock(status_code=429)) as post:
+        with patch("ships_ports.requests.post", return_value=Mock(status_code=429)) as post:
             with self.assertRaisesRegex(ChatUnavailable, "usage limit"):
                 ask_assistant("Explain", [], {}, "test-key")
             self.assertEqual(post.call_count, 1)
         response = Mock(status_code=200)
         response.json.return_value = {"choices": [{"message": None}]}
-        with patch("project_chat.requests.post", return_value=response):
+        with patch("ships_ports.requests.post", return_value=response):
             with self.assertRaises(ChatUnavailable):
                 ask_assistant("Explain", [], {}, "test-key")
-        with patch("project_chat.requests.post") as post:
+        with patch("ships_ports.requests.post") as post:
             with self.assertRaises(ChatUnavailable):
                 ask_assistant("Explain", [], {}, "")
             post.assert_not_called()
@@ -133,8 +135,7 @@ class SharedDashboardChecks(unittest.TestCase):
     def test_additional_configured_example_is_visible_and_selectable(self):
         from streamlit.testing.v1 import AppTest
 
-        from project_config import PRESETS
-        from public_backend import EXAMPLES
+        from ships_ports import EXAMPLES, PRESETS
 
         with (
             patch("streamlit_folium.st_folium", return_value={}),
@@ -164,8 +165,8 @@ class SharedDashboardChecks(unittest.TestCase):
         with (
             patch("streamlit_folium.st_folium", return_value={}),
             patch.dict("os.environ", {"ALLOW_COLAB_AUTH": "1"}),
-            patch("public_backend.load_model", return_value=(None, "cpu")),
-            patch("public_backend.run_live", return_value=result) as live,
+            patch("ships_ports.load_model", return_value=(None, "cpu")),
+            patch("ships_ports.run_live", return_value=result) as live,
         ):
             app = AppTest.from_file(str(PROJECT / "code/app.py")).run(timeout=45)
             self.assertFalse(app.exception)
