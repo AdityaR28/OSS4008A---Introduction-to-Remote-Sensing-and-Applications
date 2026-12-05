@@ -106,9 +106,9 @@ class SharedWorkflowChecks(unittest.TestCase):
             tempfile.TemporaryDirectory() as directory,
             patch(
                 "ships_ports.fetch_observation",
-                side_effect=lambda *a: (*observation[:4], dict(metadata)),
+                side_effect=lambda *a, **k: (*observation[:4], dict(metadata), np.full_like(rgb, 80)),
             ),
-            patch("ships_ports.detect_raster", return_value=(boxes, scores)),
+            patch("ships_ports.detect_raster", return_value=(boxes, scores)) as detect,
             patch("ships_ports.initialize_imagery"),
         ):
             request = DetectionRequest(tuple(PRESETS["Halifax"]), "2025-06-01", "2025-09-01")
@@ -126,9 +126,83 @@ class SharedWorkflowChecks(unittest.TestCase):
             )
             self.assertEqual(host["geojson"], web["geojson"])
             self.assertEqual(web["metadata"]["detection_count"], 1)
-            self.assertEqual(set(web["files"]), {"png", "csv", "geojson", "json"})
+            self.assertEqual(set(web["files"]), {"png", "image_png", "csv", "geojson", "json"})
             self.assertEqual(json.loads(web["files"]["json"])["detection_count"], 1)
             self.assertTrue(web["files"]["png"].startswith(b"\x89PNG"))
+            import io
+
+            from PIL import Image
+
+            clean = Image.open(io.BytesIO(web["files"]["image_png"])).convert("RGBA")
+            # The native clean image has no baked red boxes or score labels.
+            self.assertEqual(clean.getpixel((10, 10)), (80, 80, 80, 255))
+            self.assertNotEqual(web["files"]["png"], web["files"]["image_png"])
+            for call in detect.call_args_list:
+                np.testing.assert_array_equal(call.args[2], rgb)
+
+
+class ImageDisplayChecks(unittest.TestCase):
+    def test_source_highlights_retain_detail_before_model_clipping(self):
+        import numpy as np
+
+        from ships_ports import display_rgb
+
+        pixels = np.tile(np.linspace(100, 6000, 64), (3, 64, 1)).astype("float32")
+        before = pixels.copy()
+        valid = np.ones((64, 64), dtype=bool)
+        rgb, settings = display_rgb(pixels, valid)
+        np.testing.assert_array_equal(pixels, before)
+        # These bright values would all be white under a model maximum of 2500.
+        self.assertGreater(np.unique(rgb[0, 32:, 0]).size, 20)
+        self.assertTrue(settings["inference_unchanged"])
+        self.assertEqual(settings["native_pixel_size_m"], 10)
+
+    def test_display_ignores_masked_outliers_and_handles_flat_images(self):
+        import numpy as np
+
+        from ships_ports import display_rgb
+
+        pixels = np.full((3, 32, 32), 1000, dtype="float32")
+        valid = np.ones((32, 32), dtype=bool)
+        valid[0, 0] = False
+        pixels[:, 0, 0] = 1e9
+        rgb, settings = display_rgb(pixels, valid)
+        self.assertTrue(np.isfinite(rgb).all())
+        self.assertEqual(settings["stretch_high"], [1000.0] * 3)
+        self.assertEqual(rgb[0, 0].tolist(), [0, 0, 0])
+        with self.assertRaises(ValueError):
+            display_rgb(pixels, np.zeros_like(valid))
+
+    def test_display_adjustments_preserve_geometry_and_transparency(self):
+        import io
+
+        import numpy as np
+        from PIL import Image
+
+        from ships_ports import map_overlay
+
+        rgba = np.zeros((32, 32, 4), dtype="uint8")
+        rgba[4:28, 4:28] = [80, 120, 160, 255]
+        image = io.BytesIO()
+        Image.fromarray(rgba).save(image, format="PNG")
+        result = {
+            "files": {"png": b"not the map image", "image_png": image.getvalue()},
+            "metadata": {"raster_crs": "EPSG:4326",
+                         "raster_transform": [0.001, 0, -63.58, 0, -0.001, 44.64]},
+        }
+        before = copy.deepcopy(result)
+        original, bounds = map_overlay(result, sharpen=False)
+        adjusted, adjusted_bounds = map_overlay(result, brightness=1.2, contrast=1.1)
+        self.assertEqual(bounds, adjusted_bounds)
+        self.assertNotEqual(original, adjusted)
+        self.assertEqual(result, before)
+        output = np.array(Image.open(io.BytesIO(adjusted)))
+        self.assertEqual(output.shape[2], 4)
+        self.assertTrue((output[:, :, 3] == 0).any())
+        self.assertTrue((output[:, :, 3] == 255).any())
+        for value in [float("nan"), 0, 2]:
+            with self.assertRaises(ValueError):
+                map_overlay(result, brightness=value)
 
 
 class NotebookDeliveryChecks(unittest.TestCase):

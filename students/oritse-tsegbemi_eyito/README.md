@@ -75,3 +75,7 @@ The instructor retains the final project-licence decision. Third-party data and 
 ## Live-only application
 
 The dashboard starts without detection results. Select an area and run live analysis to create predictions and downloads. There are no bundled detection buttons, automatic precomputed results or assistant actions for loading historical detections. Facility filtering works before the first analysis. If live retrieval fails, no substitute result is loaded. Historical case-study files support the report and reproducibility checks only.
+
+## Clearer image display
+
+Live runs generate a clean source-derived preview with a wider highlight stretch and a gentle tone curve. Geographic prediction boxes and optional confidence labels remain separate, sharp map layers. **Analyse → Image display** provides brightness, contrast and light sharpening without recomputing predictions. The detector still receives the original training-compatible RGB; native resolution remains 10 m. Downloads include both the annotated model-input PNG and the clean unannotated preview. Reprocess older browser results to obtain the new preview.

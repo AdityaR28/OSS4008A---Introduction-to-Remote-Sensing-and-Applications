@@ -4,6 +4,7 @@ test_request_rejection_before_download (test_observations.CanadaDashboardChecks.
 test_review_gate (test_observations.CanadaDashboardChecks.test_review_gate) ... ok
 test_scene_selection_reports_exhausted_candidates (test_observations.CanadaDashboardChecks.test_scene_selection_reports_exhausted_candidates) ... ok
 test_scene_selection_tries_next_candidate (test_observations.CanadaDashboardChecks.test_scene_selection_tries_next_candidate) ... ok
+test_display_controls_do_not_rerun_inference_or_change_exports (test_public_dashboard.LiveFailureChecks.test_display_controls_do_not_rerun_inference_or_change_exports) ... ok
 test_failed_live_request_never_substitutes_precomputed_results (test_public_dashboard.LiveFailureChecks.test_failed_live_request_never_substitutes_precomputed_results) ... ok
 test_older_session_precomputed_result_is_cleared (test_public_dashboard.LiveFailureChecks.test_older_session_precomputed_result_is_cleared) ... ok
 test_app_starts_empty_and_chat_only_filters_facilities (test_public_dashboard.SharedDashboardChecks.test_app_starts_empty_and_chat_only_filters_facilities) ... ok
@@ -22,6 +23,9 @@ test_independent_review_preserves_drafts_and_rejects_templates (test_delivery_as
 test_misses_and_empty_negative_have_defined_interpretation (test_delivery_assessment.DeliveryChecks.test_misses_and_empty_negative_have_defined_interpretation) ... ok
 test_score_pairing_and_iou_boundary (test_delivery_assessment.DeliveryChecks.test_score_pairing_and_iou_boundary) ... ok
 test_export_uses_current_executed_cells_and_saves_their_edits (test_shared_workflow.ColabEditingChecks.test_export_uses_current_executed_cells_and_saves_their_edits) ... ok
+test_display_adjustments_preserve_geometry_and_transparency (test_shared_workflow.ImageDisplayChecks.test_display_adjustments_preserve_geometry_and_transparency) ... ok
+test_display_ignores_masked_outliers_and_handles_flat_images (test_shared_workflow.ImageDisplayChecks.test_display_ignores_masked_outliers_and_handles_flat_images) ... ok
+test_source_highlights_retain_detail_before_model_clipping (test_shared_workflow.ImageDisplayChecks.test_source_highlights_retain_detail_before_model_clipping) ... ok
 test_generated_companion_matches_the_notebook (test_shared_workflow.NotebookDeliveryChecks.test_generated_companion_matches_the_notebook) ... ok
 test_main_dashboard_opens_in_a_separate_tab (test_shared_workflow.NotebookDeliveryChecks.test_main_dashboard_opens_in_a_separate_tab) ... ok
 test_area_validation_agrees_across_entry_points (test_shared_workflow.SharedWorkflowChecks.test_area_validation_agrees_across_entry_points) ... ok
@@ -32,6 +36,6 @@ test_malformed_drawing_has_a_user_readable_error (test_shared_workflow.SharedWor
 test_public_backend_does_not_import_training_or_notebook_ui (test_shared_workflow.SharedWorkflowChecks.test_public_backend_does_not_import_training_or_notebook_ui) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 5.017s
+Ran 36 tests in 5.360s
 
 OK

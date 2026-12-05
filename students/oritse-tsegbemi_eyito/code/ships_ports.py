@@ -800,7 +800,7 @@ class _RejectedObservation(ValueError):
     """A scene failed a quality check and another candidate may work."""
 
 
-def fetch_observation(bounds, start, end, scene_cloud_max=30):
+def fetch_observation(bounds, start, end, scene_cloud_max=30, include_display=False):
     """Retrieve one native 10 m observation; never use a multi-date composite."""
     bounds = validate_bounds(bounds)
     if not math.isfinite(scene_cloud_max) or not 0 <= scene_cloud_max <= 100:
@@ -822,16 +822,17 @@ def fetch_observation(bounds, start, end, scene_cloud_max=30):
     skipped = []
     for candidate in candidates:
         try:
-            rgb, valid, transform, crs, metadata = _fetch_candidate(
-                candidate, region, bounds, scene_cloud_max
-            )
+            args = (candidate, region, bounds, scene_cloud_max)
+            observation = (_fetch_candidate(*args, include_display=True)
+                           if include_display else _fetch_candidate(*args))
+            rgb, valid, transform, crs, metadata, *display = observation
         except _RejectedObservation as error:
             skipped.append({"scene": candidate["id"], "reason": str(error)})
             continue
         metadata["skipped_scenes"] = skipped
         metadata["scene_search_seconds"] = search_seconds
         metadata["imagery_total_seconds"] = time.perf_counter() - started
-        return rgb, valid, transform, crs, metadata
+        return (rgb, valid, transform, crs, metadata, *display)
     reasons = "; ".join(dict.fromkeys(item["reason"] for item in skipped))
     raise ValueError(
         f"No usable scene among {len(skipped)} candidates. {reasons} Adjust dates or area."
@@ -844,7 +845,7 @@ def _cloud_probability_image(image_id):
     )
 
 
-def _fetch_candidate(selected, region, bounds, scene_cloud_max):
+def _fetch_candidate(selected, region, bounds, scene_cloud_max, include_display=False):
     bands = ["B4", "B3", "B2"]
     raw = ee.Image(selected["id"])
     mask = raw.select(bands).mask().reduce(ee.Reducer.min())
@@ -921,7 +922,34 @@ def _fetch_candidate(selected, region, bounds, scene_cloud_max):
         "stretch_high": highs.tolist(),
         "quality_warning": "Pixel-cloud screening is imperfect; bright ships can be masked and land can produce false detections.",
     }
+    if include_display:
+        preview, display_settings = display_rgb(pixels, valid)
+        metadata["display_processing"] = display_settings
+        return rgb, valid, transform, crs, metadata, preview
     return rgb, valid, transform, crs, metadata
+
+
+def display_rgb(pixels, valid):
+    """Tone-map source RGB for display, before inference's uint8 clipping."""
+    values = np.asarray(pixels, dtype=np.float32)
+    usable = np.asarray(valid, dtype=bool) & np.isfinite(values).all(axis=0)
+    if not usable.any():
+        raise ValueError("No usable pixels for an image preview.")
+    low = np.percentile(values[:, usable], 0.5, axis=1)
+    high = np.percentile(values[:, usable], 99.9, axis=1)
+    # A wide highlight range retains coastal detail lost by the model stretch.
+    span = np.maximum(high - low, 1.0)
+    scaled = np.clip((values - low[:, None, None]) / span[:, None, None], 0, 1)
+    scaled = np.arcsinh(2 * scaled) / np.arcsinh(2.0)
+    rgb = np.rint(np.nan_to_num(scaled) * 255).astype(np.uint8).transpose(1, 2, 0)
+    rgb[~usable] = 0
+    return rgb, {
+        "method": "Area RGB 0.5/99.9 percentiles and gentle asinh tone curve",
+        "stretch_low": low.tolist(),
+        "stretch_high": high.tolist(),
+        "native_pixel_size_m": 10,
+        "inference_unchanged": True,
+    }
 
 
 def window_starts(size, chip=128, stride=96):
@@ -988,7 +1016,7 @@ def geographic_results(boxes, scores, transform, crs, metadata):
     return {"type": "FeatureCollection", "features": features}
 
 
-def save_detection(project, rgb, boxes, scores, geojson, metadata):
+def save_detection(project, rgb, boxes, scores, geojson, metadata, display=None, valid=None):
     project = Path(project)
     key = hashlib.sha256(json.dumps(metadata, sort_keys=True).encode()).hexdigest()[:12]
     stem = "ships_" + metadata["acquired_utc"][:10] + "_" + key
@@ -1024,6 +1052,11 @@ def save_detection(project, rgb, boxes, scores, geojson, metadata):
                     prop["acquired_utc"],
                 ]
             )
+    # The map receives clean imagery; boxes are separate geographic vectors.
+    clean = Image.fromarray(display if display is not None else rgb).convert("RGBA")
+    if valid is not None:
+        clean.putalpha(Image.fromarray(np.asarray(valid, dtype=np.uint8) * 255))
+    clean.save(folder / f"{stem}_image.png")
     preview = Image.fromarray(rgb)
     draw = ImageDraw.Draw(preview)
     for box, score in zip(boxes, scores):
@@ -1065,8 +1098,8 @@ def run_detection(project, model, device, request, checkpoint_sha256=None):
     request.validate()
     if model is None:
         raise ValueError("Restore the preserved checkpoint before running detection.")
-    rgb, valid, transform, crs, metadata = fetch_observation(
-        request.bounds, request.start, request.end, request.scene_cloud_max
+    rgb, valid, transform, crs, metadata, *display = fetch_observation(
+        request.bounds, request.start, request.end, request.scene_cloud_max, include_display=True
     )
     started = time.perf_counter()
     boxes, scores = detect_raster(model, device, rgb, valid, request.confidence)
@@ -1082,7 +1115,8 @@ def run_detection(project, model, device, request, checkpoint_sha256=None):
         validation_status="experimental predictions; not validated ground truth",
     )
     geojson = geographic_results(boxes, scores, transform, crs, metadata)
-    stem = save_detection(project, rgb, boxes, scores, geojson, metadata)
+    stem = save_detection(project, rgb, boxes, scores, geojson, metadata,
+                          display[0] if display else rgb, valid)
     return {"geojson": geojson, "metadata": metadata, "output_stem": stem}
 
 # ships-ports-section: python-public_backend
@@ -1202,6 +1236,7 @@ def run_live(
                 extension: (Path(directory) / "results" / f"{stem}.{extension}").read_bytes()
                 for extension in ["json", "geojson", "csv", "png"]
             }
+            files["image_png"] = (Path(directory) / "results" / f"{stem}_image.png").read_bytes()
     return {
         "label": "Live satellite analysis",
         "metadata": result["metadata"],
@@ -1241,29 +1276,39 @@ def result_context(result, filtered_count, province, query, selection):
     }
 
 
-def map_overlay(result):
-    """Reproject the actual preview grid before putting it on a geographic map."""
+def map_overlay(result, brightness=1.0, contrast=1.0, sharpen=True):
+    """Reproject a clean display image; prediction geometry stays independent."""
     import numpy as np
     import rasterio.warp
-    from PIL import Image
+    from PIL import Image, ImageEnhance, ImageFilter
     from rasterio.transform import Affine, array_bounds
 
+    if not all(math.isfinite(v) and 0.5 <= v <= 1.5 for v in [brightness, contrast]):
+        raise ValueError("Display brightness and contrast must be between 0.5 and 1.5.")
     metadata = result["metadata"]
-    pixels = np.array(Image.open(io.BytesIO(result["files"]["png"])).convert("RGB"))
+    payload = result["files"].get("image_png", result["files"]["png"])
+    source = Image.open(io.BytesIO(payload)).convert("RGBA")
+    alpha = source.getchannel("A")
+    image = source.convert("RGB")
+    if brightness != 1.0:
+        image = ImageEnhance.Brightness(image).enhance(brightness)
+    if contrast != 1.0:
+        image = ImageEnhance.Contrast(image).enhance(contrast)
+    if sharpen:
+        image = image.filter(ImageFilter.UnsharpMask(radius=0.7, percent=45, threshold=3))
+    image.putalpha(alpha)
+    pixels = np.array(image)
     height, width = pixels.shape[:2]
     transform = Affine(*metadata["raster_transform"])
     extent = array_bounds(height, width, transform)
     destination_transform, out_width, out_height = rasterio.warp.calculate_default_transform(
         metadata["raster_crs"], "EPSG:4326", width, height, *extent
     )
-    destination = np.zeros((3, out_height, out_width), dtype=np.uint8)
+    destination = np.zeros((4, out_height, out_width), dtype=np.uint8)
     rasterio.warp.reproject(
-        pixels.transpose(2, 0, 1),
-        destination,
-        src_transform=transform,
-        src_crs=metadata["raster_crs"],
-        dst_transform=destination_transform,
-        dst_crs="EPSG:4326",
+        pixels.transpose(2, 0, 1), destination,
+        src_transform=transform, src_crs=metadata["raster_crs"],
+        dst_transform=destination_transform, dst_crs="EPSG:4326",
         resampling=rasterio.warp.Resampling.nearest,
     )
     west, south, east, north = array_bounds(out_height, out_width, destination_transform)

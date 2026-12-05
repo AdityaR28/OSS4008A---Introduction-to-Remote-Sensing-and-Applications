@@ -180,6 +180,29 @@ class SharedDashboardChecks(unittest.TestCase):
 
 
 class LiveFailureChecks(unittest.TestCase):
+    def test_display_controls_do_not_rerun_inference_or_change_exports(self):
+        from streamlit.testing.v1 import AppTest
+
+        result = live_result()
+        result["files"]["image_png"] = result["files"]["png"]
+        with (
+            patch("streamlit_folium.st_folium", return_value={}),
+            patch.dict("os.environ", {"ALLOW_COLAB_AUTH": "1"}),
+            patch("ships_ports.load_model", return_value=(None, "cpu")),
+            patch("ships_ports.run_live", return_value=result) as live,
+        ):
+            app = AppTest.from_file(str(PROJECT / "code/app.py")).run(timeout=45)
+            next(b for b in app.button if b.label == "Detect ships").click()
+            app.run(timeout=45)
+            self.assertFalse(app.exception)
+            before = copy.deepcopy(app.session_state["result"])
+            next(s for s in app.slider if s.label == "Image brightness").set_value(1.2)
+            next(c for c in app.checkbox if c.label == "Show confidence labels").check()
+            app.run(timeout=45)
+            self.assertFalse(app.exception)
+            self.assertEqual(live.call_count, 1)
+            self.assertEqual(app.session_state["result"], before)
+
     def test_older_session_precomputed_result_is_cleared(self):
         from streamlit.testing.v1 import AppTest
 

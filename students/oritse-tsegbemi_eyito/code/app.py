@@ -58,8 +58,9 @@ def detector():
 
 
 @st.cache_data
-def preview_overlay(stem, image, metadata):
-    return map_overlay({"files": {"png": image}, "metadata": metadata})
+def preview_overlay(stem, image, metadata, brightness, contrast, sharpen):
+    return map_overlay({"files": {"png": image, "image_png": image}, "metadata": metadata},
+                       brightness, contrast, sharpen)
 
 
 def clear_chat():
@@ -189,6 +190,12 @@ with controls:
         st.caption(
             "These scores summarize the displayed run. Independent Canadian validation is pending."
         )
+        with st.expander("Image display"):
+            brightness = st.slider("Image brightness", 0.5, 1.5, 1.0, 0.05)
+            contrast = st.slider("Image contrast", 0.5, 1.5, 1.0, 0.05)
+            sharpen = st.checkbox("Light sharpening", value=True)
+            show_scores = st.checkbox("Show confidence labels", value=False)
+            st.caption("Display adjustments do not change detections. Source detail remains 10 m per pixel.")
         st.selectbox("Live analysis area", list(PRESETS), key="preset")
         if st.button("Use this area", use_container_width=True):
             st.session_state.selection = PRESETS[st.session_state.preset].copy()
@@ -337,7 +344,7 @@ with controls:
                 + f" · confidence threshold {metadata['threshold']:.0%}"
             )
             for extension, label, mime in [
-                ("png", "Download image", "image/png"),
+            ("png", "Download annotated image", "image/png"),
                 ("csv", "Download table", "text/csv"),
                 ("geojson", "Download map features", "application/geo+json"),
                 ("json", "Download run details", "application/json"),
@@ -349,7 +356,13 @@ with controls:
                     mime=mime,
                     use_container_width=True,
                 )
-            st.image(displayed["files"]["png"], caption="Displayed prediction preview")
+            st.image(
+                displayed["files"].get("image_png", displayed["files"]["png"]),
+                caption="Satellite image; prediction boxes are shown on the map",
+            )
+            if "image_png" in displayed["files"]:
+                st.download_button("Download clean image", displayed["files"]["image_png"],
+                                   file_name=displayed["stem"] + "_image.png", mime="image/png")
         else:
             st.info("Run detection to create downloadable results.")
 
@@ -373,17 +386,24 @@ with map_column:
         control_scale=True,
     )
     if displayed:
-        image, overlay_bounds = preview_overlay(displayed["stem"], displayed["files"]["png"], metadata)
+        clean_image = displayed["files"].get("image_png")
+        if clean_image is None:
+            st.info("Run detection again to get the clearer image display.")
+        image, overlay_bounds = preview_overlay(
+            displayed["stem"], clean_image or displayed["files"]["png"], metadata,
+            brightness, contrast, sharpen,
+        )
         folium.raster_layers.ImageOverlay(
             "data:image/png;base64," + base64.b64encode(image).decode("ascii"),
             bounds=overlay_bounds,
-            name="Satellite prediction preview",
+            name="Satellite imagery",
+            pixelated=True,
             opacity=1,
         ).add_to(mapping)
         folium.GeoJson(
             displayed["geojson"],
             name="Predicted ships",
-            style_function=lambda feature: {"color": "#ed4c59", "weight": 2, "fillOpacity": 0.08},
+            style_function=lambda feature: {"color": "#ed4c59", "weight": 2, "fillOpacity": 0},
             tooltip=folium.GeoJsonTooltip(
                 fields=["detection_id", "confidence"], aliases=["Prediction", "Model confidence"]
             )
@@ -396,6 +416,23 @@ with map_column:
             if features
             else None,
         ).add_to(mapping)
+        if show_scores:
+            labels = folium.FeatureGroup(name="Confidence labels")
+            for feature in features:
+                ring = feature["geometry"]["coordinates"][0][:-1]
+                lon = sum(point[0] for point in ring) / len(ring)
+                lat = max(point[1] for point in ring)
+                score = float(feature["properties"]["confidence"])
+                folium.Marker(
+                    [lat, lon],
+                    icon=folium.DivIcon(
+                        html=(f'<span style="background:white;color:#92212d;border:1px solid #92212d;'
+                              f'border-radius:3px;padding:1px 4px;font:600 12px sans-serif;'
+                              f'white-space:nowrap">{score:.2f}</span>'),
+                        icon_size=(40, 20), icon_anchor=(20, 24),
+                    ),
+                ).add_to(labels)
+            labels.add_to(mapping)
     if show_references:
         cluster = MarkerCluster(name="Published port and marina references").add_to(mapping)
         for row in rows:

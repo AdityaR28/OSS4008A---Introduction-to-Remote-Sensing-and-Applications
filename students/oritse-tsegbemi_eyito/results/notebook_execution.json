@@ -25,13 +25,12 @@
     "open-dashboard"
   ],
   "checks": {
-    "run": 32,
+    "run": 36,
     "failures": 0,
     "errors": 0,
     "environment": "Windows-11-10.0.26300-SP0",
-    "generated_utc": "2026-12-05T20:59:14.055951+00:00"
+    "generated_utc": "2026-12-05T21:15:09.999112+00:00"
   },
   "platform_steps": "Git checkout, pip install and google.colab.files.download are platform setup/export cells; verified implementation cells ran in their published order.",
-  "notebook_sha256": "e1f38df0dee58e80d9ab2b32e39420552e4da0cc6d6f89e466a83b9daf9f5c74",
-  "post_execution_changes": "Report wording only; user manual now describes empty startup and live-result exports."
+  "notebook_sha256": "58d4cdf3b64198281f82eaf46feaad3a9fca26b27b500f383f5448db6013e467"
 }

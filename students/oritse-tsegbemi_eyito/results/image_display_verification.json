@@ -1,0 +1,38 @@
+{
+  "verified_date": "2026-12-05",
+  "public_url": "https://canada-ships-ports.streamlit.app/",
+  "deployment_commit": "8934fcc",
+  "case": "Halifax live request",
+  "acquired_utc": "2025-07-26T15:20:32.404000+00:00",
+  "threshold": 0.55,
+  "predictions": 6,
+  "native_dimensions": [
+    280,
+    281
+  ],
+  "display_processing": {
+    "method": "Area RGB 0.5/99.9 percentiles and gentle asinh tone curve",
+    "stretch_low": [
+      372.3900146484375,
+      607.0,
+      836.0
+    ],
+    "stretch_high": [
+      3483.64404296875,
+      3147.610107421875,
+      3015.966064453125
+    ],
+    "native_pixel_size_m": 10,
+    "inference_unchanged": true
+  },
+  "near_white_pixel_fraction_original": 0.10518689866419248,
+  "near_white_pixel_fraction_clean": 0.0009405305100471537,
+  "observed": [
+    "Live retrieval and inference completed",
+    "Separate sharp boxes and optional labels",
+    "Six scores remained after display redraw",
+    "Clean RGBA image and original annotated PNG downloads succeeded"
+  ],
+  "scope": "Single hosted functional check, not a new accuracy evaluation.",
+  "annotated_model_preview_matches_previous_live_case": true
+}
