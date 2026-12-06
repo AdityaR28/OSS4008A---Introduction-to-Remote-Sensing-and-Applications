@@ -2,7 +2,8 @@
 import json
 import streamlit as st
 import ee
-import geemap.foliumap as geemap
+import folium
+from streamlit_folium import st_folium
 from chatbot import free_answer, facts, PROVINCES, BREAKS, METHOD_TEXT
 
 st.set_page_config(page_title="Canadian Railway Mapping", page_icon="🚆", layout="wide")
@@ -60,8 +61,36 @@ with st.sidebar:
             st.caption("Class breaks are calibrated to the default weights, so levels shift if you change them.")
 
 # ------------------------------------------------------------------ map
-m = geemap.Map(center=[57, -100], zoom=4, draw_export=False)
-m.add_basemap("SATELLITE")
+def add_ee_layer(fmap, ee_image, name):
+    """Draw an Earth Engine image as a folium tile layer."""
+    tiles = ee_image.getMapId({})["tile_fetcher"].url_format
+    folium.TileLayer(tiles=tiles, attr="Google Earth Engine", name=name, overlay=True, control=True).add_to(fmap)
+
+
+def add_legend(fmap, title, entries):
+    rows = "".join(
+        f'<div><span style="background:#{c};display:inline-block;width:14px;height:14px;'
+        f'margin-right:6px;border:1px solid #333"></span>{n}</div>' for n, c in entries.items())
+    html = (f'<div style="position:fixed;bottom:30px;left:30px;z-index:9999;background:white;color:#222;'
+            f'padding:8px 12px;border-radius:6px;font-size:13px;box-shadow:0 0 6px rgba(0,0,0,.4)">'
+            f'<b>{title}</b>{rows}</div>')
+    fmap.get_root().html.add_child(folium.Element(html))
+
+
+def fit_to(fmap, fc):
+    """Zoom the map to a feature collection (silently skip if empty or slow)."""
+    try:
+        ring = fc.geometry().bounds().getInfo()["coordinates"][0]
+        lons, lats = [p[0] for p in ring], [p[1] for p in ring]
+        fmap.fit_bounds([[min(lats), min(lons)], [max(lats), max(lons)]])
+    except Exception:
+        pass
+
+
+m = folium.Map(location=[57, -100], zoom_start=4, tiles=None)
+folium.TileLayer(
+    tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attr="Esri, Maxar, Earthstar Geographics", name="Esri World Imagery").add_to(m)
 summary, fc_for_zoom = [], None
 
 if not provs:
@@ -72,7 +101,7 @@ elif view == "Railway network":
     if uses and len(uses) < len(USES): fc = fc.filter(ee.Filter.inList('USETYPE', uses))
     if query:
         fc = fc.filter(search_filter(query, ['TRACKNAME', 'SUBDI1NAME', 'OPERATOENA', 'TRKUSR1ENA', 'TRKUSR2ENA']))
-    m.addLayer(fc.style(color='FF0000', width=width), {}, "Railways")
+    add_ee_layer(m, fc.style(color='FF0000', width=width), "Railways")
     fc_for_zoom = fc
     # length from the saved table (instant); not available when searching by text
     t = facts[facts.province.isin(provs) & facts.status.isin(statuses or STATUSES) & facts.use_type.isin(uses or USES)]
@@ -96,17 +125,14 @@ else:
     for name, (lo, hi, col, w) in bands.items():
         if name in levels:
             sel = pf.filter(ee.Filter.And(ee.Filter.gte('priority', lo), ee.Filter.lt('priority', hi)))
-            m.addLayer(sel.style(color=col, width=max(width, w)), {}, f"{name} priority")
-    m.add_legend(title="Maintenance priority", legend_dict={
+            add_ee_layer(m, sel.style(color=col, width=max(width, w)), f"{name} priority")
+    add_legend(m, "Maintenance priority", {
         'Low': '2ECC71', 'Moderate': 'F1C40F', 'High': 'E67E22', 'Critical': 'C0392B'})
     fc_for_zoom = fc
     summary = [("Scored operational track", f"{facts[(facts.province.isin(provs)) & (facts.status == 'Operational')].length_km.sum():,.0f} km")]
 
 if fc_for_zoom is not None and (len(provs) < len(PROVINCES) or query):
-    try:
-        m.center_object(fc_for_zoom)
-    except Exception:
-        pass
+    fit_to(m, fc_for_zoom)
 
 # ------------------------------------------------------------------ layout
 st.markdown("### Canadian Railway Mapping Project")
@@ -117,7 +143,8 @@ with map_col:
         cols = st.columns(len(summary) + 1)
         for c, (label, val) in zip(cols, summary): c.metric(label, val)
         cols[-1].metric("View", view)
-    m.to_streamlit(height=620)
+    folium.LayerControl(collapsed=True).add_to(m)
+    st_folium(m, height=620, use_container_width=True, returned_objects=[])
     if view == "Maintenance priority":
         st.caption("Screening index from satellite and climate proxies – not an inspection result.")
 
