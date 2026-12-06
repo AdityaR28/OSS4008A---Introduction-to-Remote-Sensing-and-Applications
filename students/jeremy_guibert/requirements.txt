@@ -1,6 +1,5 @@
 streamlit>=1.37
 earthengine-api
-geemap
 folium
 streamlit-folium
 pandas
