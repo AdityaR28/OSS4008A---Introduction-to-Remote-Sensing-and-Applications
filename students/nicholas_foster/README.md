@@ -1,9 +1,11 @@
+
 Program Updates:
 ![First Version of Application Interface](UIPhoto.jpg)
 
 Original UI can be seen in image above. 
 
 Progress Report 1:
+
 Downloading and displaying datasets i wish to use in the application. Includes crop and drought map.
 
 Progress Report2:
@@ -13,9 +15,11 @@ A drop down menu to the left of the map holds each possible band, and once selec
 Next step will be to add a slide for year selection.
 
 Progress Report 3:
+
 Began work on AI assistant. Still needed to complete UI. 
 
 Since then:
+
 Completed work on AI assistant. Fine-tuned to UI which now opens in separate window using Stream lit. Completed work on filters as well as adding a map displaying drought conditions for various years.
 
 
@@ -42,6 +46,12 @@ The crop selection menu is found directly below the AI agent and interactive map
 ---
 Year Slider
 The year selector is found at the top of the “Map Controls” section of the UI. The available year ranges from 2011 to 2025. Once the user drags and releases the slider at the desired year, the map reloads and displays the agriculture map for the corresponding year.
+
+---
+References/Datasets Used
+1.Agriculture and Agri-Food Canada. (2021). Canadian drought outlook. Agroclimate, Geomatics and Earth Observation Division, Science and Technology Branch  
+2.Agriculture and Agri-Food Canada. (n.d.). Canada AAFC Annual Crop Inventory [Data set]. Google Earth Engine Data Catalog. https://developers.google.com/earth-engine/datasets/catalog/AAFC_ACI 
+
 
 ---
 Drought Map
