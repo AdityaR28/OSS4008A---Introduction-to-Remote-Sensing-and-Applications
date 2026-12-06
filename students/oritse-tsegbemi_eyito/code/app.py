@@ -166,7 +166,28 @@ st.markdown(
     """
 <style>
 .stApp {background:#f2f6f7;color:#17323f}
-.block-container {padding-top:1.5rem;padding-bottom:1.5rem;max-width:1600px}
+.block-container {padding-top:1.5rem;padding-bottom:calc(6rem + env(safe-area-inset-bottom));max-width:1600px}
+.project-bar {
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    padding-bottom:env(safe-area-inset-bottom);
+    background:#f2f6f7;color:#17323f;border-top:1px solid #dce7e9;
+    box-shadow:0 -4px 16px #17323f12;
+}
+.project-tabs {
+    display:flex;align-items:center;gap:.4rem;max-width:1600px;margin:0 auto;
+    overflow-x:auto;scrollbar-width:thin;padding:.5rem .75rem;
+    padding-inline:max(.75rem, env(safe-area-inset-left)) max(.75rem, env(safe-area-inset-right));
+}
+.project-tabs:focus-visible {outline:2px solid #126d79;outline-offset:-2px}
+.project-tab {
+    flex:none;display:inline-flex;align-items:center;min-height:2.5rem;padding:0 .8rem;
+    white-space:nowrap;border:1px solid #dce7e9;border-radius:.5rem;
+    font:inherit;font-size:.875rem;
+}
+.project-tab[aria-current="page"] {
+    background:#126d79;color:#fff;border-color:#126d79;font-weight:600;
+}
+.project-tab:disabled {background:#fff;color:#526b74;opacity:1;cursor:default}
 h1,h2,h3 {color:#17323f}
 [data-testid="stMetricValue"] {color:#126d79}
 button[kind="primary"] {background:#126d79;border-color:#126d79}
@@ -554,4 +575,29 @@ with map_column:
         "Small vessels may be unresolved at 10 m."
     )
 
-st.divider()
+
+# Course project destinations can be added here when the shared dashboard is connected.
+other_projects = (
+    "Wildland–urban interface",
+    "Major factories",
+    "Oil and pipelines",
+    "Railways and subways",
+    "Hospitals",
+    "Airports and airplanes",
+    "Lakes, rivers, and ponds",
+    "Real estate",
+    "Farms",
+    "Disaster change detection",
+    "Wildfire history",
+    "Flood history",
+)
+project_tabs = "".join(
+    f'<button type="button" class="project-tab" disabled>{html.escape(title)}</button>'
+    for title in other_projects
+)
+st.html(
+    '<nav class="project-bar" aria-label="Course projects">'
+    '<div class="project-tabs" tabindex="0" role="group" aria-label="Project tabs">'
+    '<span class="project-tab" aria-current="page">Ships and Ports</span>'
+    f"{project_tabs}</div></nav>"
+)
