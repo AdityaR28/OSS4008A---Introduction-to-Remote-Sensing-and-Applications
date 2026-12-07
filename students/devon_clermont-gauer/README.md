@@ -12,7 +12,7 @@ An interactive map that identifies lakes, rivers and ponds across Canada from Se
 
 | Part | Status |
 |---|---|
-| Dashboard UI (chat panel, map, place labels, legend, grouped toolbar) | Built (Colab) |
+| Dashboard UI (chat panel, map, place labels, legend, grouped toolbar) | Built (Colab notebook and local web app) |
 | Integration-ready module (`water_layers.py`) | Shared-UI entry point and reference filter controls |
 | Training dataset (14 regions, 665 tiles) | Exported and tiled |
 | Test-set corrections in labelme (40 tiles) | Done |
@@ -22,34 +22,38 @@ An interactive map that identifies lakes, rivers and ponds across Canada from Se
 | Lake / river / pond classification (`water_classify.py`) | Width-based rules with HydroLAKES lake hint; filters, legend, counts in chat |
 | Chat search (`water_search.py`) | Places, provinces, parks and neighbourhoods; water types; area parts (north/south/east/west, downtown) |
 | Map graphics | Smooth, semi-transparent water shapes with outlines |
-| Local web app (Streamlit) | Final delivery |
+| Local web app (`app.py`, Streamlit) | Built; runs on your own computer with the same modules as the notebook |
 
 ## Folder structure
 
 ```
 students/devon_clermont-gauer/
 ├── code/
-│   ├── Dashboard.ipynb                  # interactive dashboard with AI water detection (run this)
+│   ├── Dashboard.ipynb                  # Colab version: interactive dashboard with AI water detection
+│   ├── app.py                           # web app version: run locally with `streamlit run app.py`
+│   ├── requirements.txt                 # web app: Python packages
+│   ├── .streamlit/config.toml           # web app: settings (hides the Deploy button, no usage statistics)
+│   ├── .gitignore                       # web app: keeps the downloaded model and environment out of GitHub
+│   ├── water_ai.py                      # shared: AI water detection, runs the U-Net on an area
+│   ├── water_classify.py                # shared: sorts detected water into lakes, rivers and ponds
+│   ├── water_search.py                  # shared: chat search, reads the message and finds the place (Nominatim)
+│   ├── water_layers.py                  # shared: reference map layers and shared-UI controls
+│   ├── band_stats.json                  # shared: band rescaling values used by the model
 │   ├── water_dataset_export.ipynb       # builds the training dataset
 │   ├── test_prep_and_baseline.ipynb     # band stats, labelme test-set prep, NDWI baseline
-│   ├── unet_training.ipynb              # trains and evaluates the U-Net
-│   ├── water_layers.py                  # reference map layers and shared-UI controls
-│   ├── water_ai.py                      # AI water detection: runs the U-Net on a drawn area
-│   ├── water_classify.py                # sorts detected water into lakes, rivers and ponds
-│   ├── water_search.py                  # chat search: reads the message and finds the place (Nominatim)
-│   └── band_stats.json                  # band rescaling values used by the model
+│   └── unet_training.ipynb              # trains and evaluates the U-Net
 ├── data/          # dataset description (full dataset on Google Drive, see below)
 ├── docs/
 │   └── project_plan.pdf
 └── results/
     ├── performance/
-    │   └── performance_tests.md
-    │   └── before_after_graphics_ottawa.png
-    │   └── before_after_major_river_trois_rivieres.png
+    │   ├── performance_tests.md
+    │   ├── before_after_graphics_ottawa.png
+    │   ├── before_after_major_river_trois_rivieres.png
     │   └── before_after_lake_vs_river_wickstrom.png
     ├── dashboard/
     │   ├── dashboard_preview_V1.png
-    │   └── dashboard_preview_V2.png
+    │   ├── dashboard_preview_V2.png
     │   └── dashboard_preview_V3.png
     ├── baseline/
     │   ├── ndwi_vs_dynamic_world.png
@@ -64,6 +68,10 @@ students/devon_clermont-gauer/
 
 ## How to run
 
+The project runs in two ways that share the same code (`water_ai.py`, `water_classify.py`, `water_search.py`, `water_layers.py`): a Colab notebook that needs no installation, and a web app that runs on your own computer.
+
+### Colab notebook
+
 **Dashboard:** click the **Open in Colab** badge above, replace `YOUR-PROJECT-ID` in Cell 1 with your Google Earth Engine Cloud project ID, then **Runtime → Run all**. The notebook downloads `water_layers.py`, `water_ai.py`, `water_classify.py`, `water_search.py` and `band_stats.json` from this repo, and the trained model from Google Drive.
 
 - **Reference:** Base map, All water (reference) and Rivers (reference) show reference layers for country-scale viewing (JRC and HydroSHEDS, not AI output).
@@ -71,7 +79,27 @@ students/devon_clermont-gauer/
 - **Filter:** close-up scans (up to ~1,600 km², 10–20 m) sort water into lakes (blue), rivers (cyan) and ponds (magenta); **Only lakes / Only rivers / Only ponds** redraw the last scan without rescanning. A legend on the map shows the colours.
 - **Chat:** type a place and optional water type in the Assistant box, e.g. `lakes in Algonquin Park`, `rivers in downtown Ottawa`, `ponds north Kingston`. The map zooms to the place and runs the AI scan; large places are zoomed in around their centre so the water can be classified. Type `help` for examples or `clear` to remove results.
 
-**Other notebooks** (open them in Colab from the `code/` folder):
+### Local web app
+
+Runs the same AI in your browser from your own computer (it is not hosted online). It uses an NVIDIA GPU if one is available, otherwise the CPU (slower; tiles are not overlapped, so faint seams are possible).
+
+1. Install Python 3.10 or newer and download or clone this repo. Open a terminal in `students/devon_clermont-gauer/code/`. On Windows, Ubuntu through WSL works; copy the folder into your Linux home folder first, as running from OneDrive is slow.
+2. Create an environment: `python3 -m venv .venv`, then activate it (Linux/WSL/macOS: `source .venv/bin/activate`; Windows PowerShell: `.venv\Scripts\activate`). On Ubuntu, install `python3-venv` first if the command is missing.
+3. NVIDIA GPU only: install PyTorch for your CUDA version from [pytorch.org](https://pytorch.org/get-started/locally/).
+4. `pip install -r requirements.txt`
+5. Sign in to Earth Engine once: `earthengine authenticate` (in WSL or without a browser: `earthengine authenticate --auth_mode=notebook`, then paste the code it gives you).
+6. Set your Earth Engine Cloud project ID for the current terminal (Linux/WSL/macOS: `export EE_PROJECT=your-project-id`; Windows PowerShell: `$env:EE_PROJECT="your-project-id"`).
+7. `streamlit run app.py`, then open `http://localhost:8501`. The model downloads to `models/` on the first run.
+
+The chat, Reference, AI and Filter controls work as in the notebook. Differences in the web app:
+- Results stay on the map (up to 20); a new scan replaces results it mostly covers, and filters apply to all results.
+- Moving the map or sending a new message stops a running scan; a progress bar shows download and AI progress.
+- A drawn box is coloured by size: green (classified into lakes, rivers and ponds), orange (all water only, over ~1,600 km²) or red (over the 20,000 km² limit), with its area in km².
+- Chat search scans exactly the area shown on screen.
+
+### Other notebooks
+
+Open them in Colab from the `code/` folder:
 - **water_dataset_export:** Cell 4 starts 14 Earth Engine exports to your Google Drive. If the exports already exist, run Cells 1–3, skip Cells 4–5, then run Cells 6–9.
 - **test_prep_and_baseline:** run Cells 1, 2 and 5. Don't re-run Cell 3 after corrections have started: it overwrites the corrected labelme files. Cell 4 converts corrected labelme files into masks.
 - **unet_training:** set **Runtime → Change runtime type → T4 GPU**, then run all cells.
@@ -89,7 +117,7 @@ students/devon_clermont-gauer/
 
 Depth is the traditional lake/pond distinction, but it can't be measured from satellite imagery, so surface area is used instead.
 
-**Search:** chat messages are read by keyword matching (place, water type, area part). The place is found with OpenStreetMap Nominatim (Canada only); large places are cropped to a close-up area around their centre so the scan runs at classification resolution.
+**Search:** chat messages are read by keyword matching (place, water type, area part). The place is found with OpenStreetMap Nominatim (Canada only). The map zooms to the place, closer if needed until the screen covers no more than ~1,600 km², and the area on screen is scanned so it can be classified.
 
 ## Dataset
 
@@ -106,7 +134,7 @@ Sentinel-2 image tiles paired with water masks, 256×256 pixels at 10 m (2.56 km
 **Full dataset (~372 MB):** [Google Drive folder](https://drive.google.com/drive/folders/1QlQR3KWzcUz68h5cVU4suzOqYILWnGtP?usp=sharing)
 Each tile is a GeoTIFF: `images/` hold Sentinel-2 bands B2, B3, B4, B8, B11 (blue, green, red, NIR, SWIR); `masks/` hold water masks (1 = water, 0 = not water). The dataset isn't committed to GitHub.
 
-**Trained model:** `unet_resnet34_best.pth` (~100 MB) is shared on [Google Drive](https://drive.google.com/file/d/1ZvIHmtM5tdOvZHpJC5JdmKNEVgkQbkL4/view?usp=sharing) because it exceeds the course's 50 MB file limit. The dashboard downloads it automatically.
+**Trained model:** `unet_resnet34_best.pth` (~100 MB) is shared on [Google Drive](https://drive.google.com/file/d/1ZvIHmtM5tdOvZHpJC5JdmKNEVgkQbkL4/view?usp=sharing) because it exceeds the course's 50 MB file limit. The notebook and the web app download it automatically.
 
 ## Data sources
 
@@ -139,8 +167,8 @@ Global datasets are used for imagery and labels because no Canadian source offer
 **Scale**
 - Areas larger than 400 km² run at a coarser resolution (up to 60 m); water narrower than about three pixels may be missed, and coarse-resolution accuracy has not been evaluated.
 - AI detection is limited to 20,000 km²; reference layers cover country-scale viewing.
-- Auto AI scans when a pan or zoom ends; Colab can't run timers, so there's no delay before scanning, and a running scan can't be cancelled by moving the map.
-- Scans are much slower without a GPU (Colab free-tier limit): about 1–2 minutes instead of seconds.
+- Colab notebook: Auto AI scans when a pan or zoom ends; Colab can't run timers, so there's no delay before scanning, and a running scan can't be cancelled by moving the map (the web app can stop it).
+- Scans are much slower without a GPU (Colab free-tier limit, or a computer without an NVIDIA GPU): about 1–2 minutes instead of seconds.
 
 **Classification**
 - Classification is a rule-based approximation, checked visually on case studies; it has not been measured quantitatively, since the test masks mark only water / not water.
@@ -154,10 +182,15 @@ Global datasets are used for imagery and labels because no Canadian source offer
 
 **Search**
 - Keyword matching, not a language model: it understands places, water types (lakes/rivers/ponds), halves (north/south/east/west) and downtown/centre. It can't search by landscape type (e.g. marshes, tundra).
-- Large places (cities, parks) are scanned only around their centre; zoom out and use Scan view to see more.
+- Large places (cities, parks) are scanned only around their centre, up to ~1,600 km²; pan and use Scan view (or Auto AI) to see more.
+- Province searches zoom to the province without scanning, since provinces are far larger than the 20,000 km² limit.
 
 **Reference layers**
 - The HydroSHEDS river layer (derived from ~500 m elevation data) can be offset from the actual channel at close zoom.
+
+**Web app**
+- Runs locally only; it is not hosted online, and each user needs their own Earth Engine project.
+- Results are kept only while the browser tab is open.
 
 ## Progress log
 
@@ -184,11 +217,7 @@ Global datasets are used for imagery and labels because no Canadian source offer
 | 2026-11-25 | AI prediction uses overlapping, blended tiles and NDWI gap filling; island-filled lakes no longer classed as rivers; ponds in magenta; Auto AI scans on pan/zoom end. |
 | 2026-11-30 | Classification rebuilt around local water width (rivers, widenings, major rivers, bays, broken rivers) and HydroLAKES lake hint. |
 | 2026-12-01 | Added chat search (places, water types, area parts) using OpenStreetMap Nominatim; water now drawn as smooth, semi-transparent shapes with outlines. |
-
-## Next steps
-
-1. Local web app (Streamlit) using the same modules, with setup instructions.
-2. Case studies, user manual, poster and maintenance plan for final delivery.
+| 2026-12-06 | Built the local web app (`app.py`, Streamlit) on the same modules as the notebook: results kept on the map, scans stopped by moving the map, progress bar, size-coloured drawn boxes, and search scans that match the screen. `water_ai.py` now runs without overlapping tiles on computers without a GPU. |
 
 ## References
 
