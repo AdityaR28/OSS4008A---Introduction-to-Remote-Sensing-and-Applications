@@ -71,25 +71,31 @@ def load_floods() -> pd.DataFrame:
 
 
 @st.cache_resource(show_spinner="Connecting to Earth Engine…")
+def _fetch_provinces():
+    """Raises on failure, so failures are NOT cached (st.cache_resource skips exceptions)."""
+    import ee
+
+    project = secret("EE_PROJECT")
+    sa_json = secret("EE_SERVICE_ACCOUNT_JSON")
+    if sa_json:
+        info = json.loads(sa_json) if isinstance(sa_json, str) else dict(sa_json)
+        creds = ee.ServiceAccountCredentials(info["client_email"], key_data=json.dumps(info))
+        ee.Initialize(creds, project=project)
+    else:
+        ee.Initialize(project=project)
+    fc = (ee.FeatureCollection("FAO/GAUL/2015/level1")
+          .filter(ee.Filter.eq("ADM0_NAME", "Canada"))
+          .map(lambda f: f.simplify(5000)))
+    return fc.getInfo()
+
+
 def load_provinces():
     """Province polygons (FAO GAUL) as GeoJSON via Earth Engine. None on failure."""
     try:
-        import ee
-
-        project = secret("EE_PROJECT")
-        sa_json = secret("EE_SERVICE_ACCOUNT_JSON")
-        if sa_json:
-            info = json.loads(sa_json) if isinstance(sa_json, str) else dict(sa_json)
-            creds = ee.ServiceAccountCredentials(info["client_email"], key_data=json.dumps(info))
-            ee.Initialize(creds, project=project)
-        else:
-            ee.Initialize(project=project)
-        fc = (ee.FeatureCollection("FAO/GAUL/2015/level1")
-              .filter(ee.Filter.eq("ADM0_NAME", "Canada"))
-              .map(lambda f: f.simplify(2000)))
-        return fc.getInfo()
+        st.session_state.pop("ee_error", None)
+        return _fetch_provinces()
     except Exception as e:  # noqa: BLE001
-        st.session_state["ee_error"] = str(e)
+        st.session_state["ee_error"] = f"{type(e).__name__}: {e}"
         return None
 
 
@@ -206,6 +212,13 @@ with st.sidebar:
                                index=gaul_names.index(st.session_state.province))
     st.session_state.province = prov_choice
     horizon = st.select_slider("Prediction horizon (years)", [1, 3, 5, 10], value=1)
+    with st.expander("Earth Engine status", expanded=not provinces):
+        if provinces:
+            st.success("Connected")
+        else:
+            st.error(st.session_state.get("ee_error", "Not connected"))
+            st.caption("Has EE_PROJECT / EE_SERVICE_ACCOUNT_JSON been saved in Secrets? "
+                       "Does the service account have the Earth Engine roles?")
 
 province = st.session_state.province
 counts = counts_for(y0, y1)
