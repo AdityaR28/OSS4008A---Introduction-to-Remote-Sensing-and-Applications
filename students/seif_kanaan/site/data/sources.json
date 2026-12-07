@@ -1,0 +1,52 @@
+{
+  "reference_map": {
+    "file": "reference-land.geojson",
+    "source": "Natural Earth",
+    "dataset": "1:110m land and lakes",
+    "url": "https://www.naturalearthdata.com/downloads/110m-physical-vectors/",
+    "licence": "Public domain",
+    "limitations": "Generalized reference geography supplied with the app."
+  },
+  "boundary": {
+    "file": "canada.geojson",
+    "source": "Natural Earth",
+    "dataset": "1:50m Admin 0 countries",
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
+    "licence": "Public domain",
+    "limitations": "Generalized outline for map context only. Not a precise country mask or legal boundary."
+  },
+  "gazetteer": {
+    "file": "places.json",
+    "source": "Natural Earth",
+    "dataset": "1:10m populated places simple",
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_populated_places_simple.geojson",
+    "licence": "Public domain",
+    "count": 56,
+    "regions": 13,
+    "limitations": "Representative approximate place coordinates, not street addresses. Includes built-in example searches across every province and territory; live geocoding can provide additional locations."
+  },
+  "national_imagery": {
+    "source": "NASA Earthdata Global Imagery Browse Services",
+    "url": "https://nasa-gibs.github.io/gibs-api-docs/",
+    "thermal_anomalies": "VIIRS_NOAA20_Thermal_Anomalies_375m_All",
+    "snow_cover": "MODIS_Terra_NDSI_Snow_Cover",
+    "limitations": "National visual products use dated satellite observations. Local coverage and visibility vary. Thermal anomaly marks show detections, with no evidence about a fire boundary or size."
+  },
+  "event_imagery": {
+    "sentinel_2": {
+      "source": "Copernicus Sentinel-2 Level-2A via Element 84 Earth Search",
+      "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a"
+    },
+    "landsat": {
+      "source": "USGS Landsat Collection 2 Level-2 via Microsoft Planetary Computer",
+      "url": "https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2"
+    },
+    "sentinel_1": {
+      "source": "Copernicus Sentinel-1 radiometrically terrain-corrected imagery via Microsoft Planetary Computer",
+      "url": "https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc"
+    },
+    "limitations": "The viewer searches within seven days of the requested date, reads a bounded area, and may resample for display. Optical index coverage depends on quality masks. Low radar backscatter may also indicate shadow."
+  },
+  "terms_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+  "retrieved": "2026-11-10"
+}

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_83d265a6435fca6ba7da127081fc1481 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 600.0px;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+<link rel="stylesheet" href="controls.css">
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_83d265a6435fca6ba7da127081fc1481" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_83d265a6435fca6ba7da127081fc1481 = L.map(
+                "map_83d265a6435fca6ba7da127081fc1481",
+                {
+                    center: [60.55, -139.785],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 10,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+            L.control.scale().addTo(map_83d265a6435fca6ba7da127081fc1481);
+
+            
+
+        
+    
+            var tile_layer_b9eb806af271c6fd08edfdd1522222e2 = L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 16,
+  "noWrap": false,
+  "attribution": "Tiles \u0026copy; Esri \u0026mdash; Esri, DeLorme, NAVTEQ",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_b9eb806af271c6fd08edfdd1522222e2.addTo(map_83d265a6435fca6ba7da127081fc1481);
+        
+    
+            var image_overlay_6a84c6b7d3ee5d7dc09095fdcc8db758 = L.imageOverlay(
+                "imagery/satellite-earthquake-hubbard-2025-01.webp",
+                [[60.44975999206617, -139.9700976797991], [60.650100805284495, -139.59981211968505]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2025); full credits: Event information",
+}
+            );
+        
+    
+        var popup_9b57b3d5498a7b53df08d862ed6ed7c5 = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_c1cdfa9e09fa99c9c40872cc965b0384 = $(`<div id="html_c1cdfa9e09fa99c9c40872cc965b0384" style="width: 100.0%; height: 100.0%;">VV backscatter difference (comparison − baseline)<br>Decrease ≤−7 dB (display clipped); Near-zero change; Increase ≥+7 dB (display clipped)</div>`)[0];
+                popup_9b57b3d5498a7b53df08d862ed6ed7c5.setContent(html_c1cdfa9e09fa99c9c40872cc965b0384);
+            
+        
+
+        image_overlay_6a84c6b7d3ee5d7dc09095fdcc8db758.bindPopup(popup_9b57b3d5498a7b53df08d862ed6ed7c5)
+        ;
+
+        
+    
+    
+            image_overlay_6a84c6b7d3ee5d7dc09095fdcc8db758.addTo(map_83d265a6435fca6ba7da127081fc1481);
+        
+    
+            var image_overlay_6174030fb9866781bc51e7abe577fb64 = L.imageOverlay(
+                "imagery/satellite-earthquake-hubbard-2025-02.webp",
+                [[60.44975999206617, -139.9700976797991], [60.650100805284495, -139.59981211968505]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2025); full credits: Event information",
+}
+            );
+        
+    
+        var popup_5ce1109a8c55f5a0db42ba257af4b37d = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_33ff87aa654a20177e49374989fd5a05 = $(`<div id="html_33ff87aa654a20177e49374989fd5a05" style="width: 100.0%; height: 100.0%;">Baseline VV backscatter<br>Lower backscatter; Higher backscatter</div>`)[0];
+                popup_5ce1109a8c55f5a0db42ba257af4b37d.setContent(html_33ff87aa654a20177e49374989fd5a05);
+            
+        
+
+        image_overlay_6174030fb9866781bc51e7abe577fb64.bindPopup(popup_5ce1109a8c55f5a0db42ba257af4b37d)
+        ;
+
+        
+    
+    
+            var image_overlay_8a90b2f8868264912edbbabb94cc93b9 = L.imageOverlay(
+                "imagery/satellite-earthquake-hubbard-2025-03.webp",
+                [[60.44975999206617, -139.9700976797991], [60.650100805284495, -139.59981211968505]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2025); full credits: Event information",
+}
+            );
+        
+    
+        var popup_4f9984fa32424f6103884ba9c528f636 = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_6e56ced17439145f1d320a71abfbcd92 = $(`<div id="html_6e56ced17439145f1d320a71abfbcd92" style="width: 100.0%; height: 100.0%;">Comparison VV backscatter<br>Lower backscatter; Higher backscatter</div>`)[0];
+                popup_4f9984fa32424f6103884ba9c528f636.setContent(html_6e56ced17439145f1d320a71abfbcd92);
+            
+        
+
+        image_overlay_8a90b2f8868264912edbbabb94cc93b9.bindPopup(popup_4f9984fa32424f6103884ba9c528f636)
+        ;
+
+        
+    
+    
+            var image_overlay_31053e20e881651bfa4c72c49fedc138 = L.imageOverlay(
+                "imagery/satellite-earthquake-hubbard-2025-04.webp",
+                [[60.44975999206617, -139.9700976797991], [60.650100805284495, -139.59981211968505]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2025); full credits: Event information",
+}
+            );
+        
+    
+        var popup_2b7d6e5f7b8096d9d7a8698c969f60f0 = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_0976845a5cc6304bce4ff99bf32624b9 = $(`<div id="html_0976845a5cc6304bce4ff99bf32624b9" style="width: 100.0%; height: 100.0%;">Baseline VH backscatter<br>Lower backscatter; Higher backscatter</div>`)[0];
+                popup_2b7d6e5f7b8096d9d7a8698c969f60f0.setContent(html_0976845a5cc6304bce4ff99bf32624b9);
+            
+        
+
+        image_overlay_31053e20e881651bfa4c72c49fedc138.bindPopup(popup_2b7d6e5f7b8096d9d7a8698c969f60f0)
+        ;
+
+        
+    
+    
+            var image_overlay_eee542857a86a0bb216315dbedd20324 = L.imageOverlay(
+                "imagery/satellite-earthquake-hubbard-2025-05.webp",
+                [[60.44975999206617, -139.9700976797991], [60.650100805284495, -139.59981211968505]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2025); full credits: Event information",
+}
+            );
+        
+    
+        var popup_77c2a60f95446d395643110b90eded06 = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_7c5383c246d4ade36752814eeb62c1ba = $(`<div id="html_7c5383c246d4ade36752814eeb62c1ba" style="width: 100.0%; height: 100.0%;">Comparison VH backscatter<br>Lower backscatter; Higher backscatter</div>`)[0];
+                popup_77c2a60f95446d395643110b90eded06.setContent(html_7c5383c246d4ade36752814eeb62c1ba);
+            
+        
+
+        image_overlay_eee542857a86a0bb216315dbedd20324.bindPopup(popup_77c2a60f95446d395643110b90eded06)
+        ;
+
+        
+    
+    
+            var image_overlay_b6f6cb9ec90018db628d4ac5f30fdfd3 = L.imageOverlay(
+                "imagery/satellite-earthquake-hubbard-2025-06.webp",
+                [[60.44975999206617, -139.9700976797991], [60.650100805284495, -139.59981211968505]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2025); full credits: Event information",
+}
+            );
+        
+    
+        var popup_35083b522f04e0fdf9a3f0f75ae679d8 = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_ac1654d59491617c21223c7f1004a2b7 = $(`<div id="html_ac1654d59491617c21223c7f1004a2b7" style="width: 100.0%; height: 100.0%;">VH backscatter difference (comparison − baseline)<br>Decrease ≤−7 dB (display clipped); Near-zero change; Increase ≥+7 dB (display clipped)</div>`)[0];
+                popup_35083b522f04e0fdf9a3f0f75ae679d8.setContent(html_ac1654d59491617c21223c7f1004a2b7);
+            
+        
+
+        image_overlay_b6f6cb9ec90018db628d4ac5f30fdfd3.bindPopup(popup_35083b522f04e0fdf9a3f0f75ae679d8)
+        ;
+
+        
+    
+    
+            var image_overlay_2a0cf0fd0b1aeebecca975387f39d11c = L.imageOverlay(
+                "imagery/satellite-earthquake-hubbard-2025-07.webp",
+                [[60.44975999206617, -139.9700976797991], [60.650100805284495, -139.59981211968505]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2025); full credits: Event information",
+}
+            );
+        
+    
+        var popup_d1a5beb5184f3c2de23e8d11fff48c9b = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_b2a2bb9e2e19c1a665acd5584fff7e6f = $(`<div id="html_b2a2bb9e2e19c1a665acd5584fff7e6f" style="width: 100.0%; height: 100.0%;">Pre-event VV repeat difference (28 − 16 November)<br>Decrease ≤−7 dB (display clipped); Near-zero change; Increase ≥+7 dB (display clipped)</div>`)[0];
+                popup_d1a5beb5184f3c2de23e8d11fff48c9b.setContent(html_b2a2bb9e2e19c1a665acd5584fff7e6f);
+            
+        
+
+        image_overlay_2a0cf0fd0b1aeebecca975387f39d11c.bindPopup(popup_d1a5beb5184f3c2de23e8d11fff48c9b)
+        ;
+
+        
+    
+    
+            var image_overlay_4c35431936ad969620781ff74d3f2a1f = L.imageOverlay(
+                "imagery/satellite-earthquake-hubbard-2025-08.webp",
+                [[60.44975999206617, -139.9700976797991], [60.650100805284495, -139.59981211968505]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2025); full credits: Event information",
+}
+            );
+        
+    
+        var popup_ff3c988dfc65330192eac3adb28d290a = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_0d725196d504b753197eb46fd59a3f49 = $(`<div id="html_0d725196d504b753197eb46fd59a3f49" style="width: 100.0%; height: 100.0%;">Accepted common observation support<br>Accepted low-slope common support</div>`)[0];
+                popup_ff3c988dfc65330192eac3adb28d290a.setContent(html_0d725196d504b753197eb46fd59a3f49);
+            
+        
+
+        image_overlay_4c35431936ad969620781ff74d3f2a1f.bindPopup(popup_ff3c988dfc65330192eac3adb28d290a)
+        ;
+
+        
+    
+    
+            var marker_8747503ae0b5396a1a4617f7dc2c23d1 = L.marker(
+                [60.55, -139.785],
+                {
+}
+            ).addTo(map_83d265a6435fca6ba7da127081fc1481);
+        
+    
+            var icon_fb2435f9667bd0bb4be36fcb02f83820 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_24b701f596697cc1be7008a5462ddd52 = L.popup({
+  "maxWidth": 520,
+  "maxHeight": 350,
+});
+
+        
+            
+                var html_4bd558ee79347ef8d20066742a018523 = $(`<div id="html_4bd558ee79347ef8d20066742a018523" style="width: 100.0%; height: 100.0%;"><b>2025 Hubbard Glacier earthquake — Mount King George radar surface change</b><p>Real Sentinel-1A images show surface-backscatter change around Mount King George following the December 2025 Hubbard Glacier earthquake. Coherent increases are visible on accepted low-slope glacier/deposit support; snowfall, wetness and glacier dynamics remain competing causes. No landslide or damage area is classified.</p><b>Interpretation limits</b><ul><li>Exploratory satellite observations, not independently validated damage, an official affected-area total or an emergency warning. Blank/excluded pixels are unknown, not unchanged.</li><li>Accepted common observations cover 66.04% of the full box (298.78 km²), despite 100% coverage of the deliberately low-slope eligible support. The remaining terrain is excluded/unknown; no complete earthquake footprint is claimed.</li><li>Earlier repeat medians are already positive: VV +1.19 dB and VH +1.29 dB, versus event-interval +2.24/+2.65 dB. Equal 12-day timing does not make this a calibrated counterfactual or significance test.</li><li>Difference colours saturate beyond ±7 dB: 11.59% of accepted VV and 15.04% of VH samples exceed +7 dB. Full numerical values are retained; saturation is not a landslide threshold.</li><li>This is measured radar-amplitude/backscatter change, not InSAR displacement, earthquake shaking, confirmed landslides, building damage or losses. GRD contains no phase information for interferometry.</li><li>Snowfall, wetness, melt/freeze, glacier motion and viewing/processing effects can change backscatter. Timing and documented regional landslides do not establish the cause of every changed pixel.</li><li>Only low-slope support (Copernicus GLO30 slope ≤20°) with matched same-platform ascending orbit, accepted incidence angles and complete source support is admitted. This omits steep landslide source/transport areas and is not a complete event footprint.</li><li>Earth Engine terrain-corrects Sentinel-1 GRD geometrically but does not perform radiometric terrain flattening. The low-slope and angle screens reduce some problems; they do not prove freedom from local/distant terrain shadow, layover or foreshortening.</li><li>C-band radar responds to surface properties. Positive VV change can be consistent with rougher avalanche deposits on glaciers, but cannot uniquely distinguish rock, snow, ice or other causes. No damage or landslide area is reported.</li><li>Each period is one exact frame/date. Three-by-three approximate native-sample power aggregation to a 30 m lattice reduces speckle but does not remove it or create independent observations. Continuous differences and a pre-event repeat must be visually reviewed.</li><li>No-data and excluded steep terrain are unknown, not unchanged. A successful coverage gate applies only to the explicitly low-slope eligible denominator; the full domain coverage is reported separately.</li><li>The USGS provisional SAR/landslide products used the same acquisitions and are contextual corroboration, not an independent pixel-level accuracy reference. The EE preprocessing and conservative support differ from the USGS product.</li></ul><b>Sources and credits</b><ul><li><a href="https://www.usgs.gov/programs/landslide-hazards/science/2025-m70-hubbard-glacier-earthquake-triggered-landslides-and" target="_blank" rel="noopener noreferrer">USGS documented landslide response and Yukon reconnaissance</a><br>USGS documented landslide response and Yukon reconnaissance<br>Linked primary-source context/documentation; original terms apply. No source illustrations or survey geometry are redistributed.</li><li><a href="https://doi.org/10.5066/P14H7MVU" target="_blank" rel="noopener noreferrer">USGS provisional same-acquisition SAR difference (context, not independent truth)</a><br>USGS provisional same-acquisition SAR difference (context, not independent truth)<br>Linked primary-source context/documentation; original terms apply. No source illustrations or survey geometry are redistributed.</li><li><a href="https://developers.google.com/earth-engine/guides/sentinel1" target="_blank" rel="noopener noreferrer">Earth Engine Sentinel-1 preprocessing</a><br>Earth Engine Sentinel-1 preprocessing<br>Linked primary-source context/documentation; original terms apply. No source illustrations or survey geometry are redistributed.</li><li><a href="https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_DEM_GLO30_2024_1" target="_blank" rel="noopener noreferrer">Copernicus GLO30 2024_1 dataset</a><br>produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved<br>Linked primary-source context/documentation; original terms apply. No source illustrations or survey geometry are redistributed.</li><li><a href="https://geonames.nrcan.gc.ca/search-place-names/unique?id=KADIK" target="_blank" rel="noopener noreferrer">Official Mount King George location</a><br>Official Mount King George location<br>Linked primary-source context/documentation; original terms apply. No source illustrations or survey geometry are redistributed.</li><li><a href="https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S1_GRD" target="_blank" rel="noopener noreferrer">Copernicus Sentinel-1 GRD numerical observations</a><br>Contains modified Copernicus Sentinel data (2025), processed by Google Earth Engine<br>Copernicus Sentinel data terms</li></ul></div>`)[0];
+                popup_24b701f596697cc1be7008a5462ddd52.setContent(html_4bd558ee79347ef8d20066742a018523);
+            
+        
+
+        marker_8747503ae0b5396a1a4617f7dc2c23d1.bindPopup(popup_24b701f596697cc1be7008a5462ddd52)
+        ;
+
+        
+    
+    
+            marker_8747503ae0b5396a1a4617f7dc2c23d1.bindTooltip(
+                `<div>
+                     Event information: limits and source credits
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_8747503ae0b5396a1a4617f7dc2c23d1.setIcon(icon_fb2435f9667bd0bb4be36fcb02f83820);
+            
+    
+            map_83d265a6435fca6ba7da127081fc1481.fitBounds(
+                [[60.45, -139.97], [60.65, -139.6]],
+                {}
+            );
+        
+    
+            var layer_control_f056cbe68792d3bee8c66efc7f9e8be5_layers = {
+                base_layers : {
+                    "VV backscatter difference (comparison \u2212 baseline)" : image_overlay_6a84c6b7d3ee5d7dc09095fdcc8db758,
+                    "Baseline VV backscatter" : image_overlay_6174030fb9866781bc51e7abe577fb64,
+                    "Comparison VV backscatter" : image_overlay_8a90b2f8868264912edbbabb94cc93b9,
+                    "Baseline VH backscatter" : image_overlay_31053e20e881651bfa4c72c49fedc138,
+                    "Comparison VH backscatter" : image_overlay_eee542857a86a0bb216315dbedd20324,
+                    "VH backscatter difference (comparison \u2212 baseline)" : image_overlay_b6f6cb9ec90018db628d4ac5f30fdfd3,
+                    "Pre-event VV repeat difference (28 \u2212 16 November)" : image_overlay_2a0cf0fd0b1aeebecca975387f39d11c,
+                    "Accepted common observation support" : image_overlay_4c35431936ad969620781ff74d3f2a1f,
+                },
+                overlays :  {
+                },
+            };
+            let layer_control_f056cbe68792d3bee8c66efc7f9e8be5 = L.control.layers(
+                layer_control_f056cbe68792d3bee8c66efc7f9e8be5_layers.base_layers,
+                layer_control_f056cbe68792d3bee8c66efc7f9e8be5_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_83d265a6435fca6ba7da127081fc1481);
+
+        
+</script>
+</html>

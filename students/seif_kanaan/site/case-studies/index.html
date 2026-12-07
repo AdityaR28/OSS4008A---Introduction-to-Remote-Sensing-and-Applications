@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>McDougall Creek 2023 | Canadian Disasters Monitor</title>
+<meta name="description" content="Explore historical Canadian disaster case studies using satellite observations and Python-generated interactive maps.">
+<meta name="generator" content="Python and Folium"><meta name="theme-color" content="#101214">
+<link rel="stylesheet" href="site.css"><script defer src="nav.js"></script></head><body><svg class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+ <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6h14M5 18h14"/></symbol>
+ <symbol id="i-wildfire" viewBox="0 0 24 24"><path d="M12 2.5c1.2 2.8 4.8 4.8 4.8 9.2a4.8 4.8 0 0 1-9.6 0c0-1.6.7-3.1 1.6-4.2.1 1.5 1 2.4 2.1 2.4-.7-2.2-.3-5.1 1.1-7.4Z"/><path d="M12 14.5c1.1 0 2 .9 2 2a2 2 0 1 1-4 0c0-1.1.9-2 2-2Z"/></symbol>
+ <symbol id="i-flood" viewBox="0 0 24 24"><path d="M12 3.2c-2.6 3.5-5.5 6.4-5.5 9.6a5.5 5.5 0 0 0 11 0c0-3.2-2.9-6.1-5.5-9.6Z"/><path d="M4 19.2c1.8 0 2.5-1.2 4-1.2s2.2 1.2 4 1.2 2.5-1.2 4-1.2 2.2 1.2 4 1.2"/></symbol>
+ <symbol id="i-earthquake" viewBox="0 0 24 24"><path d="M2.5 13h4l2.2-6 3.1 11.5 2.7-8.5 1.9 3h5.1"/></symbol>
+ <symbol id="i-tornado" viewBox="0 0 24 24"><path d="M4 5h16M6 9h12M8.5 13h8M10.5 17h4.5M12 20.5h1.5"/></symbol>
+</defs></svg>
+<div class="top-nav-bar">
+ <a href="../index.html" class="back-explorer-btn" data-cs-i18n="back_explorer">&#8592; Back to National Explorer</a>
+ <nav class="hazard-nav" aria-label="Disaster selector">
+  <a href="../index.html" class="hazard-btn" style="--hazard-accent:#8fc4ff;--sheen-delay:0.8s"><svg aria-hidden="true"><use href="#i-globe"/></svg><span data-cs-i18n="hazard_canada">Canada</span></a>
+  <a href="index.html" class="hazard-btn" aria-current="page" style="--hazard-accent:#ff7849;--sheen-delay:0.94s"><svg aria-hidden="true"><use href="#i-wildfire"/></svg><span data-cs-i18n="hazard_wildfire">Wildfire</span></a>
+  <a href="flood.html" class="hazard-btn" style="--hazard-accent:#38bdf8;--sheen-delay:1.08s"><svg aria-hidden="true"><use href="#i-flood"/></svg><span data-cs-i18n="hazard_flood">Flood</span></a>
+  <a href="earthquake.html" class="hazard-btn" style="--hazard-accent:#c084fc;--sheen-delay:1.22s"><svg aria-hidden="true"><use href="#i-earthquake"/></svg><span data-cs-i18n="hazard_earthquake">Earthquake</span></a>
+  <a href="tornado.html" class="hazard-btn" style="--hazard-accent:#2dd4bf;--sheen-delay:1.36s"><svg aria-hidden="true"><use href="#i-tornado"/></svg><span data-cs-i18n="hazard_tornado">Tornado</span></a>
+ </nav>
+ <button type="button" id="lang-toggle" class="lang-toggle" aria-label="Switch language">
+  <span class="lang-opt active" data-lang-opt="en">EN</span>
+  <span class="lang-sep" aria-hidden="true">|</span>
+  <span class="lang-opt" data-lang-opt="fr">FR</span>
+ </button>
+</div>
+<a class="skip" href="#main">Skip to map and analysis</a>
+<header><div class="header-row"><div><p class="brand">Canadian Disasters <span>Monitor</span></p>
+<p class="strap">Satellite observations · Historical case studies · Seif Kanaan</p></div>
+<span class="badge">Built with Python &amp; Folium</span></div></header>
+<div class="layout"><aside><p class="eyebrow" data-cs-i18n="explore_cs">Explore the case studies</p><nav aria-label="Disaster case study"><a href="index.html" aria-current="page"><strong>Wildfire</strong><small>McDougall Creek · 2023</small></a><a href="flood.html"><strong>Flood</strong><small>Lower Fraser · 2021</small></a><a href="earthquake.html"><strong>Earthquake context</strong><small>Mount King George · 2025</small></a><a href="tornado.html"><strong>Tornado context</strong><small>Law Lake · 2025</small></a></nav>
+<p class="aside-note">4 case studies · 28 display layers<br>Saved satellite exports<br>
+<a href="https://github.com/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/tree/main/students/seif_kanaan" target="_blank" rel="noopener noreferrer">Project source and data notes ↗</a></p></aside>
+<main id="main"><div class="topline"><span class="dot" data-cs-i18n="hist_obs">Historical observations</span><span>6 satellite layers</span></div>
+<h1>McDougall Creek 2023</h1><p class="summary">Sentinel-2 imagery compares conditions before and after the McDougall Creek wildfire. NBR and dNBR layers show exploratory spectral change within the observed area.</p>
+<p class="notice"><strong>Exploratory observations.</strong> Candidate change does not establish confirmed damage or a validated hazard boundary. Transparent pixels remain unknown.</p>
+<section class="map-card" aria-label="Interactive satellite map"><div class="map-top"><strong data-cs-i18n="compare_layers">Compare satellite layers</strong>
+<a href="maps/wildfire-mcdougall-2023_map.html" target="_blank" rel="noopener noreferrer" data-cs-i18n="open_full_map">Open full map ↗</a></div>
+<iframe src="maps/wildfire-mcdougall-2023_map.html" title="McDougall Creek 2023 interactive map" height="600" loading="eager" allowfullscreen></iframe>
+<div class="map-bottom">Choose a layer in the upper-right menu. Pan and zoom to explore. Select the blue information marker for source credits and limitations.</div></section>
+<details><summary data-cs-i18n="interp_repro">Interpretation and reproducibility</summary><ul><li>Analytical portfolio prototype; not an emergency warning system or evidence of property damage.</li><li>dNBR ≥ 0.27 flags candidate spectral change; the threshold is exploratory and not locally calibrated severity.</li><li>Spectral change can reflect fire, phenology, moisture, harvest, smoke, shadows or other disturbance; composites span multiple dates.</li><li>SCL vegetation/bare-land mask excludes water, dark/uncertain pixels, cloud, shadow and snow; no-data is not unburned.</li><li>RGB and NBR before/after have individual coverage; dNBR and area use their valid intersection. Some haze or cloud may remain.</li><li>Historical perimeter is a contextual hand-sketched source with unverified boundary precision; comparison is not pixel accuracy.</li><li>The candidate estimate covers the analysis AOI and selected windows, not an official final fire size. SAR, WUI exposure and thermal layers are not implemented in this MVP.</li><li>September observations may span ongoing fire activity and its aftermath; this is not a final-fire snapshot.</li><li>Date windows were changed after a documented coverage failure. Scene inventory includes all cloud percentages; pixel-level CS+ &gt;=0.6 and SCL4/5 remain unchanged.</li><li>Both 40% coverage guards are project triage criteria, not proof of accuracy. Candidate change is not official final fire area.</li></ul>
+<p>This website displays previously exported satellite observations. The Colab workflow verifies the saved layers and rebuilds the maps.</p>
+<p><a href="https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/seif_kanaan/code/Canadian_Disasters_Monitor_Reproducible.ipynb" target="_blank" rel="noopener noreferrer">Open the reproducible Colab notebook ↗</a></p></details>
+</main></div><footer>OSS4008A · Introduction to Remote Sensing and Applications · Copernicus Sentinel observations. Full credits are retained inside each map.</footer>
+</body></html>

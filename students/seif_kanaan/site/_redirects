@@ -1,0 +1,4 @@
+/flood.html /case-studies/flood.html 301
+/earthquake.html /case-studies/earthquake.html 301
+/tornado.html /case-studies/tornado.html 301
+/maps/* /case-studies/maps/:splat 301

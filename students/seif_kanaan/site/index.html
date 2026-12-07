@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canada Explorer | Canadian Disasters Monitor</title>
+  <meta name="description" content="Compare dated NASA satellite imagery across Canada and explore four historical disaster case studies.">
+  <meta name="theme-color" content="#15171b">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="app.css">
+  <script defer src="leaflet.js"></script><script defer src="highres.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#map-workspace" data-i18n="skip_map">Skip to satellite map</a>
+<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+ <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6h14M5 18h14"/></symbol>
+ <symbol id="i-area" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 7h10v10H7z"/></symbol>
+ <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 6-10 6L2 9zm-9 11 9 5 9-5M3 18l9 5 9-5"/></symbol>
+ <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h8m4 0h4M4 12h4m4 0h8M4 18h11m4 0h1M12 4v4M8 10v4m7 2v4"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v2"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+ <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+ <symbol id="i-wildfire" viewBox="0 0 24 24"><path d="M12 2.5c1.2 2.8 4.8 4.8 4.8 9.2a4.8 4.8 0 0 1-9.6 0c0-1.6.7-3.1 1.6-4.2.1 1.5 1 2.4 2.1 2.4-.7-2.2-.3-5.1 1.1-7.4Z"/><path d="M12 14.5c1.1 0 2 .9 2 2a2 2 0 1 1-4 0c0-1.1.9-2 2-2Z"/></symbol>
+ <symbol id="i-flood" viewBox="0 0 24 24"><path d="M12 3.2c-2.6 3.5-5.5 6.4-5.5 9.6a5.5 5.5 0 0 0 11 0c0-3.2-2.9-6.1-5.5-9.6Z"/><path d="M4 19.2c1.8 0 2.5-1.2 4-1.2s2.2 1.2 4 1.2 2.5-1.2 4-1.2 2.2 1.2 4 1.2"/></symbol>
+ <symbol id="i-earthquake" viewBox="0 0 24 24"><path d="M2.5 13h4l2.2-6 3.1 11.5 2.7-8.5 1.9 3h5.1"/></symbol>
+ <symbol id="i-tornado" viewBox="0 0 24 24"><path d="M4 5h16M6 9h12M8.5 13h8M10.5 17h4.5M12 20.5h1.5"/></symbol>
+ <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 18.5 3.5 21l4.2-1.2A8.5 8.5 0 1 0 5 18.5Z"/><path d="M9 10.5h6M9 14h4"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 5 12 7-12 7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+ <symbol id="i-legend" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h3m4 0h3M7 13h3m4 0h3M7 17h3m4 0h3"/></symbol>
+ <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 8Z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 4.9"/><path d="M14 11a5 5 0 0 0-7.1 0L4.5 13.4a5 5 0 0 0 7.1 7.1L13 19.1"/></symbol>
+</defs></svg>
+
+<header class="top-header" id="top-header">
+ <div class="header-brand">
+  <button id="controls-toggle" class="icon-button header-drawer-btn" aria-controls="controls" aria-expanded="true" title="Toggle map controls" data-i18n-aria="toggle_controls">
+   <svg aria-hidden="true"><use href="#i-sliders"/></svg>
+  </button>
+  <a href="index.html" class="app-logo" aria-label="Canada Explorer Home">
+   <span class="logo-mark" aria-hidden="true"><svg><use href="#i-globe"/></svg></span>
+   <span class="logo-text">
+    <strong data-i18n="app_title">Canada Explorer</strong>
+    <small data-i18n="app_subtitle">Canadian Disasters Monitor</small>
+   </span>
+  </a>
+ </div>
+
+ <nav class="hazard-nav" id="hazard-nav" aria-label="Disaster selector">
+  <button type="button" class="hazard-btn is-active" data-hazard="canada" aria-pressed="true" style="--hazard-accent:#8fc4ff;--sheen-delay:0.8s">
+   <svg aria-hidden="true"><use href="#i-globe"/></svg>
+   <span data-i18n="hazard_canada">Canada</span>
+  </button>
+  <button type="button" class="hazard-btn" data-hazard="wildfire" aria-pressed="false" style="--hazard-accent:#ff7849;--sheen-delay:0.94s">
+   <svg aria-hidden="true"><use href="#i-wildfire"/></svg>
+   <span data-i18n="hazard_wildfire">Wildfire</span>
+  </button>
+  <button type="button" class="hazard-btn" data-hazard="flood" aria-pressed="false" style="--hazard-accent:#38bdf8;--sheen-delay:1.08s">
+   <svg aria-hidden="true"><use href="#i-flood"/></svg>
+   <span data-i18n="hazard_flood">Flood</span>
+  </button>
+  <button type="button" class="hazard-btn" data-hazard="earthquake" aria-pressed="false" style="--hazard-accent:#c084fc;--sheen-delay:1.22s">
+   <svg aria-hidden="true"><use href="#i-earthquake"/></svg>
+   <span data-i18n="hazard_earthquake">Earthquake</span>
+  </button>
+  <button type="button" class="hazard-btn" data-hazard="tornado" aria-pressed="false" style="--hazard-accent:#2dd4bf;--sheen-delay:1.36s">
+   <svg aria-hidden="true"><use href="#i-tornado"/></svg>
+   <span data-i18n="hazard_tornado">Tornado</span>
+  </button>
+ </nav>
+
+ <div class="header-actions">
+  <button type="button" id="lang-toggle" class="lang-toggle" aria-label="Switch language to French" title="English / Français">
+   <span class="lang-opt" data-lang-opt="en">EN</span>
+   <span class="lang-sep" aria-hidden="true">|</span>
+   <span class="lang-opt" data-lang-opt="fr">FR</span>
+  </button>
+  <button type="button" id="assistant-toggle" class="assistant-toggle" aria-controls="assistant-drawer" aria-expanded="false">
+   <svg aria-hidden="true"><use href="#i-chat"/></svg>
+   <span data-i18n="assistant_btn">Explorer assistant</span>
+  </button>
+ </div>
+</header>
+
+<section class="event-picker" id="event-picker" aria-label="Historical disaster events" hidden>
+ <div class="event-picker-head">
+  <div class="event-picker-title">
+   <span class="event-picker-dot" id="event-picker-dot" aria-hidden="true"></span>
+   <strong id="event-picker-heading">Wildfire events</strong>
+   <span id="event-picker-meta" class="event-picker-meta">10 · newest first</span>
+  </div>
+  <div class="event-picker-controls">
+   <input id="event-filter-input" type="search" placeholder="Place or year" data-i18n-placeholder="filter_placeholder" aria-label="Filter events by place or year" autocomplete="off">
+   <button type="button" id="event-picker-close" class="event-picker-close" aria-label="Hide event list" title="Hide event list">×</button>
+  </div>
+ </div>
+ <div id="event-picker-grid" class="event-picker-grid" role="list"></div>
+</section>
+
+<div class="app-shell" id="app-shell">
+ <aside class="sidebar open" id="controls" aria-label="Explorer controls">
+  <header class="brand"><div class="brand-mark"><svg aria-hidden="true"><use href="#i-sliders"/></svg></div><strong data-i18n="map_controls">Map controls</strong><button id="mobile-close" class="icon-button mobile-only" aria-label="Close controls">×</button></header>
+  <div class="side-content">
+   <section class="control-section search-section" aria-labelledby="search-title">
+    <h2 id="search-title" data-i18n="location_title">Location</h2>
+    <form id="search-form" role="search"><div class="search-box"><svg><use href="#i-search"/></svg><input id="search-input" name="q" placeholder="Search anywhere in Canada" data-i18n-placeholder="search_placeholder" aria-label="Canadian place or latitude, longitude" autocomplete="off"><button type="submit" aria-label="Search locations">↵</button></div></form>
+    <div id="search-results" class="search-results" aria-live="polite"></div>
+    <div class="place-chips"><button data-place="Yellowknife">Yellowknife</button><button data-place="Iqaluit">Iqaluit</button><button data-place="Vancouver">Vancouver</button></div>
+    <div class="area-control"><span id="area-label" data-i18n="all_canada">All of Canada</span><button id="draw-area" title="Draw an area on the map"><svg><use href="#i-area"/></svg> <span id="draw-area-label" data-i18n="select_area">Select area</span></button></div>
+    <p id="area-hint" class="micro" data-i18n="area_hint">Search a place, enter coordinates, or select an area.</p>
+    <p id="area-metrics" class="micro area-metrics" hidden></p>
+   </section>
+   <section class="control-section" aria-labelledby="dataset-title">
+    <h2 id="dataset-title"><label for="imagery-layer" data-i18n="imagery_layer_title">Imagery layer</label></h2>
+    <select id="imagery-layer" aria-describedby="dataset-description" hidden>
+     <optgroup label="General View" data-i18n-label="optgroup_general">
+      <option value="viirs" data-i18n="opt_viirs">True Colour – Sharpest View (VIIRS NOAA-20)</option>
+      <option value="terra" data-i18n="opt_terra">True Colour – Morning Pass (MODIS Terra)</option>
+      <option value="aqua" data-i18n="opt_aqua">True Colour – Afternoon Pass (MODIS Aqua)</option>
+     </optgroup>
+     <optgroup label="Wildfire" data-i18n-label="optgroup_wildfire">
+      <option value="falsecolor" data-i18n="opt_falsecolor">Fire &amp; Flood Detection – False Colour 7-2-1 (MODIS Terra)</option>
+      <option value="hotspots" data-i18n="opt_hotspots">Active Fire Hotspots – Thermal Anomalies (VIIRS)</option>
+      <option value="nbr" data-i18n="opt_nbr">Burn Severity – NBR / dNBR (Sentinel-2 / Landsat)</option>
+     </optgroup>
+     <optgroup label="Flood &amp; Water" data-i18n-label="optgroup_flood">
+      <option value="ndwi" data-i18n="opt_ndwi">Water Index – NDWI (Sentinel-2 / Landsat)</option>
+      <option value="sar" data-i18n="opt_sar">Cloud-Penetrating Radar – SAR (Sentinel-1)</option>
+      <option value="ndsi" data-i18n="opt_ndsi">Snow &amp; Ice Cover – NDSI (MODIS Terra)</option>
+     </optgroup>
+     <optgroup label="Radar Change" data-i18n-label="optgroup_radar_change">
+      <option value="sar-vh-difference" data-i18n="opt_sar_vh">VH Backscatter Difference – Comparison − Baseline (Sentinel-1)</option>
+      <option value="sar-vv-repeat" data-i18n="opt_sar_vv">Pre-event VV Repeat Difference – Baseline Check (Sentinel-1)</option>
+     </optgroup>
+     <optgroup label="Vegetation &amp; Recovery" data-i18n-label="optgroup_veg">
+      <option value="ndvi" data-i18n="opt_ndvi">Vegetation &amp; Burn Recovery – Monthly NDVI (MODIS Terra)</option>
+     </optgroup>
+     <optgroup label="High-Res Event View (10m)" data-i18n-label="optgroup_highres">
+      <option value="sentinel" data-i18n="opt_sentinel">High-Res Optical – True Colour (Sentinel-2)</option>
+     </optgroup>
+    </select>
+    <div id="sidebar-layer-choices" class="sidebar-layer-choices" role="group" aria-label="Imagery layers"></div>
+    <div class="opacity-control">
+     <label for="layer-opacity"><span data-i18n="imagery_opacity">Overlay opacity</span><strong id="opacity-val">100%</strong></label>
+     <input id="layer-opacity" type="range" min="0" max="100" value="100" aria-label="Overlay opacity">
+    </div>
+    <div class="dataset-meta"><span id="dataset-resolution">500 m</span><span id="dataset-frequency">Daily</span></div>
+    <p id="dataset-description" class="micro">Natural-colour NOAA-20 imagery for broad-area orientation.</p>
+    <p id="event-layer-help" class="micro event-layer-help" aria-live="polite" hidden></p>
+    <label id="sar-polarization-control" class="field-label" for="sar-polarization" hidden><span data-i18n="sar_pol">Radar polarisation</span>
+     <select id="sar-polarization">
+      <option value="">Auto (VV preferred)</option>
+      <option value="vv">VV</option>
+      <option value="vh">VH</option>
+     </select>
+    </label>
+    <button type="button" class="secondary-button" id="dnbr-preview" aria-pressed="false" hidden>Show dNBR in period B</button>
+   </section>
+   <section class="control-section comparison-section" aria-labelledby="compare-title">
+    <h2 id="compare-title" data-i18n="comparison_title">Comparison</h2>
+    <div class="date-grid"><label><span><b class="date-dot a"></b> <em data-i18n="period_a">PERIOD A</em></span><input id="date-a" type="date" value="2023-07-15" required></label><label><span><b class="date-dot b"></b> <em data-i18n="period_b">PERIOD B</em></span><input id="date-b" type="date" value="2023-08-15" required></label></div>
+    <p id="date-hint" class="micro" data-i18n="date_hint">Date and dataset changes apply automatically.</p>
+    <div class="segmented" role="group" aria-label="Comparison mode"><button data-mode="swipe" aria-pressed="true" data-i18n="mode_swipe">Swipe</button><button data-mode="split" aria-pressed="false" data-i18n="mode_split">Side by side</button><button data-mode="single" aria-pressed="false" data-i18n="mode_single">Single</button></div>
+    <button id="apply" class="secondary-button" type="button" hidden><span id="imagery-action-label" data-i18n="retry_imagery">Retry imagery</span></button>
+    <div id="status" class="status" role="status" aria-live="polite">Connecting to NASA imagery…</div>
+   </section>
+   <div class="side-bottom"><button id="snapshot-btn" type="button"><svg><use href="#i-camera"/></svg> <span data-i18n="save_snapshot">Save snapshot (PNG)</span></button><button id="copy-link-btn" type="button"><svg><use href="#i-link"/></svg> <span data-i18n="copy_link">Copy shareable link</span></button><button id="export"><svg><use href="#i-download"/></svg> <span data-i18n="export_record">Export comparison record</span></button><button id="about"><svg><use href="#i-info"/></svg> <span data-i18n="data_methods">Data &amp; methods</span></button></div>
+   <footer>Seif Kanaan <span>·</span> <span data-i18n="footer_sub">Remote sensing &amp; applications</span></footer>
+  </div>
+ </aside>
+
+ <main class="map-workspace" id="map-workspace" aria-label="Satellite comparison map" tabindex="-1">
+  <div class="map-stage" id="map-stage">
+   <div id="map-a" class="map" aria-label="Period A satellite map"></div>
+   <div id="map-b" class="map" aria-label="Period B satellite map"></div>
+   <div id="swipe-line">
+    <div class="swipe-badge swipe-badge-before" aria-hidden="true">
+     <em data-i18n="badge_before">Before</em>
+     <strong id="swipe-date-a">15 JUL 2023</strong>
+    </div>
+    <span class="swipe-handle">‹ ›</span>
+    <div class="swipe-badge swipe-badge-after" aria-hidden="true">
+     <em data-i18n="badge_after">After</em>
+     <strong id="swipe-date-b">15 AUG 2023</strong>
+    </div>
+   </div>
+  </div>
+
+  <button id="mobile-open" class="mobile-only map-mobile-button" aria-controls="controls" aria-expanded="false"><svg aria-hidden="true"><use href="#i-sliders"/></svg> <span data-i18n="map_controls">Map controls</span></button>
+  <div id="map-status-banner" class="map-status-banner" role="status" aria-live="polite" hidden>
+   <span class="loading-spinner" aria-hidden="true"></span>
+   <span id="map-status-text"></span>
+   <button type="button" id="map-status-close" class="map-status-close" aria-label="Dismiss status" hidden>×</button>
+  </div>
+  <div class="map-heading"><span class="coverage-dot"></span><span id="heading-scope" data-i18n="canada_wide">CANADA-WIDE EXPLORATION</span><b>13 provinces &amp; territories</b></div>
+
+  <div class="map-tools" aria-label="Map tools">
+   <details id="quick-layers" class="quick-layers">
+    <summary aria-label="Imagery layers" title="Imagery layers"><svg aria-hidden="true"><use href="#i-layers"/></svg></summary>
+    <div class="layer-menu">
+     <h2 data-i18n="imagery_layers">Imagery layers</h2>
+     <div class="layer-choices" role="group" aria-label="Imagery layers"></div>
+    </div>
+   </details>
+   <button id="home" aria-label="Show all of Canada" title="All of Canada"><svg aria-hidden="true"><use href="#i-globe"/></svg></button>
+   <div class="zoom-buttons"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button></div>
+   <button id="clear-area" aria-label="Clear selected area" title="Clear selected area"><svg aria-hidden="true"><use href="#i-area"/></svg></button>
+  </div>
+
+  <div class="period-tag tag-a"><b>A</b><div><span class="period-date" id="map-date-a">15 JUL 2023</span><small id="map-cloud-a" class="period-cloud" hidden></small></div></div>
+  <div class="period-tag tag-b"><b>B</b><div><span class="period-date" id="map-date-b">15 AUG 2023</span><small id="map-cloud-b" class="period-cloud" hidden></small></div></div>
+
+  <!-- Dismissible Change Detection Summary Card -->
+  <section id="change-summary" class="change-summary" aria-live="polite" hidden>
+   <div class="summary-head">
+    <div class="summary-title-wrap">
+     <span class="summary-kicker" data-i18n="summary_kicker">Change Summary</span>
+     <h3 id="summary-event-name">McDougall Creek Wildfire</h3>
+     <p id="summary-location" class="summary-loc">West Kelowna, British Columbia</p>
+    </div>
+    <button type="button" id="close-summary" class="summary-close" aria-label="Dismiss change summary">×</button>
+   </div>
+   <dl class="summary-meta">
+    <div><dt data-i18n="summary_method">Detection method</dt><dd id="summary-method-val">False Colour SWIR/NIR · dNBR</dd></div>
+    <div><dt data-i18n="summary_dates">Acquisition dates</dt><dd id="summary-dates-val">10 Aug 2023 → 12 Sep 2023</dd></div>
+   </dl>
+   <p id="summary-takeaway" class="summary-takeaway"></p>
+   <div class="summary-footer">
+    <a id="summary-case-link" href="case-studies/index.html" class="summary-link" data-i18n="open_case_study">Open full case study ↗</a>
+   </div>
+  </section>
+
+  <!-- Collapsible Imagery Legend Widget -->
+  <div id="imagery-legend" class="map-legend">
+   <button type="button" id="legend-toggle" class="legend-toggle" aria-expanded="false" aria-controls="legend-panel">
+    <svg aria-hidden="true"><use href="#i-legend"/></svg>
+    <span data-i18n="legend_btn">Legend</span>
+    <span class="legend-chevron" aria-hidden="true">▾</span>
+   </button>
+   <div id="legend-panel" class="legend-panel" hidden>
+    <div class="legend-head">
+     <strong data-i18n="imagery_legend">Imagery legend</strong>
+     <span id="legend-title">REFERENCE MAP</span>
+    </div>
+    <div class="legend-body">
+     <div id="legend-colours"></div>
+     <p id="legend-text">Satellite imagery loading…</p>
+     <span id="source-label">Reference cartography</span>
+    </div>
+   </div>
+  </div>
+
+  <template id="legend-true">
+   <ul class="legend-palette" role="list">
+    <li><i class="legend-swatch" style="--swatch:#517747" aria-hidden="true"></i>Green · vegetation</li>
+    <li><i class="legend-swatch" style="--swatch:#ae9070" aria-hidden="true"></i>Brown or tan · exposed ground</li>
+    <li><i class="legend-swatch" style="--swatch:#233f63" aria-hidden="true"></i>Dark blue · water</li>
+    <li><i class="legend-swatch" style="--swatch:#e9eeef" aria-hidden="true"></i>White · clouds, snow or ice</li>
+    <li><i class="legend-swatch" style="--swatch:#a0acb5" aria-hidden="true"></i>Grey-blue haze · possible smoke</li>
+   </ul>
+  </template>
+  <template id="legend-false">
+   <ul class="legend-palette" role="list">
+    <li><i class="legend-swatch" style="--swatch:#59a63d" aria-hidden="true"></i>Green · vegetation</li>
+    <li><i class="legend-swatch" style="--swatch:#a44f3f" aria-hidden="true"></i>Red-brown · possible burn scar</li>
+    <li><i class="legend-swatch" style="--swatch:#cba18b" aria-hidden="true"></i>Tan or pink · exposed soil</li>
+    <li><i class="legend-swatch" style="--swatch:#202e50" aria-hidden="true"></i>Navy or black · water</li>
+    <li><i class="legend-swatch" style="--swatch:#73d5e5" aria-hidden="true"></i>Cyan · snow, ice or high clouds</li>
+    <li><i class="legend-swatch" style="--swatch:#edf0ed" aria-hidden="true"></i>White · water-droplet clouds</li>
+   </ul>
+  </template>
+  <template id="legend-ndvi">
+   <div class="ndvi-ramp" role="img" aria-label="NASA NDVI scale from 0 to 0.9. Pale and tan indicate lower vegetation greenness. Darker greens indicate higher greenness.">
+    <div class="ndvi-ramp-colours"></div>
+    <div class="ndvi-ramp-labels"><span>0 · Low</span><span>0.9 · High</span></div>
+   </div>
+  </template>
+  <template id="legend-hotspots">
+   <ul class="legend-palette" role="list">
+    <li><i class="legend-swatch" style="--swatch:#f02828" aria-hidden="true"></i>Red point · thermal anomaly</li>
+   </ul>
+  </template>
+  <template id="legend-ndsi">
+   <ul class="legend-palette" role="list">
+    <li><i class="legend-swatch" style="--swatch:#00ff00" aria-hidden="true"></i>Green · index 0</li>
+    <li class="legend-ndsi-ramp"><i class="legend-swatch" style="--swatch:linear-gradient(90deg,#f0f080,#f0b489,#f07880,#ff0000)" aria-hidden="true"></i>Yellow to red · index 1–100</li>
+    <li><i class="legend-swatch" style="--swatch:#00bfff" aria-hidden="true"></i>Cyan · cloud</li>
+    <li><i class="legend-swatch" style="--swatch:#0000ff" aria-hidden="true"></i>Blue · inland water</li>
+    <li><i class="legend-swatch" style="--swatch:#bd00bd" aria-hidden="true"></i>Violet · night</li>
+    <li><i class="legend-swatch" style="--swatch:#c8c8c8" aria-hidden="true"></i>Gray · no decision</li>
+   </ul>
+  </template>
+  <template id="legend-nbr">
+   <ul class="legend-palette" role="list">
+    <li><i class="legend-swatch" style="--swatch:#80495b" aria-hidden="true"></i>Low NBR · −1</li>
+    <li><i class="legend-swatch" style="--swatch:#d8b779" aria-hidden="true"></i>NBR · 0</li>
+    <li><i class="legend-swatch" style="--swatch:#588753" aria-hidden="true"></i>Higher NBR · +0.7</li>
+    <li><i class="legend-swatch" style="--swatch:#215b49" aria-hidden="true"></i>High NBR · +1</li>
+    <li><i class="legend-swatch" style="--swatch:#ecebe6" aria-hidden="true"></i>Reference map · masked or no data</li>
+   </ul>
+  </template>
+  <template id="legend-dnbr">
+   <ul class="legend-palette" role="list">
+    <li><i class="legend-swatch" style="--swatch:#6396b4" aria-hidden="true"></i>&lt; −0.10 · NBR increased</li>
+    <li><i class="legend-swatch" style="--swatch:#f7ebbd" aria-hidden="true"></i>−0.10 to +0.10 · little change</li>
+    <li><i class="legend-swatch" style="--swatch:#edbd64" aria-hidden="true"></i>+0.10 to +0.27 · smaller decrease</li>
+    <li><i class="legend-swatch" style="--swatch:#dc8743" aria-hidden="true"></i>+0.27 to +0.44 · moderate decrease</li>
+    <li><i class="legend-swatch" style="--swatch:#bf5334" aria-hidden="true"></i>+0.44 to +0.66 · large decrease</li>
+    <li><i class="legend-swatch" style="--swatch:#972c29" aria-hidden="true"></i>≥ +0.66 · largest decrease</li>
+    <li><i class="legend-swatch" style="--swatch:#ecebe6" aria-hidden="true"></i>Reference map · masked or no data</li>
+   </ul>
+  </template>
+  <template id="legend-ndwi">
+   <ul class="legend-palette" role="list">
+    <li><i class="legend-swatch" style="--swatch:#95744f" aria-hidden="true"></i>−1 · often land</li>
+    <li><i class="legend-swatch" style="--swatch:#ddd8bb" aria-hidden="true"></i>0 · uncertain surface</li>
+    <li><i class="legend-swatch" style="--swatch:#4189b8" aria-hidden="true"></i>+0.5 · possible water</li>
+    <li><i class="legend-swatch" style="--swatch:#174b85" aria-hidden="true"></i>+1 · strong water response</li>
+   </ul>
+  </template>
+  <template id="legend-sar">
+   <ul class="legend-palette" role="list">
+    <li><i class="legend-swatch" style="--swatch:#202020" aria-hidden="true"></i>−30 dB · low return, possible water or shadow</li>
+    <li><i class="legend-swatch" style="--swatch:#848484" aria-hidden="true"></i>−15 dB · intermediate return</li>
+    <li><i class="legend-swatch" style="--swatch:#e8e8e8" aria-hidden="true"></i>0 dB · strong return</li>
+   </ul>
+  </template>
+  <template id="legend-sar-change">
+   <ul class="legend-palette" role="list">
+    <li><i class="legend-swatch" style="--swatch:#356da8" aria-hidden="true"></i>−7 dB or less · decrease</li>
+    <li><i class="legend-swatch" style="--swatch:#f1eee4" aria-hidden="true"></i>0 dB · little change</li>
+    <li><i class="legend-swatch" style="--swatch:#b23a48" aria-hidden="true"></i>+7 dB or more · increase</li>
+   </ul>
+  </template>
+
+  <!-- Unified Bottom Dock: Swipe Comparison + Interactive Timeline Scrubber -->
+  <div class="bottom-dock" id="bottom-dock">
+   <div class="comparison-bar">
+    <strong id="bar-title" data-i18n="bar_swipe">Swipe comparison</strong>
+    <label id="swipe-control"><span>A</span><input id="swipe" type="range" min="0" max="100" value="50" aria-label="Reveal period A or period B"><span>B</span></label>
+    <button id="swap" title="Swap dates" aria-label="Swap comparison dates">⇄</button>
+   </div>
+   <div class="timeline-dock" id="timeline-dock" aria-label="Historical progression timeline">
+    <div class="timeline-controls">
+     <button type="button" id="timeline-play" class="tl-btn tl-play" aria-label="Play timeline progression" title="Play / Pause">
+      <svg aria-hidden="true"><use href="#i-play"/></svg>
+     </button>
+     <button type="button" id="timeline-prev" class="tl-btn" aria-label="Previous date" title="Step back">
+      <svg aria-hidden="true"><use href="#i-prev"/></svg>
+     </button>
+     <button type="button" id="timeline-next" class="tl-btn" aria-label="Next date" title="Step forward">
+      <svg aria-hidden="true"><use href="#i-next"/></svg>
+     </button>
+     <span class="tl-label" data-i18n="timeline_label">Progression</span>
+    </div>
+    <div class="timeline-track">
+     <span id="timeline-start" class="tl-date">15 JUL 2023</span>
+     <input id="timeline-slider" type="range" min="0" max="10" value="10" step="1" aria-label="Scrub historical imagery date">
+     <span id="timeline-end" class="tl-date">15 AUG 2023</span>
+    </div>
+    <div class="timeline-right">
+     <span id="timeline-current" class="tl-current">15 AUG 2023</span>
+     <button type="button" id="timeline-collapse" class="tl-btn tl-collapse" aria-expanded="true" title="Collapse timeline" aria-label="Collapse timeline">▾</button>
+    </div>
+   </div>
+  </div>
+
+  <div class="map-footnote"><span id="map-coordinates">Canada · 41°N to 83°N</span><span id="observation-note" data-i18n="obs_note">Dated observations · not a live feed</span></div>
+ </main>
+
+ <!-- Explorer Assistant Drawer -->
+ <aside class="assistant-drawer" id="assistant-drawer" aria-label="Explorer assistant">
+  <header class="brand assistant-head">
+   <div class="brand-mark assistant-mark"><svg aria-hidden="true"><use href="#i-chat"/></svg></div>
+   <strong data-i18n="assistant_title">Explorer assistant</strong>
+   <button type="button" id="assistant-close" class="icon-button" aria-label="Close assistant">×</button>
+  </header>
+  <div class="assistant-body">
+   <div id="assistant-messages" class="assistant-messages" aria-live="polite">
+    <div class="chat-msg bot">
+     <p data-i18n="assistant_intro">Ask about any Canadian disaster case study, satellite spectral index (dNBR, SAR backscatter, NDVI), or how to interpret the current map comparison.</p>
+    </div>
+   </div>
+   <div class="try-asking">
+    <p class="eyebrow" data-i18n="try_asking">TRY ASKING</p>
+    <div class="prompt-list" id="prompt-list">
+     <button type="button" class="prompt-chip" data-prompt-hazard="wildfire">
+      <i class="prompt-dot" style="--dot:#ff7849" aria-hidden="true"></i>
+      <span data-i18n="prompt_wildfire">How does dNBR reveal the 2023 McDougall Creek burn scar?</span>
+     </button>
+     <button type="button" class="prompt-chip" data-prompt-hazard="flood">
+      <i class="prompt-dot" style="--dot:#38bdf8" aria-hidden="true"></i>
+      <span data-i18n="prompt_flood">Why use Sentinel-1 radar for the 2021 Lower Fraser flood?</span>
+     </button>
+     <button type="button" class="prompt-chip" data-prompt-hazard="earthquake">
+      <i class="prompt-dot" style="--dot:#c084fc" aria-hidden="true"></i>
+      <span data-i18n="prompt_earthquake">What changed on Mount King George after the 2025 Hubbard quake?</span>
+     </button>
+     <button type="button" class="prompt-chip" data-prompt-hazard="tornado">
+      <i class="prompt-dot" style="--dot:#2dd4bf" aria-hidden="true"></i>
+      <span data-i18n="prompt_tornado">How is the 2025 Law Lake tornado canopy loss detected?</span>
+     </button>
+    </div>
+   </div>
+  </div>
+  <form id="assistant-form" class="assistant-form">
+   <input id="assistant-input" type="text" placeholder="Ask about layers, dates, or disasters…" data-i18n-placeholder="assistant_placeholder" autocomplete="off">
+   <button type="submit" aria-label="Send question">↵</button>
+  </form>
+ </aside>
+</div>
+
+<div id="toast" role="status" hidden></div>
+<dialog id="about-dialog" aria-labelledby="about-title">
+ <div class="dialog-heading"><h2 id="about-title" data-i18n="data_methods">Data &amp; methods</h2><button id="close-about" aria-label="Close data and methods">×</button></div>
+ <h3 data-i18n="about_nat_title">National imagery</h3>
+ <p data-i18n="about_nat_body">NASA GIBS provides the dated MODIS and VIIRS observations. Optical visibility depends on clouds, smoke, snow, and coverage. Active Fire Hotspots marks detected heat sources. The NDSI and NDVI legends show snow cover and vegetation greenness on their respective product scales.</p>
+ <h3 data-i18n="about_cs_title">Case studies</h3>
+ <p data-i18n="about_cs_body">Explore saved wildfire, flood, earthquake and tornado maps with their original satellite layers.</p>
+ <h3 data-i18n="about_src_title">Sources &amp; attribution</h3>
+ <ul>
+  <li><a href="https://nasa-gibs.github.io/gibs-api-docs/" target="_blank" rel="noopener">NASA GIBS imagery</a> and <a href="https://firms.modaps.eosdis.nasa.gov/content/tutorials/gibs/" target="_blank" rel="noopener">NASA FIRMS thermal detections</a></li>
+  <li><a href="https://earth-search.aws.element84.com/v1" target="_blank" rel="noopener">Element 84 Earth Search</a> and <a href="https://planetarycomputer.microsoft.com/catalog" target="_blank" rel="noopener">Microsoft Planetary Computer</a></li>
+  <li><a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener">Natural Earth land, lakes, boundaries and built-in places</a> and <a href="https://www.arcgis.com/home/item.html?id=305f2e55e67f4389bef269669fc2e284" target="_blank" rel="noopener">Esri world geocoding</a></li>
+  <li>Reference labels by Esri, HERE, Garmin and USGS. Leaflet © Vladimir Agafonkin and contributors.</li>
+  <li><a href="case-studies/index.html" target="_blank" rel="noopener">Original case-study maps and methods</a></li>
+  <li>Interface layout inspired by <a href="https://www.windy.com/" target="_blank" rel="noopener">Windy</a>.</li>
+ </ul>
+ <p class="micro" data-i18n="about_edu">For educational use. Online imagery and catalogues require an internet connection.</p>
+</dialog>
+<noscript>This explorer needs JavaScript. You can still open the <a href="case-studies/index.html">original case studies</a>.</noscript>
+</body></html>

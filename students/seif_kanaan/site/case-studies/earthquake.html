@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2025 Hubbard Glacier earthquake — Mount King George radar surface change | Canadian Disasters Monitor</title>
+<meta name="description" content="Explore historical Canadian disaster case studies using satellite observations and Python-generated interactive maps.">
+<meta name="generator" content="Python and Folium"><meta name="theme-color" content="#101214">
+<link rel="stylesheet" href="site.css"><script defer src="nav.js"></script></head><body><svg class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+ <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6h14M5 18h14"/></symbol>
+ <symbol id="i-wildfire" viewBox="0 0 24 24"><path d="M12 2.5c1.2 2.8 4.8 4.8 4.8 9.2a4.8 4.8 0 0 1-9.6 0c0-1.6.7-3.1 1.6-4.2.1 1.5 1 2.4 2.1 2.4-.7-2.2-.3-5.1 1.1-7.4Z"/><path d="M12 14.5c1.1 0 2 .9 2 2a2 2 0 1 1-4 0c0-1.1.9-2 2-2Z"/></symbol>
+ <symbol id="i-flood" viewBox="0 0 24 24"><path d="M12 3.2c-2.6 3.5-5.5 6.4-5.5 9.6a5.5 5.5 0 0 0 11 0c0-3.2-2.9-6.1-5.5-9.6Z"/><path d="M4 19.2c1.8 0 2.5-1.2 4-1.2s2.2 1.2 4 1.2 2.5-1.2 4-1.2 2.2 1.2 4 1.2"/></symbol>
+ <symbol id="i-earthquake" viewBox="0 0 24 24"><path d="M2.5 13h4l2.2-6 3.1 11.5 2.7-8.5 1.9 3h5.1"/></symbol>
+ <symbol id="i-tornado" viewBox="0 0 24 24"><path d="M4 5h16M6 9h12M8.5 13h8M10.5 17h4.5M12 20.5h1.5"/></symbol>
+</defs></svg>
+<div class="top-nav-bar">
+ <a href="../index.html" class="back-explorer-btn" data-cs-i18n="back_explorer">&#8592; Back to National Explorer</a>
+ <nav class="hazard-nav" aria-label="Disaster selector">
+  <a href="../index.html" class="hazard-btn" style="--hazard-accent:#8fc4ff;--sheen-delay:0.8s"><svg aria-hidden="true"><use href="#i-globe"/></svg><span data-cs-i18n="hazard_canada">Canada</span></a>
+  <a href="index.html" class="hazard-btn" style="--hazard-accent:#ff7849;--sheen-delay:0.94s"><svg aria-hidden="true"><use href="#i-wildfire"/></svg><span data-cs-i18n="hazard_wildfire">Wildfire</span></a>
+  <a href="flood.html" class="hazard-btn" style="--hazard-accent:#38bdf8;--sheen-delay:1.08s"><svg aria-hidden="true"><use href="#i-flood"/></svg><span data-cs-i18n="hazard_flood">Flood</span></a>
+  <a href="earthquake.html" class="hazard-btn" aria-current="page" style="--hazard-accent:#c084fc;--sheen-delay:1.22s"><svg aria-hidden="true"><use href="#i-earthquake"/></svg><span data-cs-i18n="hazard_earthquake">Earthquake</span></a>
+  <a href="tornado.html" class="hazard-btn" style="--hazard-accent:#2dd4bf;--sheen-delay:1.36s"><svg aria-hidden="true"><use href="#i-tornado"/></svg><span data-cs-i18n="hazard_tornado">Tornado</span></a>
+ </nav>
+ <button type="button" id="lang-toggle" class="lang-toggle" aria-label="Switch language">
+  <span class="lang-opt active" data-lang-opt="en">EN</span>
+  <span class="lang-sep" aria-hidden="true">|</span>
+  <span class="lang-opt" data-lang-opt="fr">FR</span>
+ </button>
+</div>
+<a class="skip" href="#main">Skip to map and analysis</a>
+<header><div class="header-row"><div><p class="brand">Canadian Disasters <span>Monitor</span></p>
+<p class="strap">Satellite observations · Historical case studies · Seif Kanaan</p></div>
+<span class="badge">Built with Python &amp; Folium</span></div></header>
+<div class="layout"><aside><p class="eyebrow" data-cs-i18n="explore_cs">Explore the case studies</p><nav aria-label="Disaster case study"><a href="index.html"><strong>Wildfire</strong><small>McDougall Creek · 2023</small></a><a href="flood.html"><strong>Flood</strong><small>Lower Fraser · 2021</small></a><a href="earthquake.html" aria-current="page"><strong>Earthquake context</strong><small>Mount King George · 2025</small></a><a href="tornado.html"><strong>Tornado context</strong><small>Law Lake · 2025</small></a></nav>
+<p class="aside-note">4 case studies · 28 display layers<br>Saved satellite exports<br>
+<a href="https://github.com/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/tree/main/students/seif_kanaan" target="_blank" rel="noopener noreferrer">Project source and data notes ↗</a></p></aside>
+<main id="main"><div class="topline"><span class="dot" data-cs-i18n="hist_obs">Historical observations</span><span>8 satellite layers</span></div>
+<h1>2025 Hubbard Glacier earthquake — Mount King George radar surface change</h1><p class="summary">Real Sentinel-1A images show surface-backscatter change around Mount King George following the December 2025 Hubbard Glacier earthquake. Coherent increases are visible on accepted low-slope glacier/deposit support; snowfall, wetness and glacier dynamics remain competing causes. No landslide or damage area is classified.</p>
+<p class="notice"><strong>Exploratory observations.</strong> Candidate change does not establish confirmed damage or a validated hazard boundary. Transparent pixels remain unknown.</p>
+<section class="map-card" aria-label="Interactive satellite map"><div class="map-top"><strong data-cs-i18n="compare_layers">Compare satellite layers</strong>
+<a href="maps/satellite-earthquake-hubbard-2025_map.html" target="_blank" rel="noopener noreferrer" data-cs-i18n="open_full_map">Open full map ↗</a></div>
+<iframe src="maps/satellite-earthquake-hubbard-2025_map.html" title="2025 Hubbard Glacier earthquake — Mount King George radar surface change interactive map" height="600" loading="eager" allowfullscreen></iframe>
+<div class="map-bottom">Choose a layer in the upper-right menu. Pan and zoom to explore. Select the blue information marker for source credits and limitations.</div></section>
+<details><summary data-cs-i18n="interp_repro">Interpretation and reproducibility</summary><ul><li>Exploratory satellite observations, not independently validated damage, an official affected-area total or an emergency warning. Blank/excluded pixels are unknown, not unchanged.</li><li>Accepted common observations cover 66.04% of the full box (298.78 km²), despite 100% coverage of the deliberately low-slope eligible support. The remaining terrain is excluded/unknown; no complete earthquake footprint is claimed.</li><li>Earlier repeat medians are already positive: VV +1.19 dB and VH +1.29 dB, versus event-interval +2.24/+2.65 dB. Equal 12-day timing does not make this a calibrated counterfactual or significance test.</li><li>Difference colours saturate beyond ±7 dB: 11.59% of accepted VV and 15.04% of VH samples exceed +7 dB. Full numerical values are retained; saturation is not a landslide threshold.</li><li>This is measured radar-amplitude/backscatter change, not InSAR displacement, earthquake shaking, confirmed landslides, building damage or losses. GRD contains no phase information for interferometry.</li><li>Snowfall, wetness, melt/freeze, glacier motion and viewing/processing effects can change backscatter. Timing and documented regional landslides do not establish the cause of every changed pixel.</li><li>Only low-slope support (Copernicus GLO30 slope ≤20°) with matched same-platform ascending orbit, accepted incidence angles and complete source support is admitted. This omits steep landslide source/transport areas and is not a complete event footprint.</li><li>Earth Engine terrain-corrects Sentinel-1 GRD geometrically but does not perform radiometric terrain flattening. The low-slope and angle screens reduce some problems; they do not prove freedom from local/distant terrain shadow, layover or foreshortening.</li><li>C-band radar responds to surface properties. Positive VV change can be consistent with rougher avalanche deposits on glaciers, but cannot uniquely distinguish rock, snow, ice or other causes. No damage or landslide area is reported.</li><li>Each period is one exact frame/date. Three-by-three approximate native-sample power aggregation to a 30 m lattice reduces speckle but does not remove it or create independent observations. Continuous differences and a pre-event repeat must be visually reviewed.</li><li>No-data and excluded steep terrain are unknown, not unchanged. A successful coverage gate applies only to the explicitly low-slope eligible denominator; the full domain coverage is reported separately.</li><li>The USGS provisional SAR/landslide products used the same acquisitions and are contextual corroboration, not an independent pixel-level accuracy reference. The EE preprocessing and conservative support differ from the USGS product.</li></ul>
+<p>This website displays previously exported satellite observations. The Colab workflow verifies the saved layers and rebuilds the maps.</p>
+<p><a href="https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/seif_kanaan/code/Canadian_Disasters_Monitor_Reproducible.ipynb" target="_blank" rel="noopener noreferrer">Open the reproducible Colab notebook ↗</a></p></details>
+</main></div><footer>OSS4008A · Introduction to Remote Sensing and Applications · Copernicus Sentinel observations. Full credits are retained inside each map.</footer>
+</body></html>

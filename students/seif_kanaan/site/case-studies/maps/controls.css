@@ -1,0 +1,42 @@
+/* Folium interaction chrome. Raster and overlay colours come from the saved layers. */
+html, body { background: #101214; }
+body > .folium-map { height: 100% !important; }
+.folium-map.leaflet-container { background: #16191d; color: #f2f4f7; }
+
+.folium-map .leaflet-bar,
+.folium-map .leaflet-control-layers {
+  border: 1px solid #3c434e;
+  border-radius: 8px;
+  background: #181b1f;
+  color: #f2f4f7;
+  box-shadow: 0 3px 16px #0007;
+}
+.folium-map .leaflet-bar a {
+  background: #181b1f;
+  color: #f2f4f7;
+  border-color: #343941;
+}
+.folium-map .leaflet-bar a:hover { background: #292e35; }
+.folium-map .leaflet-bar a.leaflet-disabled { background: #181b1f; color: #68727e; }
+.folium-map .leaflet-control-layers-expanded { padding: 8px; max-width: calc(100vw - 20px); }
+.folium-map .leaflet-control-layers-toggle { filter: brightness(1.5); }
+.folium-map .leaflet-control-layers-list label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 4px;
+  padding: 4px;
+  color: #e3e7ec;
+  font: 12px/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+.folium-map .leaflet-control-layers-list label:hover { background: #292e35; }
+.folium-map .leaflet-control-layers-selector { margin: 0; flex: none; accent-color: #8fc4ff; }
+.folium-map .leaflet-control-layers-separator { border-top-color: #343941; }
+.folium-map .leaflet-control-attribution { background: #181b1fed; color: #d3d9e0; }
+.folium-map .leaflet-control-attribution a { color: #a5ceff; }
+.folium-map .leaflet-popup-content-wrapper,
+.folium-map .leaflet-popup-tip { background: #181b1f; color: #f2f4f7; }
+.folium-map .leaflet-popup-content a { color: #a5ceff; }
+.folium-map .leaflet-popup a.leaflet-popup-close-button { color: #d3d9e0; }
+.folium-map :focus-visible { outline: 2px solid #8fc4ff; outline-offset: 2px; }

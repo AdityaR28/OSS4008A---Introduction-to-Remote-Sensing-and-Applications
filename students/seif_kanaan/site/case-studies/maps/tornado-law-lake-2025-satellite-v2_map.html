@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_2972c74f5dec3f9ae029954152312286 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 600.0px;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+<link rel="stylesheet" href="controls.css">
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_2972c74f5dec3f9ae029954152312286" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_2972c74f5dec3f9ae029954152312286 = L.map(
+                "map_2972c74f5dec3f9ae029954152312286",
+                {
+                    center: [48.795, -92.475],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 10,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+            L.control.scale().addTo(map_2972c74f5dec3f9ae029954152312286);
+
+            
+
+        
+    
+            var tile_layer_b4c692366fcf577ebdac6dea30c138e0 = L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 16,
+  "noWrap": false,
+  "attribution": "Tiles \u0026copy; Esri \u0026mdash; Esri, DeLorme, NAVTEQ",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_b4c692366fcf577ebdac6dea30c138e0.addTo(map_2972c74f5dec3f9ae029954152312286);
+        
+    
+            var image_overlay_77cb192077a8284767aba27cbeff50f3 = L.imageOverlay(
+                "imagery/tornado-law-lake-2025-satellite-v2-01.webp",
+                [[48.76499719214159, -92.55036945086829], [48.825002639170776, -92.39999147230668]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2025); full credits: Event information",
+}
+            );
+        
+    
+        var popup_7f8e108b1478c83b5be24e599bbb0378 = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_66f3ca8fc316ca12206ca1c8ce74c8cf = $(`<div id="html_66f3ca8fc316ca12206ca1c8ce74c8cf" style="width: 100.0%; height: 100.0%;">Before: Sentinel-2 median reflectance<br>RGB reflectance composite; colours are not damage classes</div>`)[0];
+                popup_7f8e108b1478c83b5be24e599bbb0378.setContent(html_66f3ca8fc316ca12206ca1c8ce74c8cf);
+            
+        
+
+        image_overlay_77cb192077a8284767aba27cbeff50f3.bindPopup(popup_7f8e108b1478c83b5be24e599bbb0378)
+        ;
+
+        
+    
+    
+            image_overlay_77cb192077a8284767aba27cbeff50f3.addTo(map_2972c74f5dec3f9ae029954152312286);
+        
+    
+            var image_overlay_d7beac4ea96196e7bf1a504c34191f29 = L.imageOverlay(
+                "imagery/tornado-law-lake-2025-satellite-v2-02.webp",
+                [[48.76499719214159, -92.55036945086829], [48.825002639170776, -92.39999147230668]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2025); full credits: Event information",
+}
+            );
+        
+    
+        var popup_8182961dbaaf4d46512e82731e86401e = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_20878532b59c5a4cfc027c7564a7337a = $(`<div id="html_20878532b59c5a4cfc027c7564a7337a" style="width: 100.0%; height: 100.0%;">After: Sentinel-2 median reflectance<br>RGB reflectance composite; colours are not damage classes</div>`)[0];
+                popup_8182961dbaaf4d46512e82731e86401e.setContent(html_20878532b59c5a4cfc027c7564a7337a);
+            
+        
+
+        image_overlay_d7beac4ea96196e7bf1a504c34191f29.bindPopup(popup_8182961dbaaf4d46512e82731e86401e)
+        ;
+
+        
+    
+    
+            var image_overlay_7d9b6ca405c3fd03fcd99ad39a79b91b = L.imageOverlay(
+                "imagery/tornado-law-lake-2025-satellite-v2-03.webp",
+                [[48.76499719214159, -92.55036945086829], [48.825002639170776, -92.39999147230668]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2025); full credits: Event information",
+}
+            );
+        
+    
+        var popup_17b56a57fed8cbbfd6486385dc34f040 = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_bb007f3a5f2d261acb5221eb0b8e766e = $(`<div id="html_bb007f3a5f2d261acb5221eb0b8e766e" style="width: 100.0%; height: 100.0%;">Observed NDVI decrease in eligible forest<br>NDVI increase; Little NDVI change; NDVI decrease</div>`)[0];
+                popup_17b56a57fed8cbbfd6486385dc34f040.setContent(html_bb007f3a5f2d261acb5221eb0b8e766e);
+            
+        
+
+        image_overlay_7d9b6ca405c3fd03fcd99ad39a79b91b.bindPopup(popup_17b56a57fed8cbbfd6486385dc34f040)
+        ;
+
+        
+    
+    
+            var image_overlay_2c6edbf09e73f13e0a73a739498019ad = L.imageOverlay(
+                "imagery/tornado-law-lake-2025-satellite-v2-04.webp",
+                [[48.76499719214159, -92.55036945086829], [48.825002639170776, -92.39999147230668]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2025); full credits: Event information",
+}
+            );
+        
+    
+        var popup_29e9bce54199ffbeeecd1e6f703f688d = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_7d05c9656ebf848205f6d4440e88b79e = $(`<div id="html_7d05c9656ebf848205f6d4440e88b79e" style="width: 100.0%; height: 100.0%;">Observed NIR/SWIR index decrease in eligible forest<br>Index increase; Little index change; Index decrease (not burn severity)</div>`)[0];
+                popup_29e9bce54199ffbeeecd1e6f703f688d.setContent(html_7d05c9656ebf848205f6d4440e88b79e);
+            
+        
+
+        image_overlay_2c6edbf09e73f13e0a73a739498019ad.bindPopup(popup_29e9bce54199ffbeeecd1e6f703f688d)
+        ;
+
+        
+    
+    
+            var image_overlay_9b82b38070478f0529d143fa8a5ea592 = L.imageOverlay(
+                "imagery/tornado-law-lake-2025-satellite-v2-05.webp",
+                [[48.76499719214159, -92.55036945086829], [48.825002639170776, -92.39999147230668]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2025); full credits: Event information",
+}
+            );
+        
+    
+        var popup_03a7b55b0d98ea746f02de63f27aec39 = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_dcb21e9641b84216d6ca9a4ea7a48f5d = $(`<div id="html_dcb21e9641b84216d6ca9a4ea7a48f5d" style="width: 100.0%; height: 100.0%;">Exploratory canopy spectral-change indicator<br>Both predeclared index-decrease criteria met</div>`)[0];
+                popup_03a7b55b0d98ea746f02de63f27aec39.setContent(html_dcb21e9641b84216d6ca9a4ea7a48f5d);
+            
+        
+
+        image_overlay_9b82b38070478f0529d143fa8a5ea592.bindPopup(popup_03a7b55b0d98ea746f02de63f27aec39)
+        ;
+
+        
+    
+    
+            var image_overlay_2929b06a3ebf7f95c287d6c929ba1e12 = L.imageOverlay(
+                "imagery/tornado-law-lake-2025-satellite-v2-06.webp",
+                [[48.76499719214159, -92.55036945086829], [48.825002639170776, -92.39999147230668]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2025); full credits: Event information",
+}
+            );
+        
+    
+        var popup_156e736a832d3bcf11aabe39ad87e240 = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_c315ef475bf100ad04170bc2d527f7ed = $(`<div id="html_c315ef475bf100ad04170bc2d527f7ed" style="width: 100.0%; height: 100.0%;">Baseline mapped-tree study population<br>2021 tree cover, observed baseline NDVI ≥ 0.60</div>`)[0];
+                popup_156e736a832d3bcf11aabe39ad87e240.setContent(html_c315ef475bf100ad04170bc2d527f7ed);
+            
+        
+
+        image_overlay_2929b06a3ebf7f95c287d6c929ba1e12.bindPopup(popup_156e736a832d3bcf11aabe39ad87e240)
+        ;
+
+        
+    
+    
+            var image_overlay_e3e60f126bb87f543e621226a83c1b55 = L.imageOverlay(
+                "imagery/tornado-law-lake-2025-satellite-v2-07.webp",
+                [[48.76499719214159, -92.55036945086829], [48.825002639170776, -92.39999147230668]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2025); full credits: Event information",
+}
+            );
+        
+    
+        var popup_699b882718615ac2c933d3e586bd8982 = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_a80a888e3066c943a2929610b914457d = $(`<div id="html_a80a888e3066c943a2929610b914457d" style="width: 100.0%; height: 100.0%;">Shared quality-qualified observation support<br>At least two distinct clear dates in both windows</div>`)[0];
+                popup_699b882718615ac2c933d3e586bd8982.setContent(html_a80a888e3066c943a2929610b914457d);
+            
+        
+
+        image_overlay_e3e60f126bb87f543e621226a83c1b55.bindPopup(popup_699b882718615ac2c933d3e586bd8982)
+        ;
+
+        
+    
+    
+            var marker_88909c15dc9e02b93e6b7f6974e05c07 = L.marker(
+                [48.795, -92.475],
+                {
+}
+            ).addTo(map_2972c74f5dec3f9ae029954152312286);
+        
+    
+            var icon_02e8076b28cc19dcb0923485cc03c71a = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_f2279da68fa6ef628b5876f37495ed20 = L.popup({
+  "maxWidth": 520,
+  "maxHeight": 350,
+});
+
+        
+            
+                var html_d1b6aee5ff9098dcaa1e274f52a6a57d = $(`<div id="html_d1b6aee5ff9098dcaa1e274f52a6a57d" style="width: 100.0%; height: 100.0%;"><b>Law Lake tornado: Sentinel-2 canopy change (revised baseline)</b><p>Sentinel-2 before/after composites show spectral change near the documented 2025 Law Lake tornado. A dual-index rule marks AOI-wide exploratory canopy-change candidates, including scattered changes away from the documented event corridor. The widened 42-day baseline, seasonal change and possible residual haze/colour or contrast differences limit attribution; this is not a complete tornado footprint.</p><b>Interpretation limits</b><ul><li>Exploratory satellite observations, not independently validated damage, an official affected-area total or an emergency warning. Blank/excluded pixels are unknown, not unchanged.</li><li>Shared observations cover 93.14% of the box; baseline mapped-forest coverage is 93.22%, and shared coverage of the NDVI-qualified eligible population is 99.995%. Unobserved or excluded land is unknown, not undamaged.</li><li>The 42-day baseline mixes earlier summer conditions with a 21-day comparison; broad NDVI shifts and possible residual haze/colour or contrast differences limit interpretation. 65.76% of candidate area relies on the added earlier baseline (34.24% also has qualified original-window support). Nine-threshold candidate sensitivity is 17.1–248.0 ha, not a confidence interval.</li><li>The original baseline failed. V2 revised dates once using coverage diagnostics only; its quality/count/coverage/index thresholds were retained. Source history is preserved rather than re-labelled as approved.</li><li>This is satellite-observed spectral change near a documented tornado, not confirmed canopy-loss fraction, treefall, structural damage, wind speed or EF severity.</li><li>NDVI/NBR thresholds are predeclared exploratory diagnostics, not scientifically calibrated damage classes. Report all nine sensitivity combinations; never tune to NTP agreement.</li><li>2021 WorldCover tree cover can be stale or misclassified in 2025. The baseline NDVI criterion limits the study population, not all forest or all tornado-affected land.</li><li>The revised June 15–July 26 42-day baseline is farther from the event and asymmetric with the 21-day comparison. Phenology/leaf development, moisture, illumination, logging, other wind, fire and cloud/shadow can cause change; this is a stronger temporal confound than the failed original 21-day baseline.</li><li>Each 20 m cell mixes vegetation and surroundings. RGB/indices are medians of daily observations, not a simultaneous photograph; per-pixel first/last contributing dates and distinct clear-date counts are retained.</li><li>The original July 6–26 baseline failed its unchanged 80% mapped-forest coverage requirement (35.959%). V2 is an explicitly documented one-time baseline revision; quality/count/coverage/indicator thresholds are unchanged, and no search or automatic relaxation occurs.</li><li>Unobserved or ineligible land is not unchanged or undamaged. Two clear-date and two coverage gates still fail closed; original-window count/support rasters and per-date forest coverage are diagnostic, not evidence that V2 succeeds.</li><li>NTP independently documents the event using satellite review including Sentinel imagery. It is contextual corroboration of observability, not independent pixel-level validation of this experiment.</li><li>As checked 22 October 2026, NTP&#x27;s current public Damage Tracks service does not contain a full Law Lake line. Do not synthesize a line or footprint from published start/end coordinates, maximum width or a map image.</li></ul><b>Sources and credits</b><ul><li><a href="https://www.uwo.ca/ntp/blog/2025/ontarios_first_ef2_tornado_recorded_in_nw_on_on_jul_27.html" target="_blank" rel="noopener noreferrer">NTP event assessment and explicit Sentinel-2 observability evidence</a><br>NTP event assessment and explicit Sentinel-2 observability evidence<br>Linked primary-source context/documentation; original terms apply. No source illustrations or survey geometry are redistributed.</li><li><a href="https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED" target="_blank" rel="noopener noreferrer">Sentinel-2 harmonized surface reflectance</a><br>Sentinel-2 harmonized surface reflectance<br>Linked primary-source context/documentation; original terms apply. No source illustrations or survey geometry are redistributed.</li><li><a href="https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_CLOUD_SCORE_PLUS_V1_S2_HARMONIZED" target="_blank" rel="noopener noreferrer">Cloud Score+ quality data</a><br>Google Earth Engine, Cloud Score+; Pasquarella et al. (2023), doi:10.1109/CVPRW59228.2023.00206<br>CC BY 4.0</li><li><a href="https://developers.google.com/earth-engine/datasets/catalog/ESA_WorldCover_v200" target="_blank" rel="noopener noreferrer">ESA WorldCover 2021 v200 baseline land cover</a><br>ESA WorldCover 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover Consortium; Zanaga et al. (2022), doi:10.5281/zenodo.7254221<br>CC BY 4.0</li><li><a href="https://doi.org/10.1175/JAMC-D-16-0228.1" target="_blank" rel="noopener noreferrer">Kingfield and de Beurs (2017): tornado spectral response and land-cover/season limitations</a><br>Kingfield and de Beurs (2017): tornado spectral response and land-cover/season limitations<br>Linked primary-source context/documentation; original terms apply. No source illustrations or survey geometry are redistributed.</li><li><a href="https://developers.google.com/earth-engine/datasets/catalog/ESA_WorldCover_v200" target="_blank" rel="noopener noreferrer">Satellite and baseline attribution</a><br>Contains modified Copernicus Sentinel data (2025). ESA WorldCover 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover Consortium; Zanaga et al. (2022), doi:10.5281/zenodo.7254221.<br>Sentinel observations: Copernicus Sentinel data terms; ESA WorldCover: CC BY 4.0. NTP is linked contextual event evidence; no NTP survey geometry is redistributed.</li></ul></div>`)[0];
+                popup_f2279da68fa6ef628b5876f37495ed20.setContent(html_d1b6aee5ff9098dcaa1e274f52a6a57d);
+            
+        
+
+        marker_88909c15dc9e02b93e6b7f6974e05c07.bindPopup(popup_f2279da68fa6ef628b5876f37495ed20)
+        ;
+
+        
+    
+    
+            marker_88909c15dc9e02b93e6b7f6974e05c07.bindTooltip(
+                `<div>
+                     Event information: limits and source credits
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_88909c15dc9e02b93e6b7f6974e05c07.setIcon(icon_02e8076b28cc19dcb0923485cc03c71a);
+            
+    
+            map_2972c74f5dec3f9ae029954152312286.fitBounds(
+                [[48.765, -92.55], [48.825, -92.4]],
+                {}
+            );
+        
+    
+            var layer_control_ecb7a0cd836b16ab8ca6dec976a38225_layers = {
+                base_layers : {
+                    "Before: Sentinel-2 median reflectance" : image_overlay_77cb192077a8284767aba27cbeff50f3,
+                    "After: Sentinel-2 median reflectance" : image_overlay_d7beac4ea96196e7bf1a504c34191f29,
+                    "Observed NDVI decrease in eligible forest" : image_overlay_7d9b6ca405c3fd03fcd99ad39a79b91b,
+                    "Observed NIR/SWIR index decrease in eligible forest" : image_overlay_2c6edbf09e73f13e0a73a739498019ad,
+                    "Exploratory canopy spectral-change indicator" : image_overlay_9b82b38070478f0529d143fa8a5ea592,
+                    "Baseline mapped-tree study population" : image_overlay_2929b06a3ebf7f95c287d6c929ba1e12,
+                    "Shared quality-qualified observation support" : image_overlay_e3e60f126bb87f543e621226a83c1b55,
+                },
+                overlays :  {
+                },
+            };
+            let layer_control_ecb7a0cd836b16ab8ca6dec976a38225 = L.control.layers(
+                layer_control_ecb7a0cd836b16ab8ca6dec976a38225_layers.base_layers,
+                layer_control_ecb7a0cd836b16ab8ca6dec976a38225_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_2972c74f5dec3f9ae029954152312286);
+
+        
+</script>
+</html>

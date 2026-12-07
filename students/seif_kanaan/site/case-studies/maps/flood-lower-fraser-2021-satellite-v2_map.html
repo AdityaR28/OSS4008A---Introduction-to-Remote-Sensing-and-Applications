@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_4a4ada20179e3205cfc06388baa05473 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 600.0px;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+    
+            
+                <style>
+                    .leaflet-image-layer {
+                        /* old android/safari*/
+                        image-rendering: -webkit-optimize-contrast;
+                        image-rendering: crisp-edges; /* safari */
+                        image-rendering: pixelated; /* chrome */
+                        image-rendering: -moz-crisp-edges; /* firefox */
+                        image-rendering: -o-crisp-edges; /* opera */
+                        -ms-interpolation-mode: nearest-neighbor; /* ie */
+                    }
+                </style>
+            
+        
+<link rel="stylesheet" href="controls.css">
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_4a4ada20179e3205cfc06388baa05473" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_4a4ada20179e3205cfc06388baa05473 = L.map(
+                "map_4a4ada20179e3205cfc06388baa05473",
+                {
+                    center: [49.125, -122.15],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 10,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+            L.control.scale().addTo(map_4a4ada20179e3205cfc06388baa05473);
+
+            
+
+        
+    
+            var tile_layer_2b97bf856c285a8ed33af68aca3122d6 = L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 16,
+  "noWrap": false,
+  "attribution": "Tiles \u0026copy; Esri \u0026mdash; Esri, DeLorme, NAVTEQ",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_2b97bf856c285a8ed33af68aca3122d6.addTo(map_4a4ada20179e3205cfc06388baa05473);
+        
+    
+            var image_overlay_7ce38566fdf94668c8010656151d68c8 = L.imageOverlay(
+                "imagery/flood-lower-fraser-2021-satellite-v2-01.webp",
+                [[48.99999178445149, -122.40012870076221], [49.25006967451085, -121.89994675056445]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2021); full credits: Event information",
+}
+            );
+        
+    
+        var popup_c94039dfb38cd8f6c814dac9d5fec0f2 = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_641335f9545ee951d8053941bc3b3e10 = $(`<div id="html_641335f9545ee951d8053941bc3b3e10" style="width: 100.0%; height: 100.0%;">Event period — Sentinel-1 VV backscatter<br>-25; 0</div>`)[0];
+                popup_c94039dfb38cd8f6c814dac9d5fec0f2.setContent(html_641335f9545ee951d8053941bc3b3e10);
+            
+        
+
+        image_overlay_7ce38566fdf94668c8010656151d68c8.bindPopup(popup_c94039dfb38cd8f6c814dac9d5fec0f2)
+        ;
+
+        
+    
+    
+            image_overlay_7ce38566fdf94668c8010656151d68c8.addTo(map_4a4ada20179e3205cfc06388baa05473);
+        
+    
+            var image_overlay_117094bfe7f3716369c711fb83672089 = L.imageOverlay(
+                "imagery/flood-lower-fraser-2021-satellite-v2-02.webp",
+                [[48.99999178445149, -122.40012870076221], [49.25006967451085, -121.89994675056445]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2021); full credits: Event information",
+}
+            );
+        
+    
+        var popup_82c8cd46fa72a4c2aba56637e02b541a = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_a010414404df7e8f97242865eb698e00 = $(`<div id="html_a010414404df7e8f97242865eb698e00" style="width: 100.0%; height: 100.0%;">Before — Sentinel-1 VV backscatter<br>-25; 0</div>`)[0];
+                popup_82c8cd46fa72a4c2aba56637e02b541a.setContent(html_a010414404df7e8f97242865eb698e00);
+            
+        
+
+        image_overlay_117094bfe7f3716369c711fb83672089.bindPopup(popup_82c8cd46fa72a4c2aba56637e02b541a)
+        ;
+
+        
+    
+    
+            var image_overlay_900c056b129cab0b83f9de7660d780a9 = L.imageOverlay(
+                "imagery/flood-lower-fraser-2021-satellite-v2-03.webp",
+                [[48.99999178445149, -122.40012870076221], [49.25006967451085, -121.89994675056445]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2021); full credits: Event information",
+}
+            );
+        
+    
+        var popup_989b0c6f5ad4e523fa9d3444b4b0c4e3 = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_56d75f7403e2a9ed4938ebc17e9c1bc4 = $(`<div id="html_56d75f7403e2a9ed4938ebc17e9c1bc4" style="width: 100.0%; height: 100.0%;">VV change — event minus before<br>-8; 8</div>`)[0];
+                popup_989b0c6f5ad4e523fa9d3444b4b0c4e3.setContent(html_56d75f7403e2a9ed4938ebc17e9c1bc4);
+            
+        
+
+        image_overlay_900c056b129cab0b83f9de7660d780a9.bindPopup(popup_989b0c6f5ad4e523fa9d3444b4b0c4e3)
+        ;
+
+        
+    
+    
+            var image_overlay_690f43dc9ff08c38b2ee69a01877ed4d = L.imageOverlay(
+                "imagery/flood-lower-fraser-2021-satellite-v2-04.webp",
+                [[48.99999178445149, -122.40012870076221], [49.25006967451085, -121.89994675056445]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2021); full credits: Event information",
+}
+            );
+        
+    
+        var popup_68fdba1e0f3b35561ffa08b76f8a35a2 = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_2f68a79cb284a4738134ee96a7297d17 = $(`<div id="html_2f68a79cb284a4738134ee96a7297d17" style="width: 100.0%; height: 100.0%;">Candidate open-water inundation<br>Eligible noncandidate; Candidate surface inundation</div>`)[0];
+                popup_68fdba1e0f3b35561ffa08b76f8a35a2.setContent(html_2f68a79cb284a4738134ee96a7297d17);
+            
+        
+
+        image_overlay_690f43dc9ff08c38b2ee69a01877ed4d.bindPopup(popup_68fdba1e0f3b35561ffa08b76f8a35a2)
+        ;
+
+        
+    
+    
+            var image_overlay_2f2a31811f32da845b3a221c46f8fb86 = L.imageOverlay(
+                "imagery/flood-lower-fraser-2021-satellite-v2-05.webp",
+                [[48.99999178445149, -122.40012870076221], [49.25006967451085, -121.89994675056445]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2021); full credits: Event information",
+}
+            );
+        
+    
+        var popup_ff9a862dbe3e04293e8945ed30dcff7a = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_3f0fab2927df34d45d01d3009a2a76a5 = $(`<div id="html_3f0fab2927df34d45d01d3009a2a76a5" style="width: 100.0%; height: 100.0%;">2020 permanent-water union context<br>0; 1</div>`)[0];
+                popup_ff9a862dbe3e04293e8945ed30dcff7a.setContent(html_3f0fab2927df34d45d01d3009a2a76a5);
+            
+        
+
+        image_overlay_2f2a31811f32da845b3a221c46f8fb86.bindPopup(popup_ff9a862dbe3e04293e8945ed30dcff7a)
+        ;
+
+        
+    
+    
+            var image_overlay_c09e057421a01ad52b5a0cab125d7055 = L.imageOverlay(
+                "imagery/flood-lower-fraser-2021-satellite-v2-06.webp",
+                [[48.99999178445149, -122.40012870076221], [49.25006967451085, -121.89994675056445]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2021); full credits: Event information",
+}
+            );
+        
+    
+        var popup_5f465cdf1b5300924d04c1a815ff638e = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_893539d4efbe7bb527d01852da0f33c4 = $(`<div id="html_893539d4efbe7bb527d01852da0f33c4" style="width: 100.0%; height: 100.0%;">Known WorldCover 2020 baseline support<br>0; 1</div>`)[0];
+                popup_5f465cdf1b5300924d04c1a815ff638e.setContent(html_893539d4efbe7bb527d01852da0f33c4);
+            
+        
+
+        image_overlay_c09e057421a01ad52b5a0cab125d7055.bindPopup(popup_5f465cdf1b5300924d04c1a815ff638e)
+        ;
+
+        
+    
+    
+            var image_overlay_ff3c562cbbe48e722e6342640b897c58 = L.imageOverlay(
+                "imagery/flood-lower-fraser-2021-satellite-v2-07.webp",
+                [[48.99999178445149, -122.40012870076221], [49.25006967451085, -121.89994675056445]],
+                {
+  "opacity": 1,
+  "interactive": true,
+  "attribution": "Contains modified Copernicus Sentinel data (2021); full credits: Event information",
+}
+            );
+        
+    
+        var popup_3f694f59ac88475f7231c1d9280a1144 = L.popup({
+  "maxWidth": 450,
+});
+
+        
+            
+                var html_26e8cecf4183b07088d08acf14d99b7c = $(`<div id="html_26e8cecf4183b07088d08acf14d99b7c" style="width: 100.0%; height: 100.0%;">Eligible evaluation support<br>0; 1</div>`)[0];
+                popup_3f694f59ac88475f7231c1d9280a1144.setContent(html_26e8cecf4183b07088d08acf14d99b7c);
+            
+        
+
+        image_overlay_ff3c562cbbe48e722e6342640b897c58.bindPopup(popup_3f694f59ac88475f7231c1d9280a1144)
+        ;
+
+        
+    
+    
+            var marker_9db3c0fcf7684f5ec26e03f11d43cd08 = L.marker(
+                [49.125, -122.15],
+                {
+}
+            ).addTo(map_4a4ada20179e3205cfc06388baa05473);
+        
+    
+            var icon_ac7b4877df1a7164720d0cb66ee3aa4e = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_851095206482b3fc60f7792e160a9c6e = L.popup({
+  "maxWidth": 520,
+  "maxHeight": 350,
+});
+
+        
+            
+                var html_130348b522ac92468c8d1cbad1f0a5a3 = $(`<div id="html_130348b522ac92468c8d1cbad1f0a5a3" style="width: 100.0%; height: 100.0%;"><b>Lower Fraser 2021 — Sentinel-1 candidate inundation v2</b><p>Sentinel-1B observations show event-period VV backscatter change in the Lower Fraser Valley. A predeclared darkening/low-backscatter rule identifies candidate open-water inundation on eligible low-slope, known-baseline land. This is an exploratory indicator, not independently validated flood extent or damage.</p><b>Interpretation limits</b><ul><li>Exploratory satellite observations, not independently validated damage, an official affected-area total or an emergency warning. Blank/excluded pixels are unknown, not unchanged.</li><li>Shared SAR observations and independently known WorldCover baseline cover 100.00% of this fixed box; candidate evaluation covers only 48.44% after slope and permanent-water exclusions. Those exclusions are not confirmed dry land.</li><li>Candidate area varies from 1621.7 to 4092.6 ha across nine predeclared threshold combinations; that sensitivity is not a confidence interval. Smooth fields, wet soil and management can mimic water; urban/vegetation-covered flooding may be missed.</li><li>Six comparison pixels exceed the exploratory +20 dB range screen (maximum 21.94 dB). Values were retained, and none is a candidate; the screen is not a universal physical ceiling.</li><li>Exploratory candidate open-water inundation, not independently validated flood extent, water depth, damage, exposure, or an emergency warning.</li><li>The −16 dB post-event and 3 dB decrease thresholds are predeclared exploratory choices, not locally calibrated universal water thresholds or an accuracy guarantee.</li><li>Same relative orbit and pass reduce viewing-geometry differences. Earth Engine GRD is terrain-corrected, but is not radiometrically terrain-flattened; a &lt;5° slope filter is not a layover/shadow correction.</li><li>Wet bare soil, smooth fields, land management, freeze/thaw, wind, SAR noise and changing incidence geometry can mimic or hide inundation. Urban or vegetation-covered flooding can increase backscatter or remain undetected.</li><li>Temporal medians and 30 m-radius spatial smoothing suppress speckle and also erase narrow, short-lived or heterogeneous flood signals. The 20 m export grid is not a claim of 20 m independent resolving power.</li><li>The post window is an event-period composite, not a simultaneous or peak flood snapshot. The pre window may already contain wet or flooded locations; no change is not proof of no flooding.</li><li>Baseline support comes from observed, documented ESA WorldCover 2020 land-cover classes, not from filling JRC no-data as dry land. Any contributing WorldCover permanent-water class 80, plus observed JRC2020 class 3, is excluded. Both baseline products can misclassify boundaries and miss changes before the event; seasonal water remains eligible.</li><li>WorldCover class 80 is aggregated conservatively: any native permanent-water overlap excludes the full 20 m analysis cell, widening water exclusions along boundaries. WorldCover2020 is a land-cover model, not independent field truth or proof of dry conditions in November 2021.</li><li>No-data, missing baseline/DEM, high slope, insufficient observations and permanent water are excluded from candidate evaluation; blank map pixels are not confirmed dry land.</li><li>The fixed bounding box covers a Lower Fraser case study. Results must not be extrapolated to the whole British Columbia event. No SAR coherence or earthquake/tornado damage inference is performed by this module.</li></ul><b>Sources and credits</b><ul><li><a href="https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S1_GRD" target="_blank" rel="noopener noreferrer">Copernicus Sentinel-1 GRD; Earth Engine catalogue</a><br>Contains modified Copernicus Sentinel data (2021), processed by Google Earth Engine<br>Copernicus Sentinel data terms</li><li><a href="https://developers.google.com/earth-engine/guides/sentinel1" target="_blank" rel="noopener noreferrer">Earth Engine Sentinel-1 preprocessing and filtering</a><br>Google Earth Engine<br>Documentation</li><li><a href="https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_YearlyHistory" target="_blank" rel="noopener noreferrer">JRC Yearly Water Classification History v1.4</a><br>Source: EC JRC/Google; Pekel et al. (2016), Nature 540, 418–422, doi:10.1038/nature20584<br>Copernicus Programme; acknowledgement required</li><li><a href="https://developers.google.com/earth-engine/datasets/catalog/ESA_WorldCover_v100" target="_blank" rel="noopener noreferrer">ESA WorldCover 2020 v100 global land cover</a><br>© ESA WorldCover project 2020 / Contains modified Copernicus Sentinel data (2020) processed by ESA WorldCover consortium; Zanaga et al. (2021), doi:10.5281/zenodo.5571936<br>CC BY 4.0</li><li><a href="https://esa-worldcover.org/en/data-access" target="_blank" rel="noopener noreferrer">ESA WorldCover product documentation and validation</a><br>ESA WorldCover Consortium<br>Documentation; global validation does not establish local flood accuracy</li><li><a href="https://science.nasa.gov/mission/nisar/get-to-know-sar/" target="_blank" rel="noopener noreferrer">NASA SAR scattering mechanisms</a><br>NASA; strong point and corner-reflector returns can be bright<br>Method reference</li><li><a href="https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003" target="_blank" rel="noopener noreferrer">NASA SRTM 30 m elevation v3</a><br>NASA/USGS/JPL-Caltech; Farr et al. (2007), doi:10.1029/2005RG000183<br>NASA/JPL data terms</li><li><a href="https://un-spider.org/advisory-support/recommended-practices/recommended-practice-google-earth-engine-flood-mapping/in-detail" target="_blank" rel="noopener noreferrer">UN-SPIDER SAR flood-mapping recommended practice</a><br>UNOOSA/UN-SPIDER<br>Method reference; this implementation is an independent exploratory adaptation</li><li><a href="https://www.publicsafety.gc.ca/cnt/trnsprnc/brfng-mtrls/prlmntry-bndrs/20211207/02-en.aspx?wbdisable=true" target="_blank" rel="noopener noreferrer">2021 atmospheric-river event context</a><br>Public Safety Canada; atmospheric-river rainfall began 14 November 2021<br>Government of Canada information terms</li></ul></div>`)[0];
+                popup_851095206482b3fc60f7792e160a9c6e.setContent(html_130348b522ac92468c8d1cbad1f0a5a3);
+            
+        
+
+        marker_9db3c0fcf7684f5ec26e03f11d43cd08.bindPopup(popup_851095206482b3fc60f7792e160a9c6e)
+        ;
+
+        
+    
+    
+            marker_9db3c0fcf7684f5ec26e03f11d43cd08.bindTooltip(
+                `<div>
+                     Event information: limits and source credits
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_9db3c0fcf7684f5ec26e03f11d43cd08.setIcon(icon_ac7b4877df1a7164720d0cb66ee3aa4e);
+            
+    
+            map_4a4ada20179e3205cfc06388baa05473.fitBounds(
+                [[49.0, -122.4], [49.25, -121.9]],
+                {}
+            );
+        
+    
+            var layer_control_bc64ae8b7b422f7b3bb0b7ebef0bb85a_layers = {
+                base_layers : {
+                    "Event period \u2014 Sentinel-1 VV backscatter" : image_overlay_7ce38566fdf94668c8010656151d68c8,
+                    "Before \u2014 Sentinel-1 VV backscatter" : image_overlay_117094bfe7f3716369c711fb83672089,
+                    "VV change \u2014 event minus before" : image_overlay_900c056b129cab0b83f9de7660d780a9,
+                    "Candidate open-water inundation" : image_overlay_690f43dc9ff08c38b2ee69a01877ed4d,
+                    "2020 permanent-water union context" : image_overlay_2f2a31811f32da845b3a221c46f8fb86,
+                    "Known WorldCover 2020 baseline support" : image_overlay_c09e057421a01ad52b5a0cab125d7055,
+                    "Eligible evaluation support" : image_overlay_ff3c562cbbe48e722e6342640b897c58,
+                },
+                overlays :  {
+                },
+            };
+            let layer_control_bc64ae8b7b422f7b3bb0b7ebef0bb85a = L.control.layers(
+                layer_control_bc64ae8b7b422f7b3bb0b7ebef0bb85a_layers.base_layers,
+                layer_control_bc64ae8b7b422f7b3bb0b7ebef0bb85a_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_4a4ada20179e3205cfc06388baa05473);
+
+        
+</script>
+</html>
