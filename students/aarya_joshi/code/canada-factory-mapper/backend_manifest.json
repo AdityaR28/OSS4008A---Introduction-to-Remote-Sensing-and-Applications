@@ -1,0 +1,1 @@
+{"schema_version":3,"backend_version":"0.4.0","features":["facility_api","map_filter_buttons","box_selection","trained_intent_assistant","gee_rgb_retrieval","pretrained_pytorch_zero_shot_proposals"],"fine_tuned_factory_detector":false,"earth_engine_project":"first-project-508720"}

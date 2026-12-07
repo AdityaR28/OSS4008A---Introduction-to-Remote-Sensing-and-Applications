@@ -1,0 +1,20 @@
+{
+  "project": "Canada Factory Mapper",
+  "student": "Aarya Joshi",
+  "course": "OSS4008A",
+  "report_year": 2024,
+  "npri_layer": "https://maps-cartes.ec.gc.ca/arcgis/rest/services/STB_DGST/NPRI/MapServer/0",
+  "exclude_naics_prefixes": ["324"],
+  "manufacturing_sectors": ["Aluminum", "Cement, Lime and Other Non-Metallic Minerals", "Chemicals", "Iron and Steel", "Metals (Except Aluminum and Iron and Steel)", "Other Manufacturing", "Plastics and Rubber", "Pulp and Paper", "Transportation Equipment Mfg.", "Wood Products"],
+  "pilot_name": "Greater Toronto and Hamilton",
+  "pilot_bbox": [-80.2, 42.8, -78.4, 44.4],
+  "pilot_limit": 30,
+  "tile_radius_m": 1000,
+  "imagery": {
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  }
+}

@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+.env
+credentials*
+results/imagery_preview/
+results/vision_session/
+models/*.safetensors
+models/*.pt
+models/*.pth
+data/images/*
+!data/images/.gitkeep
+data/annotations/*
+!data/annotations/.gitkeep
