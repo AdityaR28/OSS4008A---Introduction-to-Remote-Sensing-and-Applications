@@ -1,19 +1,31 @@
 # History of Wildfires in Canada
 Project #23 | OSS4008A - Introduction to Remote Sensing and Applications
 
-## Project description
-An interactive map of Canada showing burned area over time, with a time slider
-(2001-2023) and, later, an AI model that detects burned areas in satellite images.
-It will become one button in the shared course dashboard.
+## What it is
+A web tool that shows where wildfires burned in Canada from 2001 to 2023. It has an
+interactive map, filters (region, season, selected year or cumulative), a time slider with
+play, a yearly chart, and an AI assistant you can ask questions in plain English.
 
-## Folder contents
-- code/ : Colab notebook (Earth Engine map, yearly chart, button + slider UI)
-- data/ : data notes (sources and download details)
-- results/ : yearly burned-area CSV and chart
+## How to run it
+1. Open code/OSS4008A_wildfire_tool.ipynb in Google Colab.
+2. Run Cell 1 (connects to Google Earth Engine; needs a free Earth Engine account and your own project ID).
+3. Run Cell 2 (starts the tool). Click the link it prints to open the tool in a new tab.
 
 ## Data
-MODIS MCD64A1 burned area (500 m) via Google Earth Engine. Canada first.
-Planned: Sentinel-2 / Landsat for burn-scar annotation, NRCan fire database for validation.
+MODIS MCD64A1 burned area (500 m, monthly) from Google Earth Engine, with province
+boundaries. Figures are estimates because the data is coarse.
+
+## The AI assistant
+It turns your question into a small plan (what, where, when), then runs that plan on the real data.
+Without an API key it uses keyword rules; with one it uses an LLM. It is not a trained detection model.
+
+## Folders
+- code/ : Colab notebooks
+- data/ : data notes
+- results/ : screenshots and report
+
+## Progress log
+(keep your existing entries below)
 
 ## Progress log
 ### Nov 9-12, 2026
