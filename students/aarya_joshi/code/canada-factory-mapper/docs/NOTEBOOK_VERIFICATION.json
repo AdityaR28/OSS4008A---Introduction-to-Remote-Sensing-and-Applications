@@ -1,0 +1,12 @@
+{
+  "notebook": "notebooks/Progress_2.ipynb",
+  "verified_on": "2026-11-09",
+  "execution": "fresh local Jupyter kernel",
+  "code_cells_executed": 8,
+  "code_cell_errors": 0,
+  "python_http_tests_passed": 22,
+  "run_earth_engine": false,
+  "live_colab_proxy_tested": false,
+  "live_imagery_tested": false,
+  "note": "The notebook executes top to bottom in default mode. Colab upload, iframe proxy, and optional Google authentication require verification in Aarya's Colab session."
+}

@@ -1,0 +1,21 @@
+{
+  "project_id": "appgprj_6af21138546081919fa463fe9984979d",
+  "deployment_id": "appgdep_6b047be87b108191b5cb5c7b0d0c143a",
+  "version_id": "appgprj_6af21138546081919fa463fe9984979d~appgver_130edc785f0481918706fae891a2b822",
+  "source_commit_sha": "646d3426adfeb50f436899e0900f751706259a22",
+  "status": "succeeded",
+  "url": "https://aarya-canada-factory-mapper.urbanserval2.chatgpt.site",
+  "access": "owner_private",
+  "verified_at_utc": "2026-11-23T17:46:22.333758+00:00",
+  "runtime": "JavaScript snapshot/replay adapter; real GEE/PyTorch inference runs in Colab",
+  "shared_course_dashboard_connected": false,
+  "live_earth_engine_on_hosted_site": false,
+  "recorded_gee_test_case_included": true,
+  "custom_satellite_detector_trained": false,
+  "pretrained_vision_model": "IDEA-Research/grounding-dino-tiny",
+  "pretrained_vision_revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+  "colab_live_gee_and_vision_verified": true,
+  "canadian_factory_accuracy_established": false,
+  "assistant_model_trained": true,
+  "assistant_kind": "TF-IDF intent classifier plus constrained vision command router"
+}
