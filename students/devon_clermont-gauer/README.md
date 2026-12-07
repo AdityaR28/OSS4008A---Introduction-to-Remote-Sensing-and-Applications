@@ -72,7 +72,7 @@ The project runs in two ways that share the same code (`water_ai.py`, `water_cla
 
 ### Colab notebook
 
-**Dashboard:** click the **Open in Colab** badge above, replace `YOUR-PROJECT-ID` in Cell 1 with your Google Earth Engine Cloud project ID, then **Runtime → Run all**. The notebook downloads `water_layers.py`, `water_ai.py`, `water_classify.py`, `water_search.py` and `band_stats.json` from this repo, and the trained model from Google Drive.
+**Dashboard:** click the **Open in Colab** badge above, replace `YOUR-PROJECT-ID` in Cell 1 with your Google Earth Engine Cloud project ID (see *Before you start* under Local web app if you don't have one), then **Runtime → Run all**. Cell 1 asks you to sign in to Google once per session. For faster scans, choose **Runtime → Change runtime type → T4 GPU** first. The notebook downloads `water_layers.py`, `water_ai.py`, `water_classify.py`, `water_search.py` and `band_stats.json` from this repo, and the trained model from Google Drive.
 
 - **Reference:** Base map, All water (reference) and Rivers (reference) show reference layers for country-scale viewing (JRC and HydroSHEDS, not AI output).
 - **AI:** **Scan view** runs the U-Net on the visible area; **Auto AI** scans automatically when a pan or zoom ends on a close-up view (up to ~1,600 km²) and rescans when zooming in gives finer detail; **AI: drawn box** scans a rectangle; **Clear** removes results. Areas up to 400 km² run at 10 m; larger areas (up to 20,000 km²) run coarser (up to 60 m).
@@ -83,13 +83,58 @@ The project runs in two ways that share the same code (`water_ai.py`, `water_cla
 
 Runs the same AI in your browser from your own computer (it is not hosted online). It uses an NVIDIA GPU if one is available, otherwise the CPU (slower; tiles are not overlapped, so faint seams are possible).
 
-1. Install Python 3.10 or newer and download or clone this repo. Open a terminal in `students/devon_clermont-gauer/code/`. On Windows, Ubuntu through WSL works; copy the folder into your Linux home folder first, as running from OneDrive is slow.
-2. Create an environment: `python3 -m venv .venv`, then activate it (Linux/WSL/macOS: `source .venv/bin/activate`; Windows PowerShell: `.venv\Scripts\activate`). On Ubuntu, install `python3-venv` first if the command is missing.
-3. NVIDIA GPU only: install PyTorch for your CUDA version from [pytorch.org](https://pytorch.org/get-started/locally/).
-4. `pip install -r requirements.txt`
-5. Sign in to Earth Engine once: `earthengine authenticate` (in WSL or without a browser: `earthengine authenticate --auth_mode=notebook`, then paste the code it gives you).
-6. Set your Earth Engine Cloud project ID for the current terminal (Linux/WSL/macOS: `export EE_PROJECT=your-project-id`; Windows PowerShell: `$env:EE_PROJECT="your-project-id"`).
-7. `streamlit run app.py`, then open `http://localhost:8501`. The model downloads to `models/` on the first run.
+**Before you start**
+- A Google Earth Engine Cloud project (the same one used for the Colab notebook). To create one, sign in at [code.earthengine.google.com/register](https://code.earthengine.google.com/register) and register a noncommercial project; its project ID is shown in the [Google Cloud console](https://console.cloud.google.com/) project picker (ID column).
+- Python 3.10 to 3.12 and Git. Windows users: install Ubuntu through WSL (`wsl --install` in PowerShell, then restart) and run every command below in the Ubuntu terminal.
+- About 3 GB of free disk space (Python packages and the ~100 MB model).
+
+**First-time setup** (Ubuntu / WSL / macOS terminal)
+1. Install the Python tools (Ubuntu / WSL only):
+   ```
+   sudo apt update && sudo apt install -y python3-venv python3-pip git
+   ```
+2. Download the project and open the code folder (in WSL, keep it in your Linux home folder; running from a Windows or OneDrive folder is slow):
+   ```
+   cd ~
+   git clone --depth 1 https://github.com/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications.git
+   cd OSS4008A---Introduction-to-Remote-Sensing-and-Applications/students/devon_clermont-gauer/code
+   ```
+3. Create and activate a Python environment:
+   ```
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+4. NVIDIA GPU only: install PyTorch for your CUDA version using the command from [pytorch.org](https://pytorch.org/get-started/locally/). Skip this step to run on the CPU.
+5. Install the packages (takes a few minutes):
+   ```
+   pip install -r requirements.txt
+   ```
+6. Sign in to Earth Engine (once per computer). It prints a link: open it, sign in with the Google account that owns your project, and paste the code it gives you back into the terminal:
+   ```
+   earthengine authenticate --auth_mode=notebook
+   ```
+
+**Run the app** (every time)
+1. Open a terminal in the code folder and activate the environment:
+   ```
+   cd ~/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/students/devon_clermont-gauer/code
+   source .venv/bin/activate
+   ```
+2. Set your project ID (replace `your-project-id`) and start the app:
+   ```
+   export EE_PROJECT=your-project-id
+   streamlit run app.py
+   ```
+3. Open `http://localhost:8501` in your browser. The first start downloads the model to `models/` (about a minute).
+4. To stop the app, press Ctrl+C in the terminal.
+
+To avoid setting the project ID each time, add it to your terminal settings once: `echo 'export EE_PROJECT=your-project-id' >> ~/.bashrc`.
+
+**If something goes wrong**
+- *Start-up failed / project not found:* `EE_PROJECT` is not set or does not match your project ID exactly (check with `echo $EE_PROJECT`), or you signed in with a different Google account; run the sign-in step again with the right account.
+- *`earthengine` or `streamlit`: command not found:* the environment is not active; run `source .venv/bin/activate`.
+- *`gio: ... Operation not supported`* (WSL): harmless; open `http://localhost:8501` in your Windows browser yourself.
+- *The page says the AI runs on CPU although you have an NVIDIA GPU:* reinstall PyTorch from pytorch.org (step 4). In WSL the GPU also needs a current NVIDIA Windows driver (`nvidia-smi` should list it).
 
 The chat, Reference, AI and Filter controls work as in the notebook. Differences in the web app:
 - Results stay on the map (up to 20); a new scan replaces results it mostly covers, and filters apply to all results.
@@ -218,6 +263,10 @@ Global datasets are used for imagery and labels because no Canadian source offer
 | 2026-11-30 | Classification rebuilt around local water width (rivers, widenings, major rivers, bays, broken rivers) and HydroLAKES lake hint. |
 | 2026-12-01 | Added chat search (places, water types, area parts) using OpenStreetMap Nominatim; water now drawn as smooth, semi-transparent shapes with outlines. |
 | 2026-12-06 | Built the local web app (`app.py`, Streamlit) on the same modules as the notebook: results kept on the map, scans stopped by moving the map, progress bar, size-coloured drawn boxes, and search scans that match the screen. `water_ai.py` now runs without overlapping tiles on computers without a GPU. |
+
+## Next steps
+
+1. Case studies showing the tool on different places and prompts.
 
 ## References
 
