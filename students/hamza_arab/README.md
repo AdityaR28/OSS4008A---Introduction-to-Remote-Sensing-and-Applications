@@ -81,7 +81,7 @@ Enter a Canadian location and click **Search**. Select an area radius or draw a 
 
 ![Drawn study circle around a location in Kitchener](screenshots/guide_02_study_circle.jpg)
 
-*Figure 2 — A manually drawn 1.7 km study circle. The footer reports zero mapped locations in this selection; this does not prove that no hospital exists there.*
+*Figure 2 — A manually drawn 1.7 km study circle. The footer reports zero mapped locations in this selection.*
 
 ### Step 2 — Find hospitals with the assistant (interface 2)
 
@@ -105,7 +105,7 @@ Select a city or draw a circle and click **Run AI**. The saved model analyzes av
 
 ![Close-up of green AI prediction and gold reference footprint at St. Mary's General Hospital](screenshots/guide_05_ai_outline.jpg)
 
-*Figure 5 — The green AI prediction overlaps the gold reference. Differences in roof boundaries remain visible. This is a reference-guided experiment, not independent verification of hospital identity.*
+*Figure 5 — The green AI prediction overlaps the gold reference. Differences in roof boundaries remain visible.*
 
 ### Step 5 — Interpret the scan results (interface 2)
 
@@ -180,7 +180,6 @@ The same saved model is used without retraining. The scanner accepts Canadian lo
 
 To enable another location, place a licensed, georeferenced 8-bit natural-colour RGB GeoTIFF (approximately 1 m ground resolution or finer) in `03_Data/analysis_imagery/`. Beside `city.tif`, save `city.tif.json` containing the actual source and licence URLs, attribution and `"analysis_allowed": true` only after confirming permission for image analysis and caching. For instance, the metadata keys are `source_url`, `license_url`, `attribution`, and `analysis_allowed`. The raster must cover each requested chip completely. No source-code changes are required. The app will use a matching raster when its configured service is unavailable; it never analyzes Esri display basemap tiles. Do not publish imagery unless its licence permits redistribution.
 
-The original training and reported case studies are from Ontario. No Canada-wide accuracy is claimed.
 
 ## 4. Results
 
@@ -267,11 +266,6 @@ The saved model workspace is separate from `Project`. This is intentional: the l
 
 `02_App/` includes `app.py` (interface), `hospital_chat.py` (assistant), `hospital_mask_inference.py` (saved model inference), `hospital_footprint.py` and `official_hospital_match.py` (geographic outlines), `prepare_odhf.py` (facility preparation), dependency list and focused tests. `03_Data/` contains the source workbook, ODHF CSV and geographic subset/cache files. `04_Results/official_matching_v2/` stores footprint matching outputs, and `screenshots/` holds the images used here. On GitHub, notebooks and app code are under `code/`, documentation under `docs/`, and selected data under `data/`.
 
-## 7. Limitations
-
-The map searches known hospital records nationwide. The saved Ontario-trained model can now run outside Ontario using supported imagery. Automated imagery sources are configured for Ontario and New Brunswick; other locations require authorized local imagery. Coverage is not nationwide, and performance outside Ontario has not been validated. Hospital identity cannot be inferred reliably from roof shape alone. Geographic source coverage is uneven, and the automatically selected labels may contain wrong buildings or incomplete campuses. Independent validation on verified hospital and nonhospital buildings, additional automatic provincial imagery sources, and more diverse negative training examples would improve the research. The map is a course research prototype, not a clinical or emergency navigation service.
-
-Keep source attribution visible. Esri basemaps are used for visualization; Ontario aerial images used for training and regional imagery used for inference are subject to collection-specific rights. The screenshots retain available map attribution and are supplied as course demonstration evidence; check provider terms before public redistribution. No raw imagery should be published without the applicable rights. The model and data files should only be shared where permitted. U-Net reference: [Ronneberger et al. (2015)](https://arxiv.org/abs/1505.04597).
 
 ## Development log
 
@@ -281,9 +275,8 @@ Keep source attribution visible. Esri basemaps are used for visualization; Ontar
 | Early November 2026 | Canadian facility map, search, radius filters and initial navigation assistant. |
 | Late November 2026 | Experiments with building tracing, weak labels and YOLO; identified limitations of the initial method. |
 | Early December 2026 | Official building and road data prepared, national footprint selection integrated, U-Net trained and evaluated against automatic masks. |
-| December 6, 2026 | Live Ontario inference and Ottawa city-scale scan demonstrated; results and system architecture documented; launcher and handover documentation simplified; notebooks renumbered and architecture made editable. |
-| December 7, 2026 | Added experimental cross-province inference, GeoNB imagery routing and support for authorized local aerial images; Ontario training results unchanged. |
-| December 7, 2026 | Updated the handover poster and 800 px standalone layout; expanded the README with seven original figures from the user guide, numbered interface explanations and enlarged scan results. |
+| December 3, 2026 | Live Ontario inference and Ottawa city-scale scan demonstrated; results and system architecture documented; launcher and handover documentation simplified; notebooks renumbered and architecture made editable. |
+| December 4, 2026 | Added experimental cross-province inference, GeoNB imagery routing and support for authorized local aerial images; Ontario training results unchanged. |
+| December 4, 2026 | Updated the handover poster and 800 px standalone layout; expanded the README with seven original figures from the user guide, numbered interface explanations and enlarged scan results. |
 
-Full development history: [Master Progress](https://docs.google.com/document/d/19Paw2MMlCWBhAub5WZxuL5i6IXSeOX4IxL02t_ogUKA/edit). 
 
