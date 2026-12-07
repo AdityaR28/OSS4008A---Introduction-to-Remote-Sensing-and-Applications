@@ -144,7 +144,7 @@ metrics[3].metric('Unreviewed AI proposals',bundle['result']['total'] if bundle 
 
 # Fast buttons supplement the province/sector controls and map drawing toolbar.
 quick=st.columns([1,1,1,2])
-if quick[0].button('All Canada',use_container_width=True):reset_filters();st.rerun()
+quick[0].button('All Canada',on_click=reset_filters,use_container_width=True)
 if quick[1].button('Ontario',use_container_width=True):apply_filters({'province':'ON'});st.rerun()
 if quick[2].button('30-site pilot',use_container_width=True):apply_filters({'pilot':'1'});st.rerun()
 quick[3].caption('Map controls: zoom, draw rectangle, edit/delete selection and toggle layers.')
