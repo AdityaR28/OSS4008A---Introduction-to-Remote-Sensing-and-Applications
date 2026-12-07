@@ -1,0 +1,722 @@
+[
+  {
+    "tile_id": "npri_109",
+    "facility_id": "109",
+    "center": [
+      -79.7439,
+      43.2344
+    ],
+    "bbox_wgs84": [
+      -79.75622999696976,
+      43.22541688825009,
+      -79.73157000303023,
+      43.243383111749914
+    ],
+    "radius_m": 1000,
+    "spatial_block": "172_-319",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_517",
+    "facility_id": "517",
+    "center": [
+      -79.7306,
+      43.70328
+    ],
+    "bbox_wgs84": [
+      -79.74302601862964,
+      43.694296888250086,
+      -79.71817398137036,
+      43.71226311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "174_-319",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_34",
+    "facility_id": "34",
+    "center": [
+      -79.59705,
+      43.69226
+    ],
+    "bbox_wgs84": [
+      -79.6094737351203,
+      43.683276888250084,
+      -79.58462626487969,
+      43.70124311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "174_-319",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_21",
+    "facility_id": "21",
+    "center": [
+      -79.73171,
+      43.86669
+    ],
+    "bbox_wgs84": [
+      -79.74417003260986,
+      43.857706888250085,
+      -79.71924996739016,
+      43.87567311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "175_-319",
+    "proposed_split": "train",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_199",
+    "facility_id": "199",
+    "center": [
+      -79.5406,
+      43.5958
+    ],
+    "bbox_wgs84": [
+      -79.55300380249275,
+      43.586816888250084,
+      -79.52819619750724,
+      43.60478311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "174_-319",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_15",
+    "facility_id": "15",
+    "center": [
+      -79.74945,
+      43.24119
+    ],
+    "bbox_wgs84": [
+      -79.76178137102086,
+      43.23220688825009,
+      -79.73711862897913,
+      43.250173111749916
+    ],
+    "radius_m": 1000,
+    "spatial_block": "172_-319",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_207",
+    "facility_id": "207",
+    "center": [
+      -79.7044,
+      43.6972
+    ],
+    "bbox_wgs84": [
+      -79.7168247586018,
+      43.68821688825009,
+      -79.69197524139821,
+      43.706183111749915
+    ],
+    "radius_m": 1000,
+    "spatial_block": "174_-319",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_125",
+    "facility_id": "125",
+    "center": [
+      -78.90416,
+      43.86123
+    ],
+    "bbox_wgs84": [
+      -78.91661889145989,
+      43.852246888250086,
+      -78.89170110854012,
+      43.87021311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "175_-316",
+    "proposed_split": "train",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_397",
+    "facility_id": "397",
+    "center": [
+      -79.8408,
+      44.1486
+    ],
+    "bbox_wgs84": [
+      -79.85331939266847,
+      44.13961688825009,
+      -79.82828060733154,
+      44.157583111749915
+    ],
+    "radius_m": 1000,
+    "spatial_block": "176_-320",
+    "proposed_split": "train",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_2488",
+    "facility_id": "2488",
+    "center": [
+      -79.38836,
+      44.00597
+    ],
+    "bbox_wgs84": [
+      -79.40084925163828,
+      43.996986888250085,
+      -79.37587074836173,
+      44.01495311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "176_-318",
+    "proposed_split": "train",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_1480",
+    "facility_id": "1480",
+    "center": [
+      -79.532,
+      43.736
+    ],
+    "bbox_wgs84": [
+      -79.54443280636481,
+      43.727016888250084,
+      -79.51956719363518,
+      43.74498311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "174_-319",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_635",
+    "facility_id": "635",
+    "center": [
+      -79.8081,
+      43.4153
+    ],
+    "bbox_wgs84": [
+      -79.82046676895416,
+      43.40631688825009,
+      -79.79573323104583,
+      43.424283111749915
+    ],
+    "radius_m": 1000,
+    "spatial_block": "173_-320",
+    "proposed_split": "train",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_111",
+    "facility_id": "111",
+    "center": [
+      -79.5408,
+      43.7639
+    ],
+    "bbox_wgs84": [
+      -79.5532386032612,
+      43.75491688825009,
+      -79.5283613967388,
+      43.77288311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "175_-319",
+    "proposed_split": "train",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_123",
+    "facility_id": "123",
+    "center": [
+      -79.3514,
+      43.8236
+    ],
+    "bbox_wgs84": [
+      -79.36385103547575,
+      43.814616888250086,
+      -79.33894896452425,
+      43.83258311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "175_-318",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_455",
+    "facility_id": "455",
+    "center": [
+      -79.54943,
+      43.75888
+    ],
+    "bbox_wgs84": [
+      -79.56186755961902,
+      43.749896888250085,
+      -79.53699244038098,
+      43.76786311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "175_-319",
+    "proposed_split": "train",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_161",
+    "facility_id": "161",
+    "center": [
+      -79.84949,
+      43.27022
+    ],
+    "bbox_wgs84": [
+      -79.86182725105573,
+      43.26123688825009,
+      -79.83715274894428,
+      43.279203111749915
+    ],
+    "radius_m": 1000,
+    "spatial_block": "173_-320",
+    "proposed_split": "train",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_351",
+    "facility_id": "351",
+    "center": [
+      -79.2389,
+      42.9977
+    ],
+    "bbox_wgs84": [
+      -79.25118239561793,
+      42.98871688825009,
+      -79.22661760438207,
+      43.006683111749915
+    ],
+    "radius_m": 1000,
+    "spatial_block": "171_-317",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_327",
+    "facility_id": "327",
+    "center": [
+      -79.50446,
+      43.69374
+    ],
+    "bbox_wgs84": [
+      -79.516884041723,
+      43.684756888250085,
+      -79.49203595827699,
+      43.70272311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "174_-319",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_1715",
+    "facility_id": "1715",
+    "center": [
+      -79.47789,
+      43.18531
+    ],
+    "bbox_wgs84": [
+      -79.49021007717118,
+      43.17632688825009,
+      -79.46556992282882,
+      43.194293111749914
+    ],
+    "radius_m": 1000,
+    "spatial_block": "172_-318",
+    "proposed_split": "train",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_5755",
+    "facility_id": "5755",
+    "center": [
+      -80.1261,
+      42.9305
+    ],
+    "bbox_wgs84": [
+      -80.1383689864164,
+      42.92151688825009,
+      -80.11383101358359,
+      42.939483111749915
+    ],
+    "radius_m": 1000,
+    "spatial_block": "171_-321",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_2737",
+    "facility_id": "2737",
+    "center": [
+      -79.6575,
+      43.6306
+    ],
+    "bbox_wgs84": [
+      -79.66991098217792,
+      43.62161688825009,
+      -79.64508901782207,
+      43.639583111749914
+    ],
+    "radius_m": 1000,
+    "spatial_block": "174_-319",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_1245",
+    "facility_id": "1245",
+    "center": [
+      -79.2554,
+      43.8245
+    ],
+    "bbox_wgs84": [
+      -79.26785122318968,
+      43.81551688825009,
+      -79.24294877681031,
+      43.83348311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "175_-318",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_179",
+    "facility_id": "179",
+    "center": [
+      -79.5681,
+      43.7083
+    ],
+    "bbox_wgs84": [
+      -79.5805270592797,
+      43.69931688825009,
+      -79.5556729407203,
+      43.717283111749914
+    ],
+    "radius_m": 1000,
+    "spatial_block": "174_-319",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_1578",
+    "facility_id": "1578",
+    "center": [
+      -79.75506,
+      43.38789
+    ],
+    "bbox_wgs84": [
+      -79.76742117523776,
+      43.378906888250086,
+      -79.74269882476224,
+      43.39687311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "173_-320",
+    "proposed_split": "train",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_1471",
+    "facility_id": "1471",
+    "center": [
+      -79.2405,
+      42.8826
+    ],
+    "bbox_wgs84": [
+      -79.25275945651394,
+      42.87361688825008,
+      -79.22824054348605,
+      42.89158311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "171_-317",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_247",
+    "facility_id": "247",
+    "center": [
+      -79.57381,
+      43.60809
+    ],
+    "bbox_wgs84": [
+      -79.58621633660526,
+      43.599106888250084,
+      -79.56140366339473,
+      43.61707311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "174_-319",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_1433",
+    "facility_id": "1433",
+    "center": [
+      -79.7234,
+      43.69773
+    ],
+    "bbox_wgs84": [
+      -79.73582486842402,
+      43.68874688825009,
+      -79.71097513157598,
+      43.70671311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "174_-319",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_4760",
+    "facility_id": "4760",
+    "center": [
+      -79.03122,
+      43.84763
+    ],
+    "bbox_wgs84": [
+      -79.04367605043532,
+      43.83864688825009,
+      -79.01876394956469,
+      43.856613111749915
+    ],
+    "radius_m": 1000,
+    "spatial_block": "175_-317",
+    "proposed_split": "train",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_2570",
+    "facility_id": "2570",
+    "center": [
+      -79.45024,
+      44.03759
+    ],
+    "bbox_wgs84": [
+      -79.46273591447311,
+      44.02860688825009,
+      -79.43774408552687,
+      44.046573111749915
+    ],
+    "radius_m": 1000,
+    "spatial_block": "176_-318",
+    "proposed_split": "train",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  },
+  {
+    "tile_id": "npri_7221",
+    "facility_id": "7221",
+    "center": [
+      -79.4845,
+      43.7795
+    ],
+    "bbox_wgs84": [
+      -79.49694184817987,
+      43.770516888250086,
+      -79.47205815182012,
+      43.78848311174991
+    ],
+    "radius_m": 1000,
+    "spatial_block": "175_-318",
+    "proposed_split": "validation",
+    "imagery_status": "not_downloaded",
+    "annotation_status": "not_annotated",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "start": "2024-06-01",
+    "end": "2024-09-01",
+    "scale_m": 10,
+    "max_scene_cloud_percent": 30
+  }
+]

@@ -1,0 +1,46 @@
+{
+  "project": "Canada Factory Mapper",
+  "report_year": 2024,
+  "candidate_count": 2333,
+  "pilot_count": 30,
+  "by_province": {
+    "AB": 224,
+    "BC": 202,
+    "MB": 92,
+    "NB": 40,
+    "NL": 10,
+    "NS": 43,
+    "ON": 1107,
+    "PE": 3,
+    "QC": 557,
+    "SK": 55
+  },
+  "by_sector": {
+    "Aluminum": 31,
+    "Cement, Lime and Other Non-Metallic Minerals": 163,
+    "Chemicals": 379,
+    "Iron and Steel": 77,
+    "Metals (Except Aluminum and Iron and Steel)": 55,
+    "Other Manufacturing": 877,
+    "Plastics and Rubber": 186,
+    "Pulp and Paper": 95,
+    "Transportation Equipment Mfg.": 211,
+    "Wood Products": 259
+  },
+  "audit": {
+    "source_records": 7715,
+    "non_manufacturing_sector": 5297,
+    "retained_with_unverified_naics": 2333,
+    "excluded_petroleum_coal": 85,
+    "retained_candidates": 2333
+  },
+  "source_retrieved_at_utc": "2026-10-19T16:59:39.896534+00:00",
+  "source_url": "https://maps-cartes.ec.gc.ca/arcgis/rest/services/STB_DGST/NPRI/MapServer/0",
+  "snapshot_sha256": "93061ff7dad95e023530976b4a837adf8e4c50bd93e6a061ca14d5640b9e38d4",
+  "config_sha256": "7da94c477725c1c1587d7faf29f9d7994991e05dae32aaa1ee65628d29e41d72",
+  "satellite_images_downloaded": 0,
+  "human_annotations": 0,
+  "model_trained": false,
+  "accuracy": null,
+  "status": "reference_data_backend_working; imagery_and_training_pending"
+}
