@@ -1,65 +1,52 @@
 # Aarya Joshi — Canada Factory Mapper
 
-OSS4008A · Project 2: Where are industries in Canada? Major factories
+OSS4008A, Project 2, final delivery December 7, 2026.
 
-This submission preserves the Progress 1–3 project prepared through November 23.
-Uploaded to the shared class repository on December 7, 2026. The log below is
-retrospective; the upload date does not imply weekly pushes to this repository.
-Progress 4 has not been started and is not claimed as completed.
+## Final delivery
 
-## Open in Google Colab
+The final tool is authored in Python using Streamlit/Folium and runs in Google
+Colab. Its website opens in a separate browser tab.
 
-- [Progress 1 notebook](code/canada-factory-mapper/notebooks/Progress_1.ipynb)
-- [Progress 2 notebook](code/canada-factory-mapper/notebooks/Progress_2.ipynb)
-- [Progress 3 notebook — live GEE/PyTorch workflow](code/canada-factory-mapper/notebooks/Progress_3.ipynb)
-- [Backend ZIP — download raw](code/canada-factory-mapper/colab/canada-factory-mapper-backend.zip)
+- [Final Colab notebook](code/canada-factory-mapper/notebooks/Final_Delivery.ipynb)
+- [Final report and digital poster](code/canada-factory-mapper/delivery/)
+- [Python application](code/canada-factory-mapper/final_app.py)
+- [User manual](code/canada-factory-mapper/docs/USER_MANUAL.md)
+- [Maintenance map](code/canada-factory-mapper/docs/MAINTENANCE_MAP.md)
+- [Verification and case studies](code/canada-factory-mapper/docs/FINAL_VERIFICATION.md)
+- [Backend ZIP](code/canada-factory-mapper/colab/canada-factory-mapper-backend.zip)
+- [Complete setup and project scope](code/canada-factory-mapper/README.md)
 
-For the current live workflow, open Progress 3 in Colab and download the backend
-ZIP. Upload it through Colab's Files pane, then run notebook sections in order.
-The external ZIP contains the backend; do not upload individual Python files.
-Authenticate Earth Engine with your own authorized account/project and keep the
-Colab runtime connected while viewing its output website. The project ID in the
-configuration identifies a project; it does not grant access or replace sign-in.
-
-## Project
-
-The Python backend prepares a 2024 NPRI manufacturing-candidate inventory and
-serves map filtering, record details and exports. The standalone Leaflet interface
-includes region/sector/pilot/box controls and an intent-based chatbot. In Colab,
-GEE Sentinel-2 images can be analyzed by a pretrained Grounding DINO PyTorch model,
-with unreviewed geographic proposals and downloadable images/GeoJSON.
-
-The backend, imagery, model execution and notebook workflow run in Python/Colab.
-HTML/CSS/JavaScript files are the existing browser interface, not Python analysis.
-This upload preserves the demonstrated implementation; it does not assert that
-the standalone UI has been merged into the shared course dashboard.
+Run the final notebook top to bottom. It downloads and hash-checks a pinned ZIP,
+installs dependencies, runs tests, authenticates GEE and launches the website.
+Use your own authorized Google Cloud project for new imagery; the configured
+project ID is not an API key or access grant. Keep Colab connected.
 
 ## Progress log
 
-| Checkpoint | Work and evidence | Status at that checkpoint |
-| --- | --- | --- |
-| October 19 — Progress 1 | NPRI ingestion, validation, 2,333 manufacturing candidates, 30 Toronto–Hamilton pilot sites, CSV/GeoJSON/map outputs and an imagery/annotation plan. [Verification](code/canada-factory-mapper/docs/VERIFICATION.md). | Reference-data backend; satellite detector not implemented. |
-| November 9 — Progress 2 | Python API connected to standalone dashboard. Follow-up added map filter buttons, box selection, a right-side intent chatbot and external-ZIP Colab setup. [Verification](code/canada-factory-mapper/docs/VERIFICATION_PROGRESS_2.md). | Working inventory UI/API; course dashboard merge pending. |
-| November 23 — Progress 3 | Actual authenticated GEE imagery, pretrained PyTorch inference, mapped proposals, image preview/downloads, chatbot-triggered analysis and 44 software tests passing in Colab. [Verification/error analysis](code/canada-factory-mapper/docs/PROGRESS_3_VERIFICATION.md). | Integration demonstrated; first box was scene-spanning and flagged as a localization failure. |
-| December 7 — shared-repository upload | Published the existing Progress 1–3 materials here with their original evidence and limitations. | Documentation/upload only; no Progress 4 implementation. |
+This is a retrospective checkpoint log. The class-repository upload occurred on
+December 7; it does not imply weekly pushes on earlier dates.
 
-No Canadian-factory fine-tuning, reviewed training-label dataset or held-out
-detection accuracy is claimed. The 44 tests check software behavior, not detection
-quality. Inventory points and model proposals are separate; neither establishes
-verified factory boundaries. The assistant is a small intent classifier, not an LLM.
+| Checkpoint | Work delivered and evidence |
+| --- | --- |
+| October 19 — Progress 1 | NPRI reference-data pipeline, 2,333 manufacturing candidates, 30-site pilot, CSV/GeoJSON/map and an imagery/annotation plan. [Notebook](code/canada-factory-mapper/notebooks/Progress_1.ipynb), [verification](code/canada-factory-mapper/docs/VERIFICATION.md). |
+| November 9 — Progress 2 | Python API and standalone map/table UI, filters/details/exports. Follow-up added map buttons, box selection, intent chatbot and corrected external-ZIP Colab setup. [Notebook](code/canada-factory-mapper/notebooks/Progress_2.ipynb), [verification](code/canada-factory-mapper/docs/VERIFICATION_PROGRESS_2.md). |
+| November 23 — Progress 3 | Actual GEE imagery and pretrained PyTorch model connected to map proposals, previews and downloads; 44 software tests passed in Colab. Known scene-spanning output was flagged. [Notebook](code/canada-factory-mapper/notebooks/Progress_3.ipynb), [verification](code/canada-factory-mapper/docs/PROGRESS_3_VERIFICATION.md). |
+| December 7 — final delivery | Python-authored final UI and chatbot, separate-tab Colab website, 53 software tests passing in Colab, five inventory cases, three new live satellite cases, threshold sensitivity/error analysis, user manual, maintenance map, final report and digital poster. See the final-delivery links above. |
 
-## Data and results
+## What the results establish
 
-- [Data guide](data/README.md): fixed 2024 NPRI snapshot; no historical years imported.
-- [Results guide](results/README.md): inventory outputs and actual recorded vision case.
-- [Full source and setup](code/canada-factory-mapper/README.md)
-- [Requirements status](code/canada-factory-mapper/docs/REQUIREMENTS.md)
-- [Source provenance](code/canada-factory-mapper/docs/SOURCES.md)
+The inventory pipeline and application work. National: 2,333 candidates; Ontario:
+1,107; Ontario Chemicals: 186; pilot: 30. The three new satellite cases all ran,
+but all returned scene-spanning boxes. They demonstrate poor localization, not
+three verified factory detections. No factory-specific training, reviewed image
+labels, independent detection accuracy or calibrated probabilities are claimed.
 
-The source project used for this upload is commit
-`a9d7a5b7e95396ba966cd6ff7cc8fd159933cd7e` of
-`jaarya7/canada-factory-mapper`. Original commit links in the detailed history may
-require access to that private repository; all submitted files are included here.
-No Google credentials, model weights or temporary authenticated URLs are included.
-The project was prepared with AI assistance.
+The inventory is a fixed 2024 snapshot. Historical NPRI annual data exist but are
+not loaded. The assistant is a small TF-IDF intent classifier, not an LLM. The
+historical custom browser UI is archived; final_app.py is the final entry point.
+Uploading here does not imply a merge into a separate shared dashboard.
 
+See the [data guide](data/README.md), [results guide](results/README.md) and
+[source provenance](code/canada-factory-mapper/docs/SOURCES.md). No Google
+credentials, downloaded model weights or temporary authenticated URLs are included.
+Prepared with AI assistance.
