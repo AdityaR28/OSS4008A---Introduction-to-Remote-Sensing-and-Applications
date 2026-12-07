@@ -171,5 +171,3 @@ Keep source attribution visible. Esri basemaps are used for visualization; Ontar
 | Late November 2026 | Experiments with building tracing, weak labels and YOLO; identified limitations of the initial method. |
 | Early December 2026 | Official building and road data prepared, national footprint selection integrated, U-Net trained and evaluated against automatic masks. |
 | December 6, 2026 | Live Ontario inference and Ottawa city-scale scan demonstrated; results and system architecture documented; launcher and handover documentation simplified; notebooks renumbered and architecture made editable. |
-
-Full development history: [Master Progress](https://docs.google.com/document/d/19Paw2MMlCWBhAub5WZxuL5i6IXSeOX4IxL02t_ogUKA/edit). The final release still requires a live check of the updated launcher and successful GitHub publication.
