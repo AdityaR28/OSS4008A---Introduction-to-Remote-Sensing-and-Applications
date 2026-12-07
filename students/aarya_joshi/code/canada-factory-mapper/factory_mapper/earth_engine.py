@@ -1,7 +1,7 @@
 """Optional Sentinel-2 integration. Requires an authorized Earth Engine project.
 
-Implemented for the next stage; live calls have not been verified in this package
-because an Earth Engine account and Cloud project are not connected.
+Authenticated imagery retrieval was exercised in Colab on November 23 and
+December 7. Each new runtime still requires its own authorized account/project.
 """
 
 
