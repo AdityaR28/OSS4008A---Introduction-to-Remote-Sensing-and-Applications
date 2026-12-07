@@ -7,24 +7,26 @@ resolution so downloads stay a similar size (rougher: small water is missed).
 Image chunks are downloaded in parallel. The model predicts overlapping tiles that are
 blended together (no seams at tile edges), and holes inside water that are spectrally
 water (NDWI > 0) are filled, so the middle of large lakes isn't left with gaps.
+Without a GPU, tiles don't overlap (about 4x faster on a CPU, slight seams possible).
 The same download also brings a lake hint: mapped lake outlines (HydroLAKES) on the same
 grid, used only to LABEL water as lake during classification (never to detect water).
 """
 import base64, io, json, math, time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import numpy as np
 import ee
 import torch
 import segmentation_models_pytorch as smp
 from PIL import Image
 from scipy.ndimage import binary_fill_holes
-from ipyleaflet import ImageOverlay
 
 BANDS = ['B2', 'B3', 'B4', 'B8', 'B11']        # same bands as training
 START, END = '2024-06-01', '2024-09-30'        # same summer window as training
 R = 6378137.0                                  # Earth radius used by web maps (Web Mercator)
 TILE = 256                                     # model input size, same as training
-STRIDE = 128                                   # tiles overlap by half, so every pixel is seen with surrounding context
+_device = 'cuda' if torch.cuda.is_available() else 'cpu'
+STRIDE = 128 if _device == 'cuda' else 256     # GPU: tiles overlap by half (no seams); CPU: no overlap,
+                                               # about 4x fewer tiles so scans stay usable without a GPU
 CHUNK = 512                                    # pixels per download request side
 WORKERS = 8                                    # download requests at once (tested: 10-12 gave no gain;
                                                # 12 exceeded the Earth Engine client's 10-connection pool)
@@ -34,7 +36,8 @@ last_lake_hint = None                          # lake hint for the most recent s
 _hint_ok = True                                # set False if the HydroLAKES asset can't be loaded
 
 _model, _mean, _std = None, None, None
-_device = 'cuda' if torch.cuda.is_available() else 'cpu'
+progress_hook = None                           # optional function(stage, fraction) called during a scan;
+                                               # the web app uses it for a progress bar and to stop old scans
 
 
 def load_model(model_path, stats_path):
@@ -56,6 +59,12 @@ def _to_merc(lon, lat):
 def _from_merc(x, y):
     """Web Mercator metres -> longitude/latitude."""
     return math.degrees(x / R), math.degrees(2 * math.atan(math.exp(y / R)) - math.pi / 2)
+
+
+def _report(stage, fraction):
+    """Tell the app how far the scan is ('download' or 'predict', 0-1), if it asked."""
+    if progress_hook is not None:
+        progress_hook(stage, fraction)
 
 
 def _s2_image(region):
@@ -98,8 +107,14 @@ def _fetch(image, x0, y_top, step, w, h, bands=BANDS):
                 time.sleep(2 ** attempt)
         out[:, r:r + ch, c:c + cw] = np.stack([arr[b] for b in bands]).astype(np.float32)
 
-    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        list(pool.map(get, jobs))
+    pool = ThreadPoolExecutor(max_workers=WORKERS)
+    try:
+        futures = [pool.submit(get, job) for job in jobs]
+        for done, f in enumerate(as_completed(futures), 1):
+            f.result()                               # re-raise any download error
+            _report('download', done / len(jobs))
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)   # a stopped scan doesn't wait for queued chunks
     return out
 
 
@@ -125,6 +140,7 @@ def _tile_probs(x, predict_batch, batch=16):
         for (r, c), tile in zip(group, p):
             prob[r:r + TILE, c:c + TILE] += tile * weight
             total[r:r + TILE, c:c + TILE] += weight
+        _report('predict', min(1.0, (i + batch) / len(spots)))
     return prob / np.maximum(total, 1e-6)
 
 
@@ -206,7 +222,8 @@ def detect_water_ai(region, max_km2=20000, detail_km2=400, max_res=60):
 
 
 def water_overlay(water, bounds, color=(0, 255, 255), name='Water (AI)'):
-    """Turn a water mask into a semi-transparent map layer."""
+    """Turn a water mask into a semi-transparent map layer (Colab / ipyleaflet only)."""
+    from ipyleaflet import ImageOverlay              # imported here so the web app doesn't need ipyleaflet
     rgba = np.zeros((*water.shape, 4), np.uint8)
     rgba[water] = (*color, 200)
     buf = io.BytesIO()
