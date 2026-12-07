@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore Canada's manufacturing facility candidates. OSS4008A remote sensing project by Aarya Joshi.">
+  <title>Canada Factory Mapper</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="./" aria-label="Canada Factory Mapper home"><span class="brand-icon">⌁</span><span>FIELDWORK<small>REMOTE SENSING LAB</small></span></a>
+  <div class="workspace-label">RESEARCH WORKSPACE</div>
+  <button class="nav-item active" id="explorer-nav"><span>◈</span> Factory explorer <span class="nav-count">02</span></button>
+  <button class="nav-item" id="progress-nav"><span>▤</span> Project progress</button>
+  <div class="side-rule"></div>
+  <div class="workspace-label">STUDY AREA</div>
+  <button class="area-button selected" id="canada-button"><span>◎</span> All of Canada <small>NATIONAL INVENTORY</small></button>
+  <button class="area-button" id="pilot-button"><span>⊙</span> Toronto–Hamilton <small>30-SITE PILOT</small></button>
+  <div class="sidebar-bottom"><div class="avatar">AJ</div><div>Aarya Joshi<small>OSS4008A · Project 2</small></div></div>
+</aside>
+<div class="shell">
+  <header class="topbar"><div><span class="crumb">Projects</span><span class="slash">/</span>Canada Factory Mapper</div><span class="checkpoint"><i></i> Progress 3 · satellite vision</span></header>
+  <main>
+    <section class="page-heading"><div><div class="eyebrow">CANADIAN INDUSTRIAL LANDSCAPES</div><h1>Canada’s industrial footprint<span>.</span></h1><p>Explore inventory candidates and unreviewed satellite-model proposals.</p></div><button id="download" class="button primary" aria-label="Export selection as CSV">↓ <span>Export selection</span></button></section>
+    <div class="notice"><span class="notice-icon">i</span><div><strong>Reference inventory + vision proposals</strong> · Inventory points and model boxes are separate. Pretrained proposals require review; no Canadian-factory accuracy is established.</div><button id="show-status">View status</button></div>
+    <section class="stats" aria-label="Dataset overview">
+      <div class="stat"><span>Matching facilities</span><strong id="matching-count">—</strong><small id="filter-caption">Across the current selection</small></div>
+      <div class="stat"><span>Pilot sites in selection</span><strong id="pilot-count">—</strong><small>Toronto–Hamilton study area</small></div>
+      <div class="stat"><span>Provinces represented</span><strong id="province-count">—</strong><small>Within the filtered inventory</small></div>
+      <div class="stat"><span>Vision proposals</span><strong id="proposal-count">0</strong><small>Unreviewed model outputs, not confirmed factories</small></div>
+    </section>
+    <section class="explorer" id="explorer-section">
+      <div class="explorer-top"><div class="tabs" role="tablist" aria-label="Results display"><button id="map-tab" role="tab" aria-selected="true" class="tab active">◈ Map view</button><button id="table-tab" role="tab" aria-selected="false" class="tab">☷ Table view</button></div><div class="live-indicator" id="connection"><i></i> Connecting to backend…</div></div>
+      <div class="filters"><label class="search"><span>⌕</span><input type="search" id="search" placeholder="Search company, city, or facility ID…" aria-label="Search facilities"></label><label class="select-label"><span class="sr-only">Province</span><select id="province"><option value="">All provinces</option></select></label><label class="select-label sector-select"><span class="sr-only">Industrial sector</span><select id="sector"><option value="">All manufacturing sectors</option></select></label><button id="reset" class="button subtle">Reset</button></div>
+      <div class="results-toolbar"><span id="results-description" aria-live="polite">Loading official reference data…</span><div class="toolbar-actions"><label class="pilot-toggle"><input type="checkbox" id="pilot-toggle">Pilot sites only</label><button id="viewport-filter" class="text-button">Search map area</button><button id="clear-bbox" class="text-button" hidden>Clear map bounds ×</button></div></div>
+      <div id="error-banner" class="error-banner" role="alert" hidden></div>
+      <section class="vision-controls" aria-label="Satellite vision inference">
+        <div class="vision-heading"><h2>Satellite vision</h2><span>GEE Sentinel-2 + PyTorch Grounding DINO · zero-shot</span></div>
+        <div class="vision-actions"><button id="run-vision" class="button primary" disabled>Analyze selected area</button><label for="vision-threshold">Score threshold <input type="range" id="vision-threshold" min="0.05" max="0.90" step="0.05" value="0.25"><output id="vision-score" for="vision-threshold">0.25</output></label><button id="clear-vision" class="button subtle">Clear proposals</button><label><input type="checkbox" id="vision-auto">Analyze after map movement (zoomed-in only)</label></div>
+        <p id="vision-status" role="status">Checking the authenticated Python vision backend…</p><button id="recorded-vision" class="button subtle">View recorded GEE test (not live)</button>
+      </section>
+      <div class="map-layout" id="map-panel" role="tabpanel" aria-labelledby="map-tab">
+        <div class="map-wrap"><div id="map" role="region" aria-label="Map of manufacturing candidates"></div>
+          <div class="map-controls" aria-label="Map data controls">
+            <button id="target-layer" aria-pressed="true" title="Show or hide factory candidate markers">Factories ●</button>
+            <button id="map-region-toggle" aria-expanded="false" aria-controls="map-region-panel">Region ▾</button>
+            <button id="map-sector-toggle" aria-expanded="false" aria-controls="map-sector-panel">Sector ▾</button>
+            <button id="map-pilot" aria-pressed="false">Pilot sites</button>
+            <button id="draw-box" aria-pressed="false" title="Click two corners to select a rectangular area">Select box</button>
+            <button id="map-clear">Clear filters</button>
+          </div>
+          <div id="map-region-panel" class="map-filter-panel" hidden><strong>Filter by province</strong><div id="map-region-options"></div></div>
+          <div id="map-sector-panel" class="map-filter-panel" hidden><strong>Filter by manufacturing sector</strong><div id="map-sector-options"></div></div>
+          <div id="draw-hint" class="draw-hint" role="status" hidden>Click the first corner, then the opposite corner. Escape cancels.</div>
+          <div id="map-fallback" hidden>Map library unavailable. Use Table view to explore and export the same backend data.</div><div class="map-caption"><span class="legend-dot"></span> Inventory candidate <span class="legend-dot pilot-dot"></span> Pilot site</div><button id="fit-map" class="map-fit">Fit results ↗</button></div>
+        <aside class="assistant-panel" aria-label="AI map assistant">
+          <div class="assistant-heading"><span class="assistant-mark">✦</span><div><h2>Map assistant</h2><small>Trained intent AI · no API key</small></div><span class="assistant-local">LOCAL</span></div>
+          <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-relevant="additions"><div class="chat-bubble assistant">Ask me to filter, count, or summarize inventory candidates. After selecting a pilot or drawing a small box, ask “analyze selected area” to run the separate GEE/PyTorch vision model. Its boxes are unreviewed proposals.</div></div>
+          <div class="chat-examples" aria-label="Example questions"><button data-question="Show factories in Ontario">Show Ontario</button><button data-question="How many pilot sites are there?">Count pilot sites</button><button data-question="Summarize the current selection">Summarize selection</button><button data-question="Analyze selected area">Run image AI</button></div>
+          <form id="chat-form"><label class="sr-only" for="chat-input">Ask the map assistant</label><textarea id="chat-input" rows="2" maxlength="600" placeholder="Ask about factories or change a map filter…"></textarea><button id="chat-send" type="submit" aria-label="Send map question" disabled>↑</button></form>
+          <div id="chat-status" class="chat-status">Loading the trained intent model…</div>
+          <details id="facility-profile" class="facility-profile"><summary>Selected facility details</summary><div class="detail"><div id="facility-detail"><p>Select a marker or inspect a table row to see its source record.</p></div></div></details>
+        </aside>
+      </div>
+      <div id="table-panel" role="tabpanel" aria-labelledby="table-tab" hidden><div class="table-scroll"><table><thead><tr><th>Company / facility</th><th>City</th><th>Province</th><th>Manufacturing sector</th><th>Reference ID</th><th></th></tr></thead><tbody id="table-body"></tbody></table></div><div class="table-footer"><span id="page-description"></span><div><button id="prev-page" class="button subtle">← Previous</button><button id="next-page" class="button subtle">Next →</button></div></div></div>
+      <section id="vision-preview" class="vision-preview" hidden><img id="vision-image" alt="Satellite image with unreviewed model proposal boxes"><div><h3>Last analyzed image</h3><p id="vision-evidence"></p><p>Large industrial roofs, warehouses, and other buildings can look alike at 10 m. Review these proposals against independent imagery and labels.</p><div class="vision-actions"><a id="vision-export" class="button primary" download="factory_proposals.geojson" hidden>Download proposal GeoJSON</a><a id="vision-source-export" class="button subtle" download="factory_source.png">Download source image</a><a id="vision-annotated-export" class="button subtle" download="factory_annotated.png">Download annotated image</a></div></div></section>
+      <div class="explorer-footer"><span>Source: Environment and Climate Change Canada · NPRI <span id="source-year">2024</span></span><span id="snapshot-date">Prepared snapshot</span></div>
+    </section>
+    <section id="progress-section" class="progress-section"><div class="section-heading"><div><div class="eyebrow">FROM REFERENCE DATA TO DETECTION</div><h2>From image pixels to mapped proposals.</h2></div><span id="runtime-label">Backend status</span></div><div class="milestones"><article><span class="step done">✓</span><div><h3>Reference backend</h3><p>Facility ingestion, validation, exports, and a reproducible source snapshot.</p><strong class="done-text">WORKING</strong></div></article><article><span class="step done">✓</span><div><h3>Dashboard + API</h3><p>Search, filter, inspect, and export. Shared course dashboard merge is pending.</p><strong class="done-text">STANDALONE PROTOTYPE</strong></div></article><article><span class="step">03</span><div><h3>Satellite imagery</h3><p id="imagery-status">Earth Engine project configured. Authenticated imagery needs verification.</p><strong>COLAB SESSION</strong></div></article><article><span class="step">04</span><div><h3>Vision inference</h3><p>Pretrained PyTorch proposals are integrated. Factory-specific labels, fine-tuning and evaluation remain.</p><strong>PRETRAINED · UNVALIDATED</strong></div></article></div></section>
+    <footer class="page-footer"><span>OSS4008A · Introduction to Remote Sensing and Applications</span><span>Contains information licensed under the Open Government Licence – Canada.</span></footer>
+  </main>
+</div>
+<dialog id="status-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close status">×</button></form><div class="eyebrow">PROJECT STATUS</div><h2>What the prototype demonstrates</h2><p>Inventory preparation, map controls, a command chatbot, and real GEE/PyTorch vision integration. Factory-specific training/evaluation and the shared class-dashboard merge remain unfinished.</p><pre id="status-json"></pre></dialog>
+<link rel="stylesheet" href="./assistant.css">
+<link rel="stylesheet" href="./vision.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="./app.js"></script>
+</body></html>

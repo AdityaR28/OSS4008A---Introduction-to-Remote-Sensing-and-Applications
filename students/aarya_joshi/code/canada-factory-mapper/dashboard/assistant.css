@@ -1,0 +1,32 @@
+/* Map actions live inside the map; the assistant remains beside it on desktop. */
+.map-layout{grid-template-columns:minmax(240px,1fr) 330px}
+#map,.map-wrap{height:600px;min-height:600px}
+.map-controls{position:absolute;z-index:650;top:12px;left:12px;right:12px;display:flex;gap:5px;flex-wrap:wrap;padding-right:0}
+.map-controls button,.map-filter-panel button{border:1px solid #d6e2dc;background:#fffffff5;border-radius:5px;padding:8px 9px;font-size:10px;box-shadow:0 2px 6px #173c2920}
+.map-controls button[aria-pressed=true],.map-filter-panel button[aria-pressed=true]{background:#147a70;color:white;border-color:#147a70}
+.map-controls button:hover,.map-filter-panel button:hover{outline:2px solid #76ad99}
+.map-filter-panel{position:absolute;z-index:660;top:95px;left:12px;right:12px;max-height:330px;overflow:auto;padding:14px;background:#fffffff7;border:1px solid #d6e2dc;border-radius:7px;box-shadow:0 8px 25px #173c2930}
+.map-filter-panel strong{display:block;font-size:11px;margin-bottom:10px}
+.map-filter-panel>div{display:flex;flex-wrap:wrap;gap:6px}
+.map-fit{top:auto;bottom:30px}.map-caption{left:52px;bottom:30px;max-width:calc(100% - 165px);line-height:1.6}
+.draw-hint{position:absolute;z-index:640;top:105px;left:15px;right:15px;padding:10px;background:#fff9d9;border:1px solid #d3b866;border-radius:5px;font-size:11px;pointer-events:none}
+.map-wrap.drawing #map{cursor:crosshair}
+.assistant-panel{height:600px;min-width:0;display:flex;flex-direction:column;border-left:1px solid var(--line);background:#fcfdfb}
+.assistant-heading{display:flex;align-items:center;gap:10px;padding:19px 16px;border-bottom:1px solid var(--line);flex-shrink:0}
+.assistant-heading h2{font:700 16px Manrope,sans-serif;letter-spacing:-.4px;margin:0 0 4px}
+.assistant-heading small{font-size:9px;color:#788c82}.assistant-mark{background:#e2eee7;color:#147a70;border-radius:9px;padding:9px;font-size:20px}
+.assistant-local{margin-left:auto;font-size:7px;letter-spacing:1px;color:#56816b;border:1px solid #d4e4d9;border-radius:4px;padding:4px}
+.chat-messages{flex:1;min-height:120px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.chat-bubble{font-size:11px;line-height:1.8;padding:12px 13px;border:1px solid #e0e8e0;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-bubble.assistant{background:white;margin-right:9px}.chat-bubble.user{background:#e5f0ea;border-color:#d1e4d9;margin-left:20px;color:#315e4d}
+.chat-bubble ul{margin:8px 0 0;padding-left:16px}.chat-bubble li{margin-bottom:4px}
+.chat-examples{display:flex;gap:5px;flex-wrap:wrap;padding:0 15px 12px}.chat-examples button{border:1px solid #dbe5dc;background:white;border-radius:20px;font-size:9px;padding:6px 8px;color:#54796a}
+#chat-form{position:relative;display:flex;gap:7px;margin:0 14px;padding:9px;border:1px solid #cedfd4;background:white;border-radius:8px}
+#chat-input{resize:none;min-width:0;width:100%;border:0;font:11px/1.6 'DM Sans',sans-serif;color:var(--ink);background:none;padding:2px;outline-offset:4px}
+#chat-send{align-self:flex-end;border:0;border-radius:6px;background:var(--teal);color:white;width:29px;height:29px;flex-shrink:0;font-size:18px}
+.chat-status{font-size:8px;line-height:1.6;color:#7f9186;padding:8px 16px 12px}
+.facility-profile{border-top:1px solid var(--line);max-height:210px;overflow:auto;flex-shrink:0;background:white}.facility-profile summary{font-size:10px;padding:12px 16px;cursor:pointer;color:#567869}.facility-profile .detail{max-height:none;border:0;padding:4px 16px 16px}
+textarea:focus-visible{outline:2px solid #41b6a0}button:focus-visible{position:relative}
+@media(max-width:1150px) and (min-width:851px){.map-layout{grid-template-columns:minmax(220px,1fr) 300px}.map-controls button{font-size:9px;padding:7px}.map-caption{font-size:7px;max-width:calc(100% - 80px);bottom:65px}}
+@media(max-width:850px){.map-layout{grid-template-columns:1fr}.assistant-panel{border-left:0;border-top:1px solid var(--line);height:510px}#map,.map-wrap{height:470px;min-height:470px}.map-caption{bottom:32px}.map-filter-panel{top:90px}}
+@media(max-width:520px){.map-controls{left:8px;right:8px;top:8px;gap:4px}.map-controls button{padding:7px;font-size:9px}.map-caption{bottom:64px;max-width:calc(100% - 75px)}.map-filter-panel{top:100px}.draw-hint{top:110px}.assistant-panel{height:540px}}

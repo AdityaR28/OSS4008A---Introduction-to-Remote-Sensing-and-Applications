@@ -1,0 +1,14 @@
+.vision-controls{padding:18px;border-block:1px solid var(--line);background:#edf5f0}
+.vision-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.vision-heading h2{font:700 1rem Manrope,sans-serif;margin:0}.vision-heading span{font-size:.8125rem;color:#526a5e}
+.vision-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.vision-actions label{display:flex;align-items:center;gap:8px;font-size:.875rem}
+.vision-actions input{accent-color:var(--teal);width:95px}.vision-actions .button{font-size:.875rem;padding:10px 14px}
+.vision-actions input[type=checkbox]{width:16px;height:16px}
+#vision-status{font-size:.875rem;color:#3c6150;line-height:1.6;margin:12px 0 0}
+.vision-preview{padding:18px;display:grid;grid-template-columns:240px 1fr;gap:20px;background:#fff8f2;border-top:1px solid #ecddd0}
+.vision-preview img{max-width:100%;max-height:300px;object-fit:contain;border:1px solid #dfcdbd;border-radius:6px}.vision-preview h3{font-size:1rem;margin-top:0}.vision-preview p{font-size:.875rem;line-height:1.7;color:#675d51}.vision-preview .button{font-size:.875rem}
+@media(max-width:700px){.vision-preview{grid-template-columns:1fr}.vision-preview img{max-width:300px}.vision-actions{gap:10px}}
+.chat-bubble{font-size:.875rem;line-height:1.6}.chat-examples button{font-size:.8125rem}.assistant-heading small,.chat-status{font-size:.75rem}.map-controls button,.map-filter-panel button{font-size:.875rem}.assistant-heading h2{font-size:1rem}.assistant-panel{height:650px}#map,.map-wrap{height:650px}.map-filter-panel{top:112px}.draw-hint{top:120px}.map-caption{font-size:.75rem}.filters select,.search input,.results-toolbar{font-size:.875rem}.button{font-size:.875rem}.vision-controls p{font-size:.875rem}.assistant-local{font-size:.75rem}#chat-input{font-size:.875rem}.notice{font-size:.875rem;line-height:1.6}
+.profile-dl dt{font-size:.75rem}.profile-dl dd,.detail p{font-size:.875rem}.detail .button{font-size:.875rem}.tab{font-size:.875rem}.stat>span{font-size:.875rem}.stat small{font-size:.75rem}.filters select{max-width:270px}.map-controls{padding-right:0}.map-caption{bottom:30px;left:55px}.map-fit{font-size:.875rem}
+@media(max-width:850px){#map,.map-wrap{height:500px}.assistant-panel{height:620px}.map-caption{max-width:calc(100% - 175px)}}
+@media(max-width:520px){.map-controls button{font-size:.75rem;padding:6px}.map-filter-panel{top:110px}.map-caption{bottom:65px;max-width:calc(100% - 75px)}}
