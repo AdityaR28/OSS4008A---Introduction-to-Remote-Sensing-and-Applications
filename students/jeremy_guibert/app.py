@@ -125,7 +125,7 @@ else:
     for name, (lo, hi, col, w) in bands.items():
         if name in levels:
             sel = pf.filter(ee.Filter.And(ee.Filter.gte('priority', lo), ee.Filter.lt('priority', hi)))
-            add_ee_layer(m, sel.style(color=col, width=max(width, w)), f"{name} priority")
+            add_ee_layer(m, sel.style(color=col, width=width + w - 1), f"{name} priority")
     add_legend(m, "Maintenance priority", {
         'Low': '2ECC71', 'Moderate': 'F1C40F', 'High': 'E67E22', 'Critical': 'C0392B'})
     fc_for_zoom = fc
