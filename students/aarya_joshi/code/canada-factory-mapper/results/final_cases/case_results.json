@@ -1,0 +1,95 @@
+{
+  "run_at_utc": "2026-12-07T15:29:50.231481+00:00",
+  "inventory_source_year": 2024,
+  "detector_accuracy_measured": false,
+  "inventory_cases": [
+    {
+      "name": "National inventory",
+      "filters": {},
+      "expected": 2333,
+      "actual": 2333,
+      "passed": true,
+      "elapsed_seconds": 0.0003
+    },
+    {
+      "name": "Ontario",
+      "filters": {
+        "province": "ON"
+      },
+      "expected": 1107,
+      "actual": 1107,
+      "passed": true,
+      "elapsed_seconds": 0.0003
+    },
+    {
+      "name": "Ontario chemicals",
+      "filters": {
+        "province": "ON",
+        "sector": "Chemicals"
+      },
+      "expected": 186,
+      "actual": 186,
+      "passed": true,
+      "elapsed_seconds": 0.0002
+    },
+    {
+      "name": "Toronto\u2013Hamilton pilot",
+      "filters": {
+        "pilot": "1"
+      },
+      "expected": 30,
+      "actual": 30,
+      "passed": true,
+      "elapsed_seconds": 0.0002
+    },
+    {
+      "name": "No matching facility",
+      "filters": {
+        "q": "definitely-nonexistent-facility-928374"
+      },
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "elapsed_seconds": 0.0075
+    }
+  ],
+  "vision_cases": [
+    {
+      "case_id": "pilot109_threshold_0.25",
+      "threshold": 0.25,
+      "proposal_count": 1,
+      "scene_spanning_boxes": 1,
+      "elapsed_seconds_including_lazy_load": 5.503,
+      "source_image_sha256": "0989882caa235c325b8f536b670f35b71e6fc0daef4c7f9dc2389c348ee09bfd",
+      "source_retrieved_at_utc": "2026-11-23T17:40:41.361406+00:00",
+      "source_mode": "saved_actual_GEE_image_new_model_inference",
+      "outcome": "Unreviewed proposals; localization failure if scene-spanning. Zero proposals is valid."
+    },
+    {
+      "case_id": "pilot109_threshold_0.50",
+      "threshold": 0.5,
+      "proposal_count": 0,
+      "scene_spanning_boxes": 0,
+      "elapsed_seconds_including_lazy_load": 0.577,
+      "source_image_sha256": "0989882caa235c325b8f536b670f35b71e6fc0daef4c7f9dc2389c348ee09bfd",
+      "source_retrieved_at_utc": "2026-11-23T17:40:41.361406+00:00",
+      "source_mode": "saved_actual_GEE_image_new_model_inference",
+      "outcome": "Unreviewed proposals; localization failure if scene-spanning. Zero proposals is valid."
+    }
+  ],
+  "chat_case": {
+    "question": "Show factories in Ontario",
+    "answer": {
+      "intent": "filter",
+      "similarity": 0.4621137339829096,
+      "filters": {
+        "province": "ON"
+      },
+      "apply": true,
+      "action": null,
+      "reply": "1,107 manufacturing candidates match Ontario. These are NPRI 2024 records, not AI detections.",
+      "count": 1107
+    },
+    "passed": true
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "type": "FeatureCollection",
+  "features": [],
+  "total": 0,
+  "bbox": [
+    -79.75622999696976,
+    43.22541688825009,
+    -79.73157000303023,
+    43.243383111749914
+  ],
+  "ai_generated": true,
+  "verified_factory_detections": false,
+  "provenance": {
+    "source": "Google Earth Engine",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "dates": [
+      "2024-06-01",
+      "2024-09-01"
+    ],
+    "bbox_wgs84": [
+      -79.75622999696976,
+      43.22541688825009,
+      -79.73157000303023,
+      43.243383111749914
+    ],
+    "crs": "EPSG:4326",
+    "width": 200,
+    "height": 200,
+    "native_resolution_m": 10,
+    "valid_pixel_fraction": 1.0,
+    "scene_count": 9,
+    "sha256": "0989882caa235c325b8f536b670f35b71e6fc0daef4c7f9dc2389c348ee09bfd",
+    "retrieved_at_utc": "2026-11-23T17:40:41.361406+00:00",
+    "attribution": "Contains modified Copernicus Sentinel data (2024)"
+  },
+  "quality_warnings": [],
+  "notice": "Pretrained zero-shot proposals. Not verified factory boundaries or calibrated probabilities."
+}
