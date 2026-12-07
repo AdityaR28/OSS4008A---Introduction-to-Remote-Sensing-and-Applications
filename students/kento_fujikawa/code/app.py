@@ -230,7 +230,7 @@ left, right = st.columns([3, 2], gap="large")
 
 with left:
     st.subheader(f"Flood records, {y0}–{y1}" if y0 != y1 else f"Flood records, {y0}")
-    m = folium.Map(location=[56.1, -96], zoom_start=3, tiles="cartodbpositron")
+    m = folium.Map(location=[56.1, -96], zoom_start=3, tiles="OpenStreetMap")
     vmax = max(max(counts.values()), 1)
     if provinces:
         import branca.colormap as cm
