@@ -152,7 +152,44 @@ def load_evaluated_model_summary(project_dir=DEFAULT_AI_PROJECT_DIR):
         return {'ready': False, 'status': 'AI evaluation unavailable: '+str(exc)[:140],
                 'metrics': None, 'test_sites': None}
 
-def build_dashboard_html(data,status=None,model_predictions=None,evaluation=None):
+def load_auto_footprints(data,root,matcher_sha256,reference_csv):
+    """Load only existing, version-matched official selections; no geographic reprocessing."""
+    import hashlib
+    from pyproj import Geod
+    from shapely.geometry import shape
+    root=Path(root)
+    def digest(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    try:
+        manifest=json.loads((root/'inventory.json').read_text())
+        cache=json.loads((root/'official_trace_cache.json').read_text())
+        sites={s['site_key']:s for s in manifest['sites']}
+        if (not manifest.get('run_complete') or not matcher_sha256 or
+            manifest['reference_csv_sha256']!=digest(reference_csv) or
+            cache['inventory_sha256']!=digest(root/'inventory.json') or
+            cache['matcher_sha256']!=matcher_sha256 or
+            set(cache['sites'])!=set(sites)):
+            raise ValueError('Official footprint cache does not match current source data')
+        geod=Geod(ellps='WGS84'); index={}
+        for key,s in sites.items():
+            index.setdefault((round(float(s['latitude']),7),round(float(s['longitude']),7)),[]).append(key)
+        features={}
+        for key,r in cache['sites'].items():
+            if r.get('status') not in ('CANDIDATE','REVIEW_CANDIDATE') or not r.get('selected') or not r.get('geometry'):continue
+            g=shape(r['geometry'])
+            if g.geom_type not in ('Polygon','MultiPolygon') or g.is_empty or not g.is_valid:continue
+            features[key]={'geometry':r['geometry'],'status':r['status'],'site_key':key}
+        by_record={}
+        for r in normalize_records(data):
+            if r['type'].strip().lower()!='hospital':continue
+            near=index.get((round(r['lat'],7),round(r['lon'],7))) or sites.keys()
+            ranked=sorted((abs(geod.inv(r['lon'],r['lat'],float(sites[k]['longitude']),float(sites[k]['latitude']))[2]),k) for k in near)
+            if ranked and ranked[0][0]<=2 and ranked[0][1] in features:by_record[r['key']]=ranked[0][1]
+        return {'ready':True,'by_record':by_record,'features':features}
+    except (OSError,ValueError,KeyError,TypeError) as exc:
+        return {'ready':False,'by_record':{},'features':{},'message':'Automatic outlines unavailable: '+str(exc)[:140]}
+
+
+def build_dashboard_html(data,status=None,model_predictions=None,evaluation=None,auto_footprints=None):
     status=status or {'label':'Canadian healthcare reference data','message':''}
     payload=json.dumps(normalize_records(data),ensure_ascii=False,separators=(',',':'),allow_nan=False)
     source=json.dumps(status,ensure_ascii=False,separators=(',',':'))
@@ -160,7 +197,8 @@ def build_dashboard_html(data,status=None,model_predictions=None,evaluation=None
     def safe_json(x):return x.replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
     rendered=(UI_TEMPLATE.replace('__FACILITY_DATA_JSON__',safe_json(payload))
                          .replace('__DATASET_STATUS_JSON__',safe_json(source))
-                         .replace('__MODEL_EVALUATION_JSON__',safe_json(evaluation_json)))
+                         .replace('__MODEL_EVALUATION_JSON__',safe_json(evaluation_json))
+                         .replace('__AUTO_FOOTPRINTS_JSON__',safe_json(json.dumps(auto_footprints or {'ready':False,'by_record':{},'features':{}},ensure_ascii=False,separators=(',',':'),allow_nan=False))))
     if model_predictions:
         # Preload only model-verified candidates into the existing green marker layer.
         signature='let importedPredictions=[];'
@@ -177,7 +215,7 @@ def build_dashboard_html(data,status=None,model_predictions=None,evaluation=None
     return rendered
 
 
-def launch_colab_dashboard(screen_margin_px=65):
+def launch_colab_dashboard(screen_margin_px=65,official_matcher_sha256=None):
     data,message=load_facilities()
     source_file=Path('/content/odhf_facilities.source.json') if Path('/content').exists() else Path('odhf_facilities.source.json')
     source={'label':'Statistics Canada references','message':message}
@@ -187,11 +225,14 @@ def launch_colab_dashboard(screen_margin_px=65):
             source['label']=meta.get('source_version','Statistics Canada references')
         except (OSError,ValueError):pass
     print('Dashboard source:',source['label'],'|',message)
-    predictions, prediction_status=load_verified_model_predictions()
-    evaluation=load_evaluated_model_summary()
+    predictions, prediction_status=[], 'Legacy YOLO overlays disabled; saved U-Net used for explicit scans only.'
+    evaluation={'ready':False,'status':'U-Net model not found','mask_available':False}
     print('AI overlay:', prediction_status)
     print('AI evaluation:', evaluation['status'])
-    output=build_dashboard_html(data,source,model_predictions=predictions,evaluation=evaluation)
+    import os
+    root=Path(os.environ.get('OSS4008_PROJECT_ROOT','/content/drive/MyDrive/carleton/Fourth Year/First Semester/Remote Sensing/Project'))/'03_Data'/'hospital_subsets_v2'
+    auto=load_auto_footprints(data,root,official_matcher_sha256,Path('/content/odhf_facilities.csv'))
+    output=build_dashboard_html(data,source,model_predictions=predictions,evaluation=evaluation,auto_footprints=auto)
     if 'evaluated model detections available' in prediction_status:
         output=output.replace(
             'Image-based hospital detection is planned, but no trained detector is connected.',
@@ -201,10 +242,13 @@ def launch_colab_dashboard(screen_margin_px=65):
     if not 40 <= screen_margin_px <= 240:
         raise ValueError("screen_margin_px must be between 40 and 240")
     markup=('<iframe title="Hospital Infrastructure Canada dashboard" '
-            f'style="display:block;width:100%;height:calc(100dvh - {screen_margin_px}px);min-height:480px;border:0;border-radius:10px" '
-            'sandbox="allow-scripts allow-same-origin allow-forms" '
+            f'style="display:block;width:100%;height:1100px;min-height:560px;border:0;border-radius:10px" '
+            'sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" '
             'referrerpolicy="strict-origin-when-cross-origin" srcdoc="'+html.escape(output,quote=True)+'"></iframe>')
-    display(HTML(markup))
+    import warnings
+    with warnings.catch_warnings():
+        warnings.filterwarnings('ignore',message='Consider using IPython.display.IFrame instead',category=UserWarning)
+        display(HTML(markup))
     return {'records_loaded':len(data),'data_source':source['label'],'ui':'Notebook-native Leaflet (no Gradio)'}
 
 UI_TEMPLATE = r"""<!doctype html>
@@ -223,16 +267,17 @@ UI_TEMPLATE = r"""<!doctype html>
 
 :root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#203248;background:#f4f7fb;font-size:13px}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden}
+html,body{margin:0;height:100%;overflow:auto}
 body{background:#f8fafc}
 button,input,select{font:inherit}
 button{cursor:pointer}
-.page{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;padding:12px 14px;gap:9px;background:#f8fafc}
+.page{width:100%;height:100%;min-height:560px;display:flex;flex-direction:column;padding:12px 14px;gap:9px;background:#f8fafc}
 .header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:0 0 auto;min-height:33px}
+.display-controls{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;justify-content:flex-start;padding:9px 10px}.display-controls label{margin:0;display:flex;align-items:center;gap:4px;white-space:nowrap}.display-controls input[type=range]{width:76px;height:18px;padding:0}.display-controls select{width:55px;height:24px;padding:0 3px}.header{flex-wrap:wrap}.map-footer{flex-wrap:wrap}
 .header-title{font-size:18px;font-weight:750;line-height:1.15;letter-spacing:-.25px}
 .subtitle,.muted{font-size:10px;color:#657387}
 .tag{border:1px solid #dce3ea;border-radius:14px;color:#5b6980;font-size:10px;padding:4px 8px;white-space:nowrap}
-.main{order:1;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(255px,.86fr);gap:12px}
+.main{order:1;flex:1;min-height:365px;display:grid;grid-template-columns:minmax(0,var(--map-share,2.3333333333fr)) minmax(255px,1fr);gap:12px}
 .panel{min-width:0;min-height:0;border:1px solid #dce3ea;border-radius:11px;overflow:hidden;background:#fff}
 .main>.panel:first-child{display:flex;flex-direction:column}
 .searchbar,.toolbar{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid #e2e7ed;flex:0 0 auto}
@@ -240,7 +285,7 @@ button{cursor:pointer}
 input,select{border:1px solid #d9e1e8;border-radius:6px;background:#fff;color:#253449;padding:0 8px;height:30px;width:100%;font-size:11px}
 .btn{border:1px solid #d9e1e8;border-radius:6px;padding:6px 8px;background:#f6f8fa;color:#2c415a;font-weight:650;font-size:10px;white-space:nowrap}
 .btn:hover{background:#eaf1ff}.btn.blue{background:#295fd8;color:#fff;border-color:#295fd8}.btn.active{background:#e0eafb;color:#1f56c2;border-color:#6792f0}
-.toolbar{min-height:37px;flex-wrap:wrap}.toolbar .selection{font-size:10px;color:#245ab6;font-weight:650;margin-left:auto}
+.toolbar{min-height:37px;flex-wrap:wrap}.bottom-toolbar{border-top:1px solid #e2e7ed;border-bottom:1px solid #e2e7ed;background:#fbfcfe}.toolbar .selection{font-size:10px;color:#245ab6;font-weight:650;margin-left:auto}
 #map{position:relative;flex:1 1 auto;min-height:255px;width:100%;background:#eaf0e8;z-index:1}
 .map-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px;color:#69768b;font-size:10px;flex:0 0 auto;min-height:28px}
 .assistant{display:flex;flex-direction:column;height:100%}
@@ -251,7 +296,8 @@ input,select{border:1px solid #d9e1e8;border-radius:6px;background:#fff;color:#2
  .nav-result-list{margin-top:7px;display:flex;flex-direction:column;gap:5px}.nav-result{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #dee5ec;padding-top:5px}.nav-result span{min-width:0;flex:1}.nav-result button{flex:0 0 auto}
 .prompts{display:flex;flex-direction:column;gap:5px;margin-top:7px}.prompts button{border:1px solid #dce3ea;border-radius:6px;background:#fff;color:#374c66;font-size:10px;padding:6px;text-align:left}
 .ask{display:flex;gap:5px;padding:6px;border-top:1px solid #e2e7ed;flex:0 0 auto}.ask input{min-width:0;flex:1}.ask button{border:0;background:#295fd8;color:#fff;border-radius:6px;padding:0 12px}
-.filters{order:2;border:1px solid #dce3ea;border-radius:10px;overflow:visible;background:#fff;flex:0 0 auto}
+.ask button:disabled{opacity:.85;cursor:wait}.chat-spinner{display:inline-block;width:13px;height:13px;border:2px solid #ffffff70;border-top-color:#fff;border-radius:50%;animation:chatspin .8s linear infinite;vertical-align:middle}@keyframes chatspin{to{transform:rotate(360deg)}}.chat-status{font-size:10px;color:#52647a;padding:0 8px 4px}.chat-status[hidden]{display:none}
+.settings-band{order:2;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:9px;flex:0 0 auto}.filters,.accessibility{border:1px solid #dce3ea;border-radius:10px;overflow:visible;background:#fff;flex:0 0 auto}
 .heading{padding:5px 9px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #e2e7ed}.heading strong{font-size:11px}
 .filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:6px 9px}
 label{display:block;font-weight:650;font-size:10px;color:#657387;margin-bottom:4px}select:disabled{opacity:.48;cursor:not-allowed}
@@ -261,8 +307,9 @@ label{display:block;font-weight:650;font-size:10px;color:#657387;margin-bottom:4
 #result-rows,.results{display:none!important}
 .notice{order:3;flex:0 0 auto;font-size:10px;color:#596a83;margin:0;padding:1px 3px;max-height:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .notice.error{color:#aa3333}
-.pin{display:block;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:#cf4949;box-shadow:0 1px 5px #0005}.pin.clinic{background:#d3944a}.pin.other{background:#718aa0}.pin.pred{background:#1e9e6d}
+.pin{display:block;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:#cf4949;box-shadow:0 1px 5px #0005}.ref-cluster{width:34px;height:34px;border-radius:50%;background:rgba(207,73,73,.92);border:2px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;font:700 12px/1 system-ui,Segoe UI,Arial,sans-serif;box-shadow:0 2px 7px #0004}.cluster-icon{background:transparent;border:0}
 .leaflet-popup-content{font-size:12px;line-height:1.5}.leaflet-control-attribution{font-size:9px!important}
+@media(max-width:1050px){.settings-band{grid-template-columns:1fr}}
 @media(max-width:740px){html,body{overflow:auto;height:auto}.page{height:auto;min-height:700px}.main{grid-template-columns:1fr;min-height:590px}.main>.panel:first-child{min-height:350px}#map{min-height:255px}.assistant{height:230px}.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar .selection{margin-left:0}}
 </style>
 </head>
@@ -275,28 +322,35 @@ label{display:block;font-weight:650;font-size:10px;color:#657387;margin-bottom:4
 <div class="main">
  <section class="panel">
   <form class="searchbar" id="search-form"><span aria-hidden="true">⌕</span><input id="search" aria-label="Search Canadian city" value="Ottawa" placeholder="Search any Canadian city or town"/><button class="btn blue" type="submit" id="search-btn">Search</button></form>
-  <div class="toolbar"><button class="btn" id="draw-circle" type="button">◯ Draw circle</button><button class="btn" id="clear-area" type="button">Clear selection</button><button class="btn" id="reset-view" type="button">⌖ Reset view</button><button class="btn blue" id="run-ai" type="button" title="Scan small drawn area or hospital-reference image sites across the selected city">✦ Run AI</button><button class="btn" id="trace-roofs" type="button" title="Trace real map building polygons near a selected pin or drawn circle; NOT confirmed hospital buildings">Trace large buildings</button><select id="trace-radius" aria-label="Tracing distance from hospital pin" title="Distance from red reference pin" style="width:72px;height:27px;padding:2px;font-size:10px"><option value="100">100 m</option><option value="180" selected>180 m</option><option value="250">250 m</option><option value="350">350 m</option></select><select id="trace-area" aria-label="Minimum mapped building area" title="Minimum building area, not roof height" style="width:103px;height:27px;padding:2px;font-size:10px"><option value="500">500 m²+</option><option selected value="900">900 m²+</option><option value="1500">1500 m²+</option><option value="2500">2500 m²+</option></select><span class="selection" id="selection">25 km study radius</span></div>
+
   <div id="map" aria-label="Interactive map showing Statistics Canada reference healthcare facilities"></div>
-  <div class="map-footer"><span><span id="location-label">Ottawa, Ontario</span> · <span id="map-provider">Loading map…</span></span><span id="location-count">Loading references…</span></div>
+  <div class="toolbar bottom-toolbar" aria-label="Map actions"><button class="btn" id="draw-circle" type="button">◯ Draw circle</button><button class="btn" id="clear-area" type="button">Clear selection</button><button class="btn" id="reset-view" type="button">⌖ Reset view</button><button class="btn blue" id="run-ai" type="button" title="Find hospitals in the selected city area and analyze available Ontario hospital-site imagery">✦ Run AI</button><button class="btn" id="image-only" type="button" title="Independent image-only research test, 20–500 m radius in Ontario">Image-only test</button><span class="selection" id="selection">25 km study radius</span></div>
+  <div class="map-footer"><span><span id="location-label">Ottawa, Ontario</span> · <span id="map-provider">Loading map…</span></span><span id="location-count">Loading references…</span><span id="highlight-status" role="status" aria-live="polite"></span></div>
  </section>
  <section class="panel assistant">
-  <div class="assistant-title"><div><strong>✦ Map assistant</strong><div class="subtitle">Hospital map expert · reference-grounded answers</div></div><span class="tag">Grounded references + local LLM</span></div>
+  <div class="assistant-title"><div><strong>✦ Map assistant</strong><div class="subtitle">Hospital map expert · reference-grounded answers</div></div><span class="tag">Grounded references + optional local AI</span></div>
   <div class="assistant-body" id="messages"><div class="msg">Search a city or draw a circle to explore Canadian healthcare facilities. I can help navigate the map and count known reference sites.<div class="prompts"><button data-prompt="Show hospitals in Ottawa" type="button">Show hospitals in Ottawa</button><button data-prompt="How many facilities are in my selected area?" type="button">Count selected facilities</button><button data-prompt="Can AI identify hospitals from satellite images?" type="button">Explain AI detection</button></div></div></div>
-  <form class="ask" id="chat-form"><input id="question" placeholder="Ask about a hospital or selected area…" aria-label="Ask map assistant"/><button type="submit" aria-label="Send message">➤</button></form>
+  <div class="chat-status" id="chat-status" role="status" aria-live="polite" hidden>Thinking…</div><form class="ask" id="chat-form"><input id="question" placeholder="Ask about a hospital or selected area…" aria-label="Ask map assistant"/><button id="chat-send" type="submit" aria-label="Send message">➤</button></form>
  </section>
 </div>
+<div class="settings-band">
 <section class="filters">
  <div class="heading"><strong>Filters &amp; map layers</strong><span class="muted" id="data-state">Source: waiting for data</span></div>
  <div class="filter-grid">
   <div><label for="facility-type">Facility type</label><select id="facility-type"><option value="all">All facility types</option></select></div>
   <div><label for="study-radius">Area radius</label><select id="study-radius"><option value="5">5 km</option><option value="10">10 km</option><option selected value="25">25 km</option><option value="50">50 km</option><option value="100">100 km</option></select></div>
  </div>
- <div class="filter-foot"><label><input type="checkbox" checked id="show-refs"/> Known facilities</label><label><input type="checkbox" checked id="show-pred"/> AI detections <span id="ai-count">(0)</span></label><span class="ai-state" id="ai-state">AI not trained</span><button class="btn" id="reset-filters">Reset filters</button></div>
+ <div class="filter-foot"><label><input type="checkbox" checked id="show-refs"/> Known facilities</label><label><input type="checkbox" id="show-pred"/> AI predicted boundaries <span id="ai-count">(0)</span></label><label><input type="checkbox" id="show-errors"/> Show unmatched / uncertain predictions</label><span class="ai-state" id="ai-state">AI not trained</span><button class="btn" id="reset-filters">Reset filters</button></div>
 
 </section>
+<section class="accessibility" aria-label="Accessibility and display">
+ <div class="heading"><strong>Accessibility &amp; display</strong></div>
+ <div class="display-controls"><label>Height <input id="display-height" type="range" min="560" max="1200" step="20" value="1100"/><span id="height-value">1100 px</span></label><label>Map width <input id="map-width" type="range" min="55" max="80" step="5" value="70"/><span id="width-value">70%</span></label><label>Trace zoom <select id="outline-zoom"><option>15</option><option selected>16</option><option>17</option><option>18</option></select></label><button class="btn" id="reset-display" type="button">Reset size</button></div>
+</section>
+</div>
 <div hidden id="results-count"></div><div hidden id="area-description"></div><div hidden id="result-rows"></div>
-<div class="notice" id="source-note">Red = official facility reference · Green = experimental AI bounding boxes · Amber = mapped building candidates (not verified hospitals).</div>
-<script type="application/json" id="facility-data">__FACILITY_DATA_JSON__</script><script type="application/json" id="dataset-status">__DATASET_STATUS_JSON__</script><script type="application/json" id="model-evaluation">__MODEL_EVALUATION_JSON__</script>
+<div class="notice" id="source-note">Red = reference location · Gold = official footprint candidate (dashed = lower confidence).</div>
+<script type="application/json" id="facility-data">__FACILITY_DATA_JSON__</script><script type="application/json" id="dataset-status">__DATASET_STATUS_JSON__</script><script type="application/json" id="model-evaluation">__MODEL_EVALUATION_JSON__</script><script type="application/json" id="auto-footprints">__AUTO_FOOTPRINTS_JSON__</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
@@ -308,8 +362,9 @@ label{display:block;font-weight:650;font-size:10px;color:#657387;margin-bottom:4
  const records=JSON.parse($('facility-data').textContent);
  const datasetStatus=JSON.parse($('dataset-status').textContent);
  const evaluation=JSON.parse($('model-evaluation').textContent);
- let experimentalReady=false;
- let selectedFacilityKey=null;
+ const autoFootprints=JSON.parse($('auto-footprints').textContent);
+ let experimentalReady=Boolean(evaluation.mask_available); let lastScan=null;
+ let selectedFacilityKey=null;let chatScope=null;let chatBusy=false;
  const centerFallback={lat:45.4215,lon:-75.6972,name:'Ottawa, Ontario'};
  const commonCities={ottawa:[45.4215,-75.6972,'Ottawa, Ontario'],halifax:[44.6488,-63.5752,'Halifax, Nova Scotia'],toronto:[43.6532,-79.3832,'Toronto, Ontario'],vancouver:[49.2827,-123.1207,'Vancouver, British Columbia'],montreal:[45.5017,-73.5673,'Montréal, Quebec'],calgary:[51.0447,-114.0719,'Calgary, Alberta'],edmonton:[53.5461,-113.4938,'Edmonton, Alberta'],winnipeg:[49.8951,-97.1384,'Winnipeg, Manitoba']};
  let city={...centerFallback};let selectedCircle=null;let selected=[];let importedPredictions=[];let drawing=false;let busy=false;
@@ -366,128 +421,166 @@ label{display:block;font-weight:650;font-size:10px;color:#657387;margin-bottom:4
  });
  const studyCircle=L.circle([city.lat,city.lon],{radius:25000,color:'#2563db',weight:1.7,fillColor:'#2563db',fillOpacity:.045,dashArray:'6 4'}).addTo(map);
  const drawnGroup=L.featureGroup().addTo(map);
- const cluster=(L.markerClusterGroup?L.markerClusterGroup({chunkedLoading:true,showCoverageOnHover:false,maxClusterRadius:45}):L.layerGroup()).addTo(map);
+ const cluster=(L.markerClusterGroup?L.markerClusterGroup({chunkedLoading:true,showCoverageOnHover:false,maxClusterRadius:45,
+   iconCreateFunction(group){return L.divIcon({html:'<div class="ref-cluster"><span>'+group.getChildCount()+'</span></div>',className:'cluster-icon',iconSize:[34,34]});}
+ }):L.layerGroup()).addTo(map);
  const predictionLayer=L.layerGroup().addTo(map);
+ const automaticFootprintLayer=L.featureGroup().addTo(map);
  const mappedFootprintLayer=L.featureGroup().addTo(map);
+ const AUTO_HIGHLIGHT_RADIUS=250, AUTO_HIGHLIGHT_MIN_AREA=500;
+ function closeScale(){return map.getZoom()>=Number($('outline-zoom').value||16);}
+ let lastOutlineMode=null;
+ function applyDisplaySize(){
+   const height=Number($('display-height').value),width=Number($('map-width').value);
+   $('height-value').textContent=height+' px';$('width-value').textContent=width+'%';
+   document.documentElement.style.setProperty('--map-share',(width/(100-width))+'fr');
+   try{if(window.frameElement){window.frameElement.style.height=height+'px';const host=window.parent;host.google?.colab?.output?.setIframeHeight?.(height+8,true,{maxHeight:1600});}}catch(e){console.warn('Colab output sizing:',e);}
+   requestAnimationFrame(()=>map.invalidateSize());
+ }
+ $('display-height').oninput=applyDisplaySize;$('map-width').oninput=applyDisplaySize;
+ $('outline-zoom').onchange=()=>{clearHighlight();renderKnownLayers();};
+ $('reset-display').onclick=()=>{$('display-height').value='1100';$('map-width').value='70';$('outline-zoom').value='16';applyDisplaySize();clearHighlight();renderKnownLayers();};
  const availableTypes=Array.from(new Set(records.map(r=>r.type||'Unspecified'))).sort((a,b)=>a.localeCompare(b));
  for(const type of availableTypes){const opt=document.createElement('option');opt.value=type;opt.textContent=type;typeSelect.appendChild(opt);}
  const defaultHospital=availableTypes.find(t=>/^hospitals?$/i.test(t.trim()));
  if(defaultHospital)typeSelect.value=defaultHospital;
  function esc(value){const span=document.createElement('span');span.textContent=String(value??'');return span.innerHTML;}
- const icon=(kind,pred=false)=>L.divIcon({className:'',html:'<span class="pin '+(pred?'pred':kind.includes('hospital')?'':kind.includes('clinic')?'clinic':'other')+'"></span>',iconSize:[18,18],iconAnchor:[9,9]});
+ const icon=()=>L.divIcon({className:'',html:'<span class="pin"></span>',iconSize:[18,18],iconAnchor:[9,9]});
+ // Group only plausible same-site records, never delete raw source rows.
+ const isHospital=r=>/^hospitals?$/i.test((r.type||'').trim());
+ function addressKey(address){
+   const tokens=String(address||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().match(/[a-z0-9]+/g)||[];
+   const number=tokens.find(t=>/^\d+[a-z]?$/.test(t));
+   if(!number)return '';
+   const aliases={street:'st',avenue:'ave',road:'rd',boulevard:'blvd',drive:'dr',rue:'st',chemin:'rd',avenue:'ave'};
+   const rest=tokens.filter(t=>t!==number).map(t=>aliases[t]||t).sort();
+   return rest.length?number+' '+rest.join(' '):'';
+ }
+ function groupSites(rows,distance){
+   const groups=[];
+   const ordered=[...rows].sort((a,b)=>Number(isHospital(b))-Number(isHospital(a))||String(a.key).localeCompare(String(b.key),undefined,{numeric:true}));
+   for(const r of ordered){
+     const addr=addressKey(r.address);
+     const group=groups.find(g=>{
+       const a=g.primary, d=distance([r.lat,r.lon],[a.lat,a.lon]);
+       if(r.province&&a.province&&r.province!==a.province)return false;
+       const other=addressKey(a.address);
+       return (addr&&other&&addr===other&&d<=180)|| (d<=8&&(!addr||!other||addr===other));
+     });
+     if(group)group.members.push(r);else groups.push({primary:r,members:[r]});
+   }
+   return groups;
+ }
+ let highlightRequest=0,hiddenManualMarker=null,hiddenAutoOutline=null;
+ function clearHighlight(){highlightRequest++;mappedFootprintLayer.clearLayers();if(hiddenManualMarker){if($('show-refs').checked)cluster.addLayer(hiddenManualMarker);hiddenManualMarker=null;}if(hiddenAutoOutline){if($('show-refs').checked)automaticFootprintLayer.addLayer(hiddenAutoOutline);hiddenAutoOutline=null;}$('highlight-status').textContent='';}
+ function cachedFeature(group){
+   const hits=group.members.filter(isHospital).map(r=>autoFootprints.features[autoFootprints.by_record[r.key]]).filter(Boolean);
+   return hits.find(f=>f.status==='CANDIDATE')||hits[0]||null;
+ }
+ function outlineStyle(review){return {color:'#e9ad25',weight:3,opacity:1,fillColor:'#facc15',fillOpacity:.25,...(review?{dashArray:'6 5'}:{})};}
+ function addAutomaticOutline(group,f){
+   const review=f.status==='REVIEW_CANDIDATE';
+   const layer=L.geoJSON(f.geometry,{style:outlineStyle(review)}).addTo(automaticFootprintLayer);
+   const note=document.createElement('span');note.textContent=group.primary.name+' · '+(review?'Lower-confidence candidate':'Official footprint candidate')+' · Unverified';
+   layer.bindTooltip(note);layer.bindPopup(()=>popupContent(group),{autoPan:false,maxHeight:250});
+   layer.on('click',()=>{selectedFacilityKey=group.primary.key;});
+   return layer;
+ }
+ function renderHighlightedFeature(feature,data,title,lat,lon){
+   const props=feature.properties||{},source=String(data?.source||'Official Canadian building and road data');
+   const review=props.status==='REVIEW_CANDIDATE';
+   const note=document.createElement('span');note.textContent=(review?'Lower-confidence candidate':'Building footprint candidate')+' · '+source+' · '+(data.scope==='area'?'Nearby building, not verified hospital':'Not verified hospital roof');
+   const layer=L.geoJSON(feature.geometry,{style:outlineStyle(review)});
+   layer.bindTooltip(note);
+   const bounds=layer.getBounds();if(bounds.isValid()){map.fitBounds(bounds.extend([lat,lon]),{maxZoom:18,padding:[35,35],animate:false});if(!closeScale())map.setView(bounds.getCenter(),Number($('outline-zoom').value),{animate:false});}layer.addTo(mappedFootprintLayer);
+   $('highlight-status').textContent=review?'Lower-confidence outline (unverified)':'Official footprint candidate (unverified)';
+   return {source,props,layer};
+ }
+ async function autoHighlightReference(key){return showMappedFootprint({key:String(key),radius_m:AUTO_HIGHLIGHT_RADIUS,minimum_area_m2:AUTO_HIGHLIGHT_MIN_AREA,automatic:true},{silent:true});}
  function activeArea(){if(selectedCircle)return {center:selectedCircle.getLatLng(),radius:selectedCircle.getRadius()};return {center:L.latLng(city.lat,city.lon),radius:Number($('study-radius').value)*1000};}
  function getMatches(){const a=activeArea();const kind=typeSelect.value;
- return records.filter(r=>Number.isFinite(r.lat)&&Number.isFinite(r.lon)&&map.distance(a.center,[r.lat,r.lon])<=a.radius&&
+ return records.filter(r=>Number.isFinite(r.lat)&&Number.isFinite(r.lon)&&(chatScope?chatScope.keys.has(r.key):map.distance(a.center,[r.lat,r.lon])<=a.radius)&&
  (kind==='all'||r.type===kind))
  .map(r=>({...r,dist:map.distance(a.center,[r.lat,r.lon])/1000})).sort((a,b)=>a.dist-b.dist);
  }
- function updateAreaOverlay(){if(selectedCircle){map.removeLayer(studyCircle);$('selection').textContent='Drawn circle: '+(selectedCircle.getRadius()/1000).toFixed(1)+' km';}
+ function updateAreaOverlay(){if(chatScope&&chatScope.boundary){map.removeLayer(studyCircle);$('selection').textContent='Chat: '+chatScope.label;return;}if(selectedCircle){map.removeLayer(studyCircle);$('selection').textContent='Drawn circle: '+(selectedCircle.getRadius()/1000).toFixed(1)+' km';}
  else {const a=activeArea();studyCircle.setLatLng(a.center).setRadius(a.radius);if(!map.hasLayer(studyCircle))studyCircle.addTo(map);$('selection').textContent=Number($('study-radius').value)+' km study radius';}}
- function popupContent(r){const div=document.createElement('div');div.innerHTML='<strong>'+esc(r.name)+'</strong><div>'+esc(r.type)+'</div>'+
- (r.address?'<div>'+esc(r.address)+'</div>':'')+(r.ownership?'<div>Owner: '+esc(r.ownership)+'</div>':'')+
- '<div style="font-size:10px;color:#777;margin-top:5px">Statistics Canada reference — NOT an AI detection</div>';
- const ask=document.createElement('button');ask.type='button';ask.className='btn';
- ask.textContent='Ask about this facility';ask.style.marginTop='7px';
- ask.onclick=()=>{selectedFacilityKey=r.key;addChat('Selected '+r.name+'. Ask a question in the map assistant about this official reference.');};
- div.appendChild(ask);
- if((r.type||'').toLowerCase()==='hospital'){
-   const roof=document.createElement('button');roof.type='button';roof.className='btn';roof.style.marginLeft='5px';
-   roof.textContent='Trace large buildings';roof.title='Show mapped building footprints around this red hospital reference, not AI detections';
-   roof.onclick=()=>{selectedFacilityKey=r.key;showMappedFootprint({key:r.key,radius_m:Number($('trace-radius').value),minimum_area_m2:Number($('trace-area').value)});};div.appendChild(roof);
+ function popupContent(group){
+   const r=group.primary,div=document.createElement('div');
+   div.innerHTML='<strong>'+esc(r.name)+'</strong><div>'+esc(r.address||'Address not listed')+'</div><div style="margin-top:5px;font-size:11px">'+group.members.length+' reference record(s) at this location</div>';
+   for(const member of group.members){
+     const line=document.createElement('div');line.style.cssText='border-top:1px solid #e2e7ed;padding-top:5px;margin-top:5px';
+     const label=document.createElement('div');label.textContent=member.name+' · '+member.type;line.appendChild(label);
+     const ask=document.createElement('button');ask.type='button';ask.className='btn';ask.textContent='Ask about this facility';
+     ask.onclick=()=>{if(chatBusy)return;selectedFacilityKey=member.key;map.closePopup();answer('What services does this facility offer?',true);};line.appendChild(ask);div.appendChild(line);
+   }
+   const note=document.createElement('div');note.style.cssText='font-size:10px;color:#777;margin-top:5px';note.textContent='Statistics Canada records grouped by address/location; not AI detections.';div.appendChild(note);
+   return div;
  }
- return div;}
- function locate(r){map.flyTo([r.lat,r.lon],Math.max(map.getZoom(),14),{duration:.55});const m=markersById.get(r.key);if(m&&cluster.zoomToShowLayer)cluster.zoomToShowLayer(m,()=>m.openPopup());else if(m)m.openPopup();}
  const markersById=new Map();
+ function focusSite(r){
+   const entry=markersById.get(r.key),primary=entry?.group.primary||r;
+   selectedFacilityKey=r.key;$('show-pred').checked=false;renderPredictions();clearHighlight();
+   const f=entry&&cachedFeature(entry.group);
+   const targetZoom=Math.max(17,Number($('outline-zoom').value||16));
+   if(f){const bounds=L.geoJSON(f.geometry).getBounds();if(bounds.isValid())map.setView(bounds.getCenter(),targetZoom,{animate:false});else map.setView([primary.lat,primary.lon],targetZoom,{animate:false});}
+   else map.setView([primary.lat,primary.lon],targetZoom,{animate:false});
+   if(lastOutlineMode!==closeScale())renderKnownLayers();
+   const current=markersById.get(r.key);
+   if(current?.outline){const bounds=current.outline.getBounds();map.openPopup(popupContent(current.group),bounds.getCenter(),{autoPan:false,maxHeight:250});return;}
+   if(current?.marker){if(cluster.zoomToShowLayer)cluster.zoomToShowLayer(current.marker,()=>current.marker.openPopup());else current.marker.openPopup();}
+   // If cache is unavailable rather than a known unmatched site, keep existing manual fallback.
+   if(!autoFootprints.ready&&(isHospital(r)||isHospital(primary)))autoHighlightReference(isHospital(r)?r.key:primary.key);
+ }
+ function locate(r){focusSite(r);}
  function navigateToReference(key){
-   // Only local, loaded ODHF references are eligible; never trust LLM-provided coordinates.
-   const target=records.find(x=>x.key===String(key) && (x.type||'').toLowerCase()==='hospital');
+   const target=records.find(x=>x.key===String(key)&&isHospital(x));
    if(!target){addChat('This hospital reference is not available in the current dataset.');return;}
-   city={lat:target.lat,lon:target.lon,name:target.name};
-   selectedCircle=null;drawnGroup.clearLayers();selectedFacilityKey=target.key;
-   $('show-refs').checked=true;typeSelect.value=defaultHospital||'all';
-   $('study-radius').value='5';
-   $('search').value=target.name;
-   // Navigating only moves the map; it does not automatically start a costly AI scan.
-   map.flyTo([target.lat,target.lon],16,{duration:.65});refresh();
-   const mark=markersById.get(target.key);
-   if(mark&&cluster.zoomToShowLayer)cluster.zoomToShowLayer(mark,()=>mark.openPopup());
-   else if(mark)mark.openPopup();
-   addChat('Map moved to '+target.name+' ('+(target.address||'official reference location')+'). This is an ODHF reference pin, not a verified AI-detected roof.');
+   // Preserve the entire current search, including other visible facilities.
+   if(!markersById.has(target.key)){
+     chatScope=null;city={lat:target.lat,lon:target.lon,name:target.name};selectedCircle=null;drawnGroup.clearLayers();
+     $('show-refs').checked=true;typeSelect.value=defaultHospital||'all';$('study-radius').value='5';$('search').value=target.name;refresh();
+   }
+   focusSite(target);addChat('Map moved to '+target.name+'. Looking for its building outline.');
  }
- async function showMappedFootprint(request){
-   let kernel=null;
-   try{kernel=window.google?.colab?.kernel||window.parent?.google?.colab?.kernel||null;}catch(_e){kernel=window.google?.colab?.kernel||null;}
-   if(!kernel||typeof kernel.invokeFunction!=='function'){
-     addChat('Building tracing needs a running Colab notebook.');return;
-   }
-   const radius=Number(request?.radius_m);
-   if(!Number.isFinite(radius)||radius<20||radius>350){
-     addChat('Draw a circle between 20 and 350 metres, or choose a red hospital pin (180-metre search). Map tile squares are not distance units.');return;
-   }
-   let title='selected area';
-   if(request.key!==undefined){
-      const ref=records.find(x=>x.key===String(request.key)&&(x.type||'').toLowerCase()==='hospital');
-      if(!ref){addChat('Select a red official hospital pin or draw a circle.');return;}
-      title=ref.name;
-   }else{
-      const lat=Number(request.lat),lon=Number(request.lon);
-      if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<41||lat>84||lon< -142||lon> -52){
-        addChat('The drawn area must be inside Canada.');return;
-      }
-   }
-   mappedFootprintLayer.clearLayers();
-   addChat('Tracing mapped large buildings within '+Math.round(radius)+' m of '+title+'… These are map geometry, not AI-labelled hospitals.');
-   const minArea=Number(request.minimum_area_m2||$('trace-area').value);
-   if(!Number.isFinite(minArea)||minArea<200||minArea>5000){addChat('Choose a building size between 200 and 5000 m².');return;}
-   const [args,kwargs]=hostArgumentEnvelope(kernel,{...request,minimum_area_m2:minArea,mode:'nearby'});
+ async function showMappedFootprint(request,options={}){
+   const silent=!!options.silent, radius=Number(request?.radius_m), minArea=Number(request.minimum_area_m2||AUTO_HIGHLIGHT_MIN_AREA);
+   if(!Number.isFinite(radius)||radius<20||radius>350||!Number.isFinite(minArea)||minArea<200||minArea>5000){if(!silent)addChat('Choose a 20–350 m search radius and 200–5000 m² minimum area.');return;}
+   const ref=request.key!==undefined?records.find(x=>x.key===String(request.key)&&isHospital(x)):null;
+   if(request.key!==undefined&&!ref){if(!silent)addChat('Select an official hospital reference.');return;}
+   const lat=ref?.lat??Number(request.lat),lon=ref?.lon??Number(request.lon),title=ref?.name||'selected area';
+   if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<41||lat>84||lon< -142||lon> -52)return;
+   clearHighlight();const ticket=highlightRequest;$('highlight-status').textContent='Finding building…';
+   const unavailable=(message)=>{if(ticket!==highlightRequest)return;const note=String(message||'No reliable building outline available.');$('highlight-status').textContent=note;if(!silent)addChat(note);};
+   let kernel=null;try{kernel=window.google?.colab?.kernel||window.parent?.google?.colab?.kernel||null;}catch(e){kernel=window.google?.colab?.kernel||null;}
+   if(!kernel||typeof kernel.invokeFunction!=='function'){unavailable('Tracing requires the active Colab runtime.');return;}
    try{
+     const [args,kwargs]=hostArgumentEnvelope(kernel,{...request,minimum_area_m2:minArea,mode:'nearby'});
      const raw=await kernel.invokeFunction('oss4008.hospital_footprint',args,kwargs);
-     const data=raw?.data?.['application/json'];
-     if(!data?.ok){addChat('Building tracing unavailable: '+String(data?.error||'unknown data source error').slice(0,190));return;}
-     let n=0,explicit=0;
-     for(const f of (data.features||[]).slice(0,40)){
-       if(f.geometry?.type!=='Polygon')continue;
-       const rings=f.geometry.coordinates;
-       if(!Array.isArray(rings)||!rings.length||rings.length>30)continue;
-       if(!rings.every(r=>Array.isArray(r)&&r.length>=4&&r.length<=1500&&r.every(p=>Array.isArray(p)&&p.length===2&&Number.isFinite(Number(p[0]))&&Number.isFinite(Number(p[1]))&&p[0]>=-142&&p[0]<=-52&&p[1]>=41&&p[1]<=84)))continue;
-       const props=f.properties||{};
-       const isHospitalClass=props.evidence==='overture_class_hospital'||props.evidence==='osm_hospital_tag';
-       const layer=L.geoJSON(f.geometry,{style:{color:isHospitalClass?'#be6c09':'#cf9522',weight:3,dashArray:'7 4',fillColor:'#fbbf24',fillOpacity:.08}});
-       const note='MAP-DERIVED BUILDING OUTLINE — NOT VERIFIED HOSPITAL OR AI DETECTION'+
-         (props.area_m2?' · '+Math.round(Number(props.area_m2))+' m²':'')+
-         (props.distance_from_search_centre_m!==undefined?' · '+Math.round(Number(props.distance_from_search_centre_m))+' m from centre':'')+
-         (isHospitalClass?' · map class tagged hospital':' · large nearby building')+
-         ' · Source: '+String(props.source||data.source||'mapped building data').slice(0,100);
-       layer.bindPopup(note).addTo(mappedFootprintLayer);n++;if(isHospitalClass)explicit++;
+     if(ticket!==highlightRequest)return;
+     const data=raw?.data?.['application/json'];const chosen=data?.ok&&Array.isArray(data.features)?data.features[0]:null;
+     if(!chosen||!['Polygon','MultiPolygon'].includes(chosen.geometry?.type)){unavailable(data?.message||data?.error||'No reliable building outline available.');return;}
+     const rendered=renderHighlightedFeature(chosen,data,title,lat,lon);
+     const entry=ref&&markersById.get(ref.key);
+     if(entry?.marker&&cluster.hasLayer(entry.marker)){
+       hiddenManualMarker=entry.marker;cluster.removeLayer(entry.marker);
      }
-     if(n&&mappedFootprintLayer.getBounds?.().isValid?.()){
-       map.fitBounds(mappedFootprintLayer.getBounds(),{maxZoom:18,padding:[20,20]});
-     }
-     const from=String((data.sources_attempted||[]).join(' + ')||'no available source');
-     const issues=(data.provider_errors||[]).map(x=>String(x).slice(0,110)).join('; ');
-     addChat(n?n+' amber mapped building outlines ('+explicit+' explicitly tagged hospital). Sources: '+from+'. These are proximity candidates, NOT validated hospital buildings.'+(issues?' Partial source issue: '+issues:''):
-       'No mapped building met the '+Math.round(minArea)+' m² minimum within '+Math.round(radius)+' m. Sources: '+from+'. '+(issues?'Service errors: '+issues:'Try a larger radius or a lower size threshold. The map may lack building geometry.')); 
-   }catch(err){addChat('Building tracing failed: '+String(err).slice(0,200));}
- }
- async function traceRoofsFromSelection(){
-   if(selectedCircle){
-      const c=selectedCircle.getLatLng();
-      return showMappedFootprint({lat:c.lat,lon:c.lng,radius_m:selectedCircle.getRadius(),minimum_area_m2:Number($('trace-area').value)});
-   }
-   if(selectedFacilityKey!==null){
-      return showMappedFootprint({key:selectedFacilityKey,radius_m:Number($('trace-radius').value),minimum_area_m2:Number($('trace-area').value)});
-   }
-   addChat('For tracing, draw a 20–350 m circle or click a red hospital marker and select Trace large buildings. Satellite tile squares do not represent metres.');
- }
- $('trace-roofs').onclick=traceRoofsFromSelection;
+     if(entry?.outline&&automaticFootprintLayer.hasLayer(entry.outline)){hiddenAutoOutline=entry.outline;automaticFootprintLayer.removeLayer(entry.outline);}
+     if(entry)rendered.layer.bindPopup(()=>popupContent(entry.group),{autoPan:false,maxHeight:250});
+     if(!silent)addChat('Highlighted '+title+' using '+rendered.source+'. '+(data.scope==='area'?'Nearby building candidate, not confirmed hospital.':'Reference-guided building candidate, not a verified roof label.'));
+   }catch(_err){unavailable('Official footprint tracing unavailable.');}
 
- function appendNavigation(message,items){
+ }
+
+ function appendNavigation(message,items,limit=30){
    if(!Array.isArray(items)||!items.length)return;
    // A dedicated, readable Navigate control for each official hospital result.
    const panel=document.createElement('div');panel.className='nav-result-list';
-   for(const item of items.slice(0,5)){
+   const seenSites=new Set();
+   for(const item of items.slice(0,limit)){
      const r=records.find(x=>x.key===String(item.key) && (x.type||'').toLowerCase()==='hospital');
      if(!r)continue;
+     const g=markersById.get(r.key)?.group;const siteKey=g?.primary.key||r.key;if(seenSites.has(siteKey))continue;seenSites.add(siteKey);
      const row=document.createElement('div');row.className='nav-result';
      const label=document.createElement('span');label.textContent=r.name+' · '+Number(item.distance_km||0).toFixed(1)+' km (straight-line)';
      const btn=document.createElement('button');btn.type='button';btn.className='btn';
@@ -498,106 +591,102 @@ label{display:block;font-weight:650;font-size:10px;color:#657387;margin-bottom:4
    if(panel.childElementCount)message.appendChild(panel);
  }
 
- function refresh(){updateAreaOverlay();selected=getMatches();cluster.clearLayers();markersById.clear();
- if($('show-refs').checked){for(const r of selected.slice(0,1800)){const m=L.marker([r.lat,r.lon],{icon:icon(r.type.toLowerCase())}).bindPopup(popupContent(r));cluster.addLayer(m);markersById.set(r.key,m);}}
- const area=activeArea();$('location-label').textContent=city.name;$('location-count').textContent=records.length?selected.length.toLocaleString()+' matching reference facilities':'Reference data unavailable';
- $('results-count').textContent=selected.length.toLocaleString()+' results';$('area-description').textContent=selectedCircle?'Within drawn circle ('+(area.radius/1000).toFixed(1)+' km)':('Within '+(area.radius/1000).toFixed(0)+' km of '+city.name);
+ let currentGroups=[];
+ function renderKnownLayers(){
+   cluster.clearLayers();automaticFootprintLayer.clearLayers();markersById.clear();
+   const close=closeScale();lastOutlineMode=close;let outlined=0;
+   if($('show-refs').checked){for(const group of currentGroups.slice(0,1800)){
+     const f=close?cachedFeature(group):null;
+     if(f){const outline=addAutomaticOutline(group,f);outlined++;for(const member of group.members)markersById.set(member.key,{outline,group});continue;}
+     const r=group.primary,m=L.marker([r.lat,r.lon],{icon:icon()}).bindPopup(()=>popupContent(group),{autoPan:false,maxHeight:250});
+     m.on('click',()=>focusSite(r));cluster.addLayer(m);for(const member of group.members)markersById.set(member.key,{marker:m,group});
+   }}
+   if($('show-refs').checked)$('highlight-status').textContent=autoFootprints.ready?(close?outlined+' outlines · '+(Math.min(currentGroups.length,1800)-outlined)+' pins':'Zoom in for building outlines'):(autoFootprints.message||'Automatic outlines unavailable; reference pins retained.');
+ }
+ function refresh(){clearHighlight();updateAreaOverlay();selected=getMatches();
+ const groups=groupSites(selected,(a,b)=>map.distance(a,b));currentGroups=groups;
+ if(selectedFacilityKey!==null&&!selected.some(r=>r.key===selectedFacilityKey))selectedFacilityKey=null;
+ renderKnownLayers();
+ const area=activeArea();$('location-label').textContent=city.name;
+ $('location-count').textContent=records.length?groups.length.toLocaleString()+' mapped locations · '+selected.length.toLocaleString()+' records':'Reference data unavailable';
+ $('results-count').textContent=groups.length+' locations';$('area-description').textContent=chatScope?('Chat search: '+chatScope.label):selectedCircle?'Within drawn circle':('Within '+(area.radius/1000).toFixed(0)+' km of '+city.name);
  const list=$('result-rows');list.replaceChildren();
- if(!selected.length){const none=document.createElement('div');none.className='result-line';none.textContent=records.length?'No reference facilities match these filters in the selected area.':'No reference records loaded. Check the dataset preparation cell above.';list.appendChild(none);}
- for(const r of selected.slice(0,12)){const line=document.createElement('div');line.className='result-line';const info=document.createElement('div');const name=document.createElement('div');name.className='name';name.textContent=r.name;const sub=document.createElement('div');sub.className='info';sub.textContent=r.type+' · '+r.dist.toFixed(1)+' km';info.append(name,sub);const btn=document.createElement('button');btn.textContent='Locate';btn.onclick=()=>locate(r);line.append(info,btn);list.append(line);}
- if(selected.length>12){const extra=document.createElement('div');extra.className='result-line muted';extra.textContent='Showing nearest 12 records. All '+selected.length.toLocaleString()+' matching markers are included (up to 1,800 markers).';list.append(extra);}
+ for(const group of groups.slice(0,12)){const line=document.createElement('div');line.className='result-line';const label=document.createElement('div');label.textContent=group.primary.name+' · '+group.members.length+' records';const btn=document.createElement('button');btn.textContent='Locate';btn.onclick=()=>locate(group.primary);line.append(label,btn);list.append(line);}
  renderPredictions();}
  let predictionOrigin=evaluation.ready && importedPredictions.length?'evaluated':'none';
- function candidateGeometry(feature){
-   // Accept actual georeferenced model bbox polygons and legacy point predictions.
-   if(feature && feature.geometry?.type==='Polygon'){
-     const ring=feature.geometry.coordinates?.[0];
-     if(!Array.isArray(ring)||ring.length<4)return null;
-     const coords=ring.map(p=>({lon:Number(p[0]),lat:Number(p[1])}));
-     if(!coords.every(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&p.lat>=41&&p.lat<=84&&p.lon>=-142&&p.lon<=-52))return null;
-     const center=coords.slice(0,-1).reduce((acc,p)=>({lat:acc.lat+p.lat/(coords.length-1),lon:acc.lon+p.lon/(coords.length-1)}),{lat:0,lon:0});
-     const conf=Number(feature.properties?.confidence);
-     if(!Number.isFinite(conf)||conf<0||conf>1)return null;
-     return {kind:'polygon',lat:center.lat,lon:center.lon,conf,ring:coords.map(p=>[p.lat,p.lon]),
-             name:String(feature.properties?.source_name||'').slice(0,140)};
-   }
-   if(feature && feature.geometry?.type==='Point'){
-     const pair=feature.geometry.coordinates;
-     if(!Array.isArray(pair)||pair.length!==2)return null;
-     const lat=Number(pair[1]),lon=Number(pair[0]),conf=Number(feature.properties?.confidence);
-     if(!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(conf)||conf<0||conf>1)return null;
-     return {kind:'point',lat,lon,conf};
-   }
-   return null;
- }
+ function scanScopeKey(){const a=activeArea();return JSON.stringify([a.center.lat,a.center.lng,a.radius,Boolean(selectedCircle),chatScope?.label||'',typeSelect.value]);}
  function renderPredictions(){
-   predictionLayer.clearLayers();const a=activeArea();let inArea=0;
-   for(const p of importedPredictions){
-     if(map.distance(a.center,[p.lat,p.lon])>a.radius)continue;
-     inArea++;
-     if(!$('show-pred').checked)continue;
-     const info=(predictionOrigin==='evaluated'?'Evaluated roof candidate':'EXPERIMENTAL candidate, NOT verified hospital')+
-       (p.conf===null?'':' · detector confidence '+p.conf.toFixed(2))+
-       (p.name?' · near '+p.name:'')+
-       (p.kind==='polygon'?' · MODEL BOUNDING RECTANGLE (not exact roof outline)':' · model point');
-     if(p.kind==='polygon'){
-       const shape=L.polygon(p.ring,{color:'#00b77b',weight:3,opacity:1,fillColor:'#10b981',fillOpacity:.16});
-       shape.bindPopup(info);shape.addTo(predictionLayer);
-       // At city scale small roofs are subpixel; make the locations discoverable.
-       if(map.getZoom()<14)L.circleMarker([p.lat,p.lon],{radius:4,color:'#fff',weight:1.5,fillColor:'#00aa76',fillOpacity:.85}).bindPopup(info).addTo(predictionLayer);
-     }else L.marker([p.lat,p.lon],{icon:icon('',true)}).bindPopup(info).addTo(predictionLayer);
+   predictionLayer.clearLayers();
+   if(lastScan && lastScan.scope!==scanScopeKey()){lastScan=null;importedPredictions=[];}
+   $('ai-count').textContent='('+importedPredictions.filter(f=>f.properties?.kind!=='missed').length+')';
+   if(!$('show-pred').checked)return;
+   const colors={matched:'#00b77b',unmatched:'#e58920',uncertain:'#9b8c7a',missed:'#a04dd3'};
+   const labels={matched:'Matched reference candidate',unmatched:'Unmatched prediction — not confirmed false positive',uncertain:'Unscored prediction',missed:'Missed reference candidate — not confirmed false negative'};
+   for(const f of importedPredictions){
+     const props=f.properties||{},kind=props.kind;if(!colors[kind])continue;
+     if((kind==='unmatched'||kind==='uncertain')&&!$('show-errors').checked)continue;
+     const popup=document.createElement('div');popup.textContent=labels[kind]+' · '+String(props.name||'')+(Number.isFinite(props.iou)?' · IoU '+(props.iou*100).toFixed(1)+'%':'');
+     L.geoJSON(f,{style:{color:colors[kind],weight:3,fillOpacity:kind==='missed'?0:.20,dashArray:kind==='missed'?'6 4':null}}).bindPopup(popup).addTo(predictionLayer);
    }
-   $('ai-count').textContent='('+inArea+')';
  }
- map.on('zoomend',renderPredictions);
+ map.on('zoomend',()=>{if(lastOutlineMode!==closeScale()){if(!closeScale())clearHighlight();renderKnownLayers();}renderPredictions();});
 
  function setDrawing(active){drawing=active;$('draw-circle').classList.toggle('active',active);}
  $('draw-circle').onclick=()=>{if(!L.Draw||!L.Draw.Circle){addChat('Circle-drawing library did not load. Check network access.');return;}setDrawing(true);new L.Draw.Circle(map,{shapeOptions:{color:'#2861d8',weight:2,fillOpacity:.1}}).enable();};
- map.on('draw:created',e=>{if(e.layerType!=='circle')return;drawnGroup.clearLayers();selectedCircle=e.layer;drawnGroup.addLayer(selectedCircle);setDrawing(false);refresh();});
+ map.on('draw:created',e=>{if(e.layerType!=='circle')return;chatScope=null;drawnGroup.clearLayers();selectedCircle=e.layer;drawnGroup.addLayer(selectedCircle);setDrawing(false);$('show-refs').checked=true;typeSelect.value=defaultHospital||'all';refresh();showHospitalSelection();});
  map.on('draw:drawstop',()=>setDrawing(false));
- $('clear-area').onclick=()=>{selectedCircle=null;drawnGroup.clearLayers();refresh();};
- $('reset-view').onclick=()=>{map.setView([city.lat,city.lon],11);};
- $('study-radius').onchange=refresh;typeSelect.onchange=refresh;$('show-refs').onchange=refresh;$('show-pred').onchange=renderPredictions;
- $('reset-filters').onclick=()=>{typeSelect.value=defaultHospital||'all';$('study-radius').value='25';$('show-refs').checked=true;$('show-pred').checked=true;selectedCircle=null;drawnGroup.clearLayers();refresh();};
+ $('clear-area').onclick=()=>{chatScope=null;selectedCircle=null;drawnGroup.clearLayers();refresh();};
+ $('reset-view').onclick=()=>{clearHighlight();map.setView([city.lat,city.lon],11);};
+ $('study-radius').onchange=()=>{chatScope=null;refresh();};typeSelect.onchange=()=>{chatScope=null;refresh();};$('show-refs').onchange=refresh;$('show-pred').onchange=renderPredictions;$('show-errors').onchange=renderPredictions;
+ $('reset-filters').onclick=()=>{chatScope=null;typeSelect.value=defaultHospital||'all';$('study-radius').value='25';$('show-refs').checked=true;$('show-pred').checked=false;$('show-errors').checked=false;selectedCircle=null;drawnGroup.clearLayers();refresh();};
  async function searchCity(query){const q=String(query||'').trim().split(',')[0].trim();if(q.length<2)throw new Error('Enter a city or town name.');
  let found=null;try{const u='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=10&language=en&countryCode=CA';const result=await fetch(u);if(!result.ok)throw Error('geocoding service '+result.status);const payload=await result.json();const hits=(payload.results||[]).filter(x=>x.country_code==='CA');const exact=hits.find(x=>x.name.toLowerCase()===q.toLowerCase());const item=exact||hits[0];if(item)found={lat:item.latitude,lon:item.longitude,name:item.name+', '+(item.admin1||'Canada')};}
  catch(err){const offline=commonCities[q.toLowerCase()];if(offline)found={lat:offline[0],lon:offline[1],name:offline[2]};else throw new Error('Geocoding unavailable. Check connection or try Ottawa, Halifax, Toronto, Vancouver, Montréal, Calgary, Edmonton or Winnipeg.');}
  if(!found)throw new Error('No Canadian location found for '+q+'. Try a city name.');
- city=found;selectedFacilityKey=null;selectedCircle=null;drawnGroup.clearLayers();map.setView([city.lat,city.lon],11);$('search').value=city.name;refresh();return city.name;}
+ chatScope=null;city=found;selectedFacilityKey=null;selectedCircle=null;drawnGroup.clearLayers();map.setView([city.lat,city.lon],11);$('search').value=city.name;refresh();return city.name;}
  $('search-form').onsubmit=async e=>{
    e.preventDefault();const b=$('search-btn');if(busy)return;busy=true;b.disabled=true;
    try{
      await searchCity($('search').value);
-     // A city search can start a bounded pilot scan automatically, if an actual
-     // experimental image checkpoint is available. No untrained marker guesses.
-     if(experimentalReady && city.lat>=41.7 && city.lat<=57 && city.lon>=-95.2 && city.lon<=-73.8)
-       await runAiSearch();
-     else if(experimentalReady)
-       addChat('The imagery-based pilot currently supports Ontario. Official reference markers remain available across Canada.');
+     // Search shows reference locations only; experimental imagery scan is explicit.
+     $('show-pred').checked=false;renderPredictions();
    }catch(err){addChat('Search: '+String(err.message).slice(0,180));}
    finally{busy=false;b.disabled=false;}
  };
  function addChat(message,user=false){const el=document.createElement('div');el.className='msg'+(user?' user':'');el.textContent=message;$('messages').appendChild(el);$('messages').scrollTop=$('messages').scrollHeight;return el;}
+ function formatPct(x){return typeof x==='number'?(x*100).toFixed(1)+'%':'N/A';}
  function showEvaluation(){
-   if(!evaluation.ready){addChat('AI detector: not trained/evaluated yet. Accuracy cannot be reported. Complete verified roof annotations, then train and evaluate on independent sites. '+evaluation.status);return;}
-   const m=evaluation.metrics;
-   const pct=x=>(100*x).toFixed(1)+'%';
-   addChat('Independent test-set detection results ('+evaluation.test_sites+' sites):\n'+
-     'Precision: '+pct(m.precision)+'\nRecall: '+pct(m.recall)+'\nmAP@0.50: '+pct(m.mAP50)+'\nmAP@0.50–0.95: '+pct(m.mAP50_95)+
-     '\nThese are held-out object-detection metrics, not the probability a selected map marker is truly a hospital and not an overall Canada-wide accuracy.');
+   if(!evaluation.mask_available){addChat('Saved U-Net model unavailable. Finish 03_AI_Training.ipynb and reopen the launcher.');return;}
+   const m=evaluation.mask_metrics||{};
+   addChat('Held-out segmentation test (20 images; automatic labels, NOT independent ground truth):\nPrecision '+formatPct(m.precision_proxy)+' · Recall '+formatPct(m.recall_proxy)+'\nIoU '+formatPct(m.iou_proxy)+' · Dice '+formatPct(m.dice_proxy));
+ }
+ function showScanResult(res){
+   const a=res.agreement, guided=res.mode==='reference_sites', exposure=a.known_split_site_overlap||{};
+   const message=addChat('Hospital analysis complete\n\n'+(guided?'I analyzed aerial images around the mapped Ontario hospitals in your selection.':'I analyzed the selected area using aerial imagery alone.')+'\n\n'+
+     'Matched hospital outlines: '+a.matched+'\nPossible incorrect detections: '+a.unmatched+'\nMissed eligible hospital outlines: '+a.missed+'\nUncertain predictions: '+a.unscored_predictions+'\n\n'+
+     'Performance against reference boundaries\nPrecision: '+formatPct(a.precision_proxy)+'\nRecall: '+formatPct(a.recall_proxy)+'\nF1 score: '+formatPct(a.f1_proxy)+'\n\n'+
+     (a.eligible_references===0?'No eligible hospital outlines were available for comparison.':a.missed===0?'The model matched every hospital outline eligible for comparison.':'The model matched '+a.matched+' of '+a.eligible_references+' eligible hospital outlines.')+
+     (a.unmatched?' Additional predictions need verification.':'')+'\n'+res.image_chips+' of '+res.tiles_attempted+' requested images processed ('+formatPct(res.coverage_fraction)+' of '+(guided?'requested hospital-site imagery':'the circle')+' covered).'+
+     (res.skipped_sites?' '+res.skipped_sites+' sites could not be included.':'')+(res.errors.length?' '+res.errors.length+' images could not be processed.':'')+'\n\n'+
+     (guided?'This checks mapped hospital sites, not every building in the city. ':'')+'These are reference comparisons, not independently verified accuracy.');
+   const details=document.createElement('details');details.style.cssText='margin-top:8px;border-top:1px solid #dee5ec;padding-top:6px;white-space:normal';
+   const summary=document.createElement('summary');summary.textContent='Technical details';summary.style.cssText='cursor:pointer;font-weight:650;color:#295fd8';
+   const body=document.createElement('div');body.style.cssText='white-space:pre-wrap;margin-top:6px;font-size:10px;color:#52647a';
+   body.textContent='Ontario U-Net · '+res.predictions+' predicted regions\nMinimum area: '+res.min_area_m2+' m²\nOne-to-one matching: IoU ≥ '+formatPct(a.match_iou??.5)+'\nEligible references: '+a.eligible_references+'\nExcluded partial/uncovered: '+a.excluded_reference_objects+'\nUncertain reference records: '+a.uncertain_reference_records+'\nKnown split overlap: training '+(exposure.train??0)+', validation '+(exposure.val??0)+', test '+(exposure.test??0)+'\n'+(a.missed_names?.length?'Missed reference names: '+a.missed_names.join('; ')+'\n':'')+(res.errors.length?'First imagery error: '+res.errors[0].error+'\n':'')+res.note;
+   details.append(summary,body);message.appendChild(details);
+   if(guided){const tip=document.createElement('div');tip.style.cssText='margin-top:6px;font-size:10px;color:#52647a';tip.textContent='Use “Show unmatched / uncertain predictions” to inspect possible errors on the map.';message.appendChild(tip);}
+   $('messages').scrollTop=$('messages').scrollHeight;
  }
  // One city search selects the real hospital-reference locations in its study radius.
  // The model scans genuine nearby image chips, not the entire city's every roof.
  function referenceSiteTargets(){
-   const a=activeArea();const ordered=records.filter(r=>/^hospitals?$/i.test(r.type.trim()) &&
-       map.distance(a.center,[r.lat,r.lon])<=a.radius)
-       .sort((u,v)=>map.distance(a.center,[u.lat,u.lon])-map.distance(a.center,[v.lat,v.lon]));
-   const unique=[];
-   for(const p of ordered){
-     if(unique.some(u=>map.distance([p.lat,p.lon],[u.lat,u.lon])<35))continue;
-     unique.push({lat:p.lat,lon:p.lon,name:p.name});
-   }
-   return unique;
+   return groupSites(getMatches().filter(isHospital),(a,b)=>map.distance(a,b)).map(g=>({lat:g.primary.lat,lon:g.primary.lon,name:g.primary.name,province:g.primary.province,key:g.primary.key,distance_km:g.primary.dist}));
+ }
+ function showHospitalSelection(){
+   const sites=referenceSiteTargets(),a=activeArea();
+   const on=sites.filter(s=>s.province==='ON').length;
+   const message=addChat('Hospital search · '+(chatScope?.label||((a.radius/1000).toFixed(2)+' km radius'))+'\n'+sites.length+' recorded hospital locations in this selection. '+on+' in Ontario, '+(sites.length-on)+' elsewhere.\nRed pins / gold outlines are geographic references, not AI detections.'+(sites.length?' Select Navigate to inspect a hospital.':' No mapped hospital locations here; the reference database may be incomplete.'));
+   appendNavigation(message,sites,sites.length);return sites;
  }
  function hostArgumentEnvelope(kernel,payload){
    // Colab rejects iframe-realm objects in some versions; create both in host realm.
@@ -605,88 +694,48 @@ label{display:block;font-weight:650;font-size:10px;color:#657387;margin-bottom:4
    try{if(window.parent&&window.parent!==window&&window.parent.google?.colab?.kernel===kernel)host=window.parent;}catch(e){}
    return [host.JSON.parse(JSON.stringify([payload])),host.JSON.parse('{}')];
  }
- async function runAiSearch(){
-   if(!evaluation.ready&&!experimentalReady){
-     addChat('AI model unavailable. Train an experimental model in Notebook 08 first; reference markers are not AI detections.');return;
+ async function runAiSearch(independent=false){
+   const btn=$('run-ai'),test=$('image-only');if(btn.disabled||test.disabled)return;
+   const a=activeArea();let payload;
+   if(independent){
+     if(!selectedCircle||a.radius<20||a.radius>500){addChat('Your selection is ready for a city hospital search. Click Run AI to analyze mapped hospitals. Image-only test is for a small research area (20–500 m radius in Ontario).');return;}
+     payload={mode:'circle',lat:a.center.lat,lon:a.center.lng,radius_m:a.radius};
+   }else{
+     typeSelect.value=defaultHospital||'all';$('show-refs').checked=true;refresh();
+     const sites=showHospitalSelection();
+     const ontario=sites.filter(s=>s.province==='ON');
+     if(!ontario.length){addChat('Hospital locations above are available Canada-wide. The saved image model currently supports Ontario imagery only; no Ontario reference sites selected.');return;}
+     payload={mode:'reference_sites',sites:ontario};
+     if(!chatScope)payload.selection={lat:a.center.lat,lon:a.center.lng,radius_m:a.radius};
    }
-   const a=activeArea();
-   let kernel=null;
-   try{kernel=window.google?.colab?.kernel||window.parent?.google?.colab?.kernel||null;}catch(e){kernel=window.google?.colab?.kernel||null;}
-   if(!kernel||typeof kernel.invokeFunction!=='function'){
-     addChat('Colab notebook callback is unavailable; reopen the current Notebook 04 map cell.');return;
-   }
-   const isSmall=selectedCircle&&a.radius>=20&&a.radius<=250;
-   const choices=isSmall?[]:referenceSiteTargets();
-   if(!isSmall&&!choices.length){
-     addChat('No official hospital references fall in this selection. This PILOT scans roof imagery near known reference sites; it cannot yet exhaustively inspect every building in an empty city-wide selection. Draw a 20–250 m circle for a local image test.');return;
-   }
-   if(!isSmall && !experimentalReady){
-     addChat('City-wide reference-guided scan currently requires the experimental saved model. A verified small-circle detector may still be available.');return;
-   }
-   if(selectedCircle && a.radius<20){addChat('Circle must be at least 20 metres.');return;}
-   if(selectedCircle && a.radius>100000){addChat('Select a city study radius of 100 km or less.');return;}
-   const btn=$('run-ai');btn.disabled=true;btn.textContent='Scanning…';
-   importedPredictions=[];predictionOrigin=evaluation.ready?'evaluated':'experimental';
-   $('show-pred').checked=true;renderPredictions();
-   try{
-     if(isSmall){
-       addChat('Running a local image-model scan; any green rectangles are unverified building candidates.');
-       const [args,kwargs]=hostArgumentEnvelope(kernel,{lat:a.center.lat,lon:a.center.lng,radius_m:a.radius});
-       const reply=await kernel.invokeFunction('oss4008.hospital_detection',args,kwargs);
-       const res=reply?.data?.['application/json'];
-       if(!res?.ok){addChat('Image-model scan failed: '+String(res?.error||'No Colab result').slice(0,210));return;}
-       importedPredictions=(res.features||[]).map(candidateGeometry).filter(Boolean);
-       renderPredictions();
-       addChat('Local model scan: '+importedPredictions.length+' size-screened roof bounding rectangles from '+res.image_chips+' images. Experimental predictions do not prove hospital function.');
-       return;
-     }
-     const cap=24, sites=choices.slice(0,cap),batchSize=4;
-     addChat('Scanning aerial images near '+sites.length+' known hospital reference sites around '+city.name+
-       ', '+Math.ceil(sites.length/batchSize)+' batches. This is REFERENCE-GUIDED (NOT every building in the city).'+
-       (choices.length>cap?' First '+cap+' of '+choices.length+' sites only.':''));
-     let done=0,failed=0,cache=0;const errs=[];
-     for(let i=0;i<sites.length;i+=batchSize){
-       const subset=sites.slice(i,i+batchSize);
-       const payload={mode:'reference_sites',sites:subset};
-       const [args,kwargs]=hostArgumentEnvelope(kernel,payload);
-       try{
-         const response=await kernel.invokeFunction('oss4008.hospital_detection',args,kwargs);
-         const res=response?.data?.['application/json'];
-         if(!res?.ok)throw Error(res?.error||'No Colab result');
-         done+=Number(res.sites_processed||0);
-         failed+=(res.errors||[]).length;
-         cache+=Number(res.cached_sites||0);
-         errs.push(...(res.errors||[]).map(x=>x.site+': '+x.error));
-         importedPredictions.push(...(res.features||[]).map(candidateGeometry).filter(Boolean));
-         renderPredictions();
-       }catch(err){failed+=subset.length;errs.push('Batch '+(i/batchSize+1)+': '+String(err).slice(0,110));}
-       addChat('Scan progress: '+Math.min(i+batchSize,sites.length)+'/'+sites.length+' locations attempted; '+importedPredictions.length+' larger-roof candidate boxes so far (small roof boxes screened out).');
-     }
-     addChat('Area scan finished: '+done+'/'+sites.length+' hospital-reference sites imaged ('+cache+' reused from cache); '+
-       importedPredictions.length+' size-screened model bounding rectangles (unverified). '+failed+' imagery errors.'+
-       (errs.length?' First error: '+errs[0]:'')+
-       ' Only areas near the known sites were scanned. These are UNVERIFIED model candidates; zoom in to inspect their boundaries.');
-   }catch(err){addChat('Area scan error: '+String(err).slice(0,240));}
-   finally{btn.disabled=false;btn.textContent='✦ Run AI';}
+   if(!experimentalReady){addChat('Hospital reference search remains available. Saved U-Net model unavailable in this runtime.');return;}
+   let kernel=null;try{kernel=window.google?.colab?.kernel||window.parent?.google?.colab?.kernel||null;}catch(e){kernel=window.google?.colab?.kernel||null;}
+   if(!kernel||typeof kernel.invokeFunction!=='function'){addChat('Colab callback unavailable. Hospital locations are still shown; reopen the main launcher for AI.');return;}
+   if(!independent)addChat('I’m analyzing aerial imagery around '+payload.sites.length+' mapped Ontario hospital locations in your selection.');
+   const scope=scanScopeKey();lastScan=null;importedPredictions=[];$('show-pred').checked=true;$('show-errors').checked=independent;renderPredictions();btn.disabled=true;test.disabled=true;(independent?test:btn).textContent='Scanning…';
+   try{const [args,kwargs]=hostArgumentEnvelope(kernel,payload);const reply=await kernel.invokeFunction('oss4008.hospital_detection',args,kwargs);const res=reply?.data?.['application/json'];
+     if(!res?.ok){addChat('Segmentation scan unavailable: '+String(res?.error||'No Colab result')+'. Geographic hospital search remains available.');return;}
+     if(scope!==scanScopeKey()){addChat('Scan completed for a previous selection. Results discarded because the search area changed.');return;}
+     importedPredictions=res.features||[];lastScan={scope,result:res};renderPredictions();showScanResult(res);
+   }catch(err){addChat('Segmentation scan failed: '+String(err).slice(0,240));}
+   finally{btn.disabled=false;test.disabled=false;btn.textContent='✦ Run AI';test.textContent='Image-only test';}
  }
- $('run-ai').onclick=()=>runAiSearch();
+ $('run-ai').onclick=()=>runAiSearch();$('image-only').onclick=()=>runAiSearch(true);
 
  const aiStatus=$('ai-state');aiStatus.textContent=evaluation.status;
  if(evaluation.ready)aiStatus.classList.add('ready');
 
- async function answer(query){const text=String(query).trim();if(!text)return;addChat(text,true);const low=text.toLowerCase();
+ async function answer(query,facilityOverview=false){const text=String(query).trim();if(!text||chatBusy)return;chatBusy=true;
+   const send=$('chat-send'),status=$('chat-status');send.disabled=true;send.innerHTML='<span class="chat-spinner" aria-hidden="true"></span>';send.setAttribute('aria-label','Assistant thinking');status.hidden=false;
+   try{addChat(text,true);const low=text.toLowerCase();
+   if(/\b(accuracy|precision|recall|iou|dice|f1|false positives?|false negatives?|true positives?|missed hospitals?|evaluation|scan results?)\b/i.test(text) && !facilityOverview){if(lastScan&&lastScan.scope===scanScopeKey())showScanResult(lastScan.result);else showEvaluation();return;}
    // Keep original map navigation actions responsive without invoking an LLM.
    if(/\b(run|start|perform)\s+(?:the\s+)?(?:ai|hospital\s+detection|detector)\b/.test(low)){
      await runAiSearch();return;
    }
+   if(selectedCircle&&!facilityOverview&&/\b(count|how many|show|find|list)\b/.test(low)&&/\b(hospitals?|facilities|selected area|circle)\b/.test(low)&&!/\b(in|near|around|within)\s+(?!my\b|the\b|this\b|selected\b|drawn\b)/.test(low)){showHospitalSelection();return;}
    if(/(clear|remove).*(circle|selection)/.test(low)){$('clear-area').click();addChat('Selection cleared.');return;}
-   if(/^(draw|circle)(\b|\s)/.test(low)){addChat('Select Draw circle above the map, then drag on the map. Run AI searches images near hospital reference sites in that area.');return;}
-   if(/^show hospitals? in /i.test(text)){
-     const q=text.replace(/^show hospitals? in /i,'');
-     try {const name=await searchCity(q);addChat('Showing official hospital references near '+name+'. Click Run AI for an experimental image-based scan.');}
-     catch(err){addChat('City search: '+String(err.message).slice(0,160));}
-     return;
-   }
+   if(/^(draw|circle)(\b|\s)/.test(low)){addChat('Select Draw circle below the map and draw around a city. Run AI finds all mapped hospitals and analyzes their available Ontario imagery. Image-only test is a separate 20–500 m research scan.');return;}
    const area=activeArea();
    let kernel=null;try{kernel=window.google?.colab?.kernel||window.parent?.google?.colab?.kernel||null;}catch(_error){kernel=window.google?.colab?.kernel||null;}
    if(!kernel||typeof kernel.invokeFunction!=='function'){
@@ -697,25 +746,30 @@ label{display:block;font-weight:650;font-size:10px;color:#657387;margin-bottom:4
      return;
    }
    const [args,kwargs]=hostArgumentEnvelope(kernel,{
-     question:text, lat:area.center.lat, lon:area.center.lng, radius_m:area.radius,
-     selected_key:selectedFacilityKey
+     question:text, facility_overview:facilityOverview, lat:area.center.lat, lon:area.center.lng, radius_m:area.radius,
+     selected_key:selectedFacilityKey,scope_keys:chatScope?Array.from(chatScope.keys):null,scope_label:chatScope?.label||null
    });
    try{
      const reply=await kernel.invokeFunction('oss4008.hospital_chat',args,kwargs);
      const data=reply?.data?.['application/json'];
      if(!data?.ok){addChat('Hospital assistant: '+String(data?.error||'No response from notebook').slice(0,200));return;}
+     if(data.map_scope){$('show-pred').checked=false;const scope=data.map_scope;chatScope={label:scope.label,keys:new Set(scope.keys.map(String)),boundary:scope.boundary};city={lat:scope.lat,lon:scope.lon,name:scope.label};selectedFacilityKey=null;selectedCircle=null;drawnGroup.clearLayers();$('show-refs').checked=true;typeSelect.value=defaultHospital||'all';$('study-radius').value=String([5,10,25,50,100].find(n=>n*1000>=scope.radius_m)||100);$('search').value=scope.label;map.setView([city.lat,city.lon],11);refresh();const hits=records.filter(r=>chatScope.keys.has(r.key));if(hits.length>1)map.fitBounds(hits.map(r=>[r.lat,r.lon]),{padding:[35,35],maxZoom:13});}
      const provider=(data.mode==='gemini'?'Gemini LLM':data.mode==='local-qwen'?'Local Qwen LLM (keyless)':'Official reference-data assistant');
      const message=addChat(data.answer+'\n— '+provider+
        (data.note?'\n'+data.note:''));
+     for(const source of (data.source_links||[])){
+       if(!/^https:\/\//.test(source.url||''))continue;const link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=source.label;link.style.display='block';message.appendChild(link);
+     }
      appendNavigation(message,data.nav_results);
-   }catch(err){addChat('Hospital assistant unavailable: '+String(err).slice(0,160));}
+   }catch(err){addChat('Hospital assistant unavailable. Check the notebook connection and try again.');}
+   }finally{chatBusy=false;send.disabled=false;send.textContent='➤';send.setAttribute('aria-label','Send message');status.hidden=true;}
  }
- $('chat-form').onsubmit=async e=>{e.preventDefault();const x=$('question');const q=x.value;x.value='';await answer(q);};
+ $('chat-form').onsubmit=async e=>{e.preventDefault();const x=$('question');if(chatBusy)return;const q=x.value;x.value='';await answer(q);};
  document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>answer(b.dataset.prompt));
- $('source-note').textContent=(records.length?datasetStatus.label+' · '+records.length.toLocaleString()+' records. ':'No records loaded. '+datasetStatus.message+' ')+ 'Red = reference pins. Green = experimental AI boxes. Amber = mapped building polygons, not confirmed hospital roofs.';
+ $('source-note').textContent=(records.length?datasetStatus.label+' · '+records.length.toLocaleString()+' records. ':'No records loaded. '+datasetStatus.message+' ')+ 'Red = reference pin at overview zoom or without an outline. Gold = unverified official footprint at close zoom (dashed = lower confidence). AI: green = matched, orange = unmatched, purple dashed = missed reference, grey = unscored. Reference agreement only.';
  $('data-state').textContent=records.length?datasetStatus.label+' ('+records.length.toLocaleString()+')':'No reference data';
  if(!records.length){$('source-note').classList.add('error');$('location-count').textContent='No reference dataset loaded';}
- refresh();setTimeout(()=>map.invalidateSize(),250);
+ refresh();setTimeout(()=>{applyDisplaySize();map.invalidateSize();},250);
 })();
 </script>
 </div>
