@@ -1,0 +1,10 @@
+streamlit>=1.36
+streamlit-folium>=0.22
+folium>=0.17
+branca
+geopandas>=1.0
+pyogrio
+pandas
+numpy
+requests
+earthengine-api
