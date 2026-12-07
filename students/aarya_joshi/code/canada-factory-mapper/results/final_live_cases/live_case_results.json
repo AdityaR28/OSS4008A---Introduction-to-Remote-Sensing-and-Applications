@@ -1,0 +1,122 @@
+{
+  "run_at_utc": "2026-12-07T15:31:45.986844+00:00",
+  "case_selection": "fixed pilot indices 0, 10, 20 before inference",
+  "accuracy_measured": false,
+  "fine_tuned_on_canada": false,
+  "cases": [
+    {
+      "facility_id": "109",
+      "company": "Alumabrite Anodizing",
+      "city": "Hamilton",
+      "pilot_index": 0,
+      "threshold": 0.25,
+      "status": "complete",
+      "proposal_count": 1,
+      "scene_spanning_boxes": 1,
+      "provenance": {
+        "source": "Google Earth Engine",
+        "collection": "COPERNICUS/S2_SR_HARMONIZED",
+        "dates": [
+          "2024-06-01",
+          "2024-09-01"
+        ],
+        "bbox_wgs84": [
+          -79.75622999696976,
+          43.22541688825009,
+          -79.73157000303023,
+          43.243383111749914
+        ],
+        "crs": "EPSG:4326",
+        "width": 200,
+        "height": 200,
+        "native_resolution_m": 10,
+        "valid_pixel_fraction": 1.0,
+        "scene_count": 9,
+        "sha256": "0989882caa235c325b8f536b670f35b71e6fc0daef4c7f9dc2389c348ee09bfd",
+        "retrieved_at_utc": "2026-12-07T15:31:51.662593+00:00",
+        "attribution": "Contains modified Copernicus Sentinel data (2024)"
+      },
+      "folder": "pilot_109",
+      "quality_warnings": [
+        "At least one proposal covers most of the image. It may describe the scene rather than a building; do not treat it as a factory boundary."
+      ],
+      "elapsed_seconds": 58.7
+    },
+    {
+      "facility_id": "1480",
+      "company": "Hydro Extrusion Canada, Inc.",
+      "city": "Toronto",
+      "pilot_index": 10,
+      "threshold": 0.25,
+      "status": "complete",
+      "proposal_count": 1,
+      "scene_spanning_boxes": 1,
+      "provenance": {
+        "source": "Google Earth Engine",
+        "collection": "COPERNICUS/S2_SR_HARMONIZED",
+        "dates": [
+          "2024-06-01",
+          "2024-09-01"
+        ],
+        "bbox_wgs84": [
+          -79.54443280636481,
+          43.727016888250084,
+          -79.51956719363518,
+          43.74498311174991
+        ],
+        "crs": "EPSG:4326",
+        "width": 200,
+        "height": 200,
+        "native_resolution_m": 10,
+        "valid_pixel_fraction": 1.0,
+        "scene_count": 5,
+        "sha256": "36295d4dfee4a51d91872b7486902a0650317904fc1761ff0312109d9533cbc5",
+        "retrieved_at_utc": "2026-12-07T15:32:50.175989+00:00",
+        "attribution": "Contains modified Copernicus Sentinel data (2024)"
+      },
+      "folder": "pilot_1480",
+      "quality_warnings": [
+        "At least one proposal covers most of the image. It may describe the scene rather than a building; do not treat it as a factory boundary."
+      ],
+      "elapsed_seconds": 17.356
+    },
+    {
+      "facility_id": "2737",
+      "company": "Hydro Extrusion Canada, Inc.",
+      "city": "Mississauga",
+      "pilot_index": 20,
+      "threshold": 0.25,
+      "status": "complete",
+      "proposal_count": 1,
+      "scene_spanning_boxes": 1,
+      "provenance": {
+        "source": "Google Earth Engine",
+        "collection": "COPERNICUS/S2_SR_HARMONIZED",
+        "dates": [
+          "2024-06-01",
+          "2024-09-01"
+        ],
+        "bbox_wgs84": [
+          -79.66991098217792,
+          43.62161688825009,
+          -79.64508901782207,
+          43.639583111749914
+        ],
+        "crs": "EPSG:4326",
+        "width": 200,
+        "height": 200,
+        "native_resolution_m": 10,
+        "valid_pixel_fraction": 1.0,
+        "scene_count": 9,
+        "sha256": "b1ea82db5a343691e7463eedf5de12aaacc57a71ae6bc8e6409ecc217dc05d1c",
+        "retrieved_at_utc": "2026-12-07T15:33:06.604851+00:00",
+        "attribution": "Contains modified Copernicus Sentinel data (2024)"
+      },
+      "folder": "pilot_2737",
+      "quality_warnings": [
+        "At least one proposal covers most of the image. It may describe the scene rather than a building; do not treat it as a factory boundary."
+      ],
+      "elapsed_seconds": 15.381
+    }
+  ]
+}
