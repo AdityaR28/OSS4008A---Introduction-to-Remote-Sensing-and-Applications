@@ -1,176 +1,118 @@
-# Canada Factory Mapper
+# Canada Factory Mapper — Final Delivery
 
-**Aarya Joshi | OSS4008A | Project 2: Where are industries in Canada? Major factories**
+Aarya Joshi, OSS4008A, December 7, 2026
 
-**November 23 update:** the Colab backend now retrieves real GEE Sentinel-2 imagery,
-runs a pinned pretrained PyTorch Grounding DINO model, and overlays geographic
-proposal boxes with image previews and GeoJSON export. Live GEE retrieval and
-model execution were verified in Colab. This is zero-shot inference, not a
-fine-tuned/validated Canadian-factory detector. Scene-spanning boxes are flagged
-as low-quality proposals. See the current section in RA_MEETING_GUIDE.md.
-
-Updated after Progress 2 RA feedback: map filter buttons, box selection, and a
-right-hand trained-intent AI chatbot. A Python reference-data backend connected to a
-standalone dashboard with a versioned JSON API. The shared course dashboard
-already exists, but its repository access and integration agreement are pending.
+An interactive Python tool for exploring Canadian manufacturing candidates,
+retrieving Sentinel-2 imagery and reviewing pretrained image-model proposals.
 
 ## Start here
 
-See [docs/PROGRESS_MEETINGS.md](docs/PROGRESS_MEETINGS.md) for the three meeting
-checkpoints, their notebooks, verification evidence and original commits.
-Progress 3 was presented on November 23; Progress 4 work is deferred until Aarya
-asks to begin. This records meeting status, not completion of all course requirements.
+Use [notebooks/Final_Delivery.ipynb](notebooks/Final_Delivery.ipynb) in Google Colab.
+It downloads a hash-verified external backend ZIP, installs dependencies, reproduces
+the pipeline/tests, authenticates GEE, runs three cases and opens the final
+Python-authored Streamlit website in a **new browser tab**.
 
-Read [RA_MEETING_GUIDE.md](RA_MEETING_GUIDE.md) for today's demonstration, the files
-to show, and the concepts to explain. Open [notebooks/Progress_2.ipynb](notebooks/Progress_2.ipynb)
-for the corrected ZIP-upload notebook. [Progress_3.ipynb](notebooks/Progress_3.ipynb)
-is the main live GEE/PyTorch notebook for November 23. Progress 1 is retained as earlier evidence.
-See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for PDF requirements versus actual status.
-See [docs/INTEGRATION.md](docs/INTEGRATION.md) for the API handoff to the RA.
-The [private demonstration dashboard](https://aarya-canada-factory-mapper.urbanserval2.chatgpt.site)
-can be screen-shared. Its **View recorded GEE test (not live)** button replays the
-actual saved November 23 case, including its known localization failure warning.
-Only Colab runs new GEE/PyTorch inference. The old saved screenshot in docs is historical;
-the current live screenshot is `docs/progress3-live-preview.png`.
-The saved map is [results/factory_candidates_map.html](results/factory_candidates_map.html).
-Download the HTML to view it; GitHub displays its source rather than running it.
+- [User manual](docs/USER_MANUAL.md)
+- [Maintenance map and release procedure](docs/MAINTENANCE_MAP.md)
+- [Final verification and limitations](docs/FINAL_VERIFICATION.md)
+- [Final report and digital poster](delivery/)
+- [Progress 1–3 history](docs/PROGRESS_MEETINGS.md)
+- [Sources and temporal coverage](docs/SOURCES.md)
 
-## What works now
+The live website needs the connected Colab runtime. It is not a permanent hosted
+Python service. Each user needs their own authorized GEE account/project for new
+imagery requests. The inventory and clearly labelled saved cases work without a
+new imagery request. The default project ID identifies Aarya's project; it is not
+an API key or a grant of access.
 
-- Download an auditable snapshot of the official ECCC NPRI facility layer.
-- Keep reporting-year 2024 candidates using the source's named manufacturing sectors.
-- Validate coordinates, remove duplicate NPRI facility IDs, and record exclusions.
-- Export CSV, GeoJSON, province/sector counts, and a clustered interactive map.
-- Select 30 pilot candidates across sectors in Greater Toronto and Hamilton.
-- Prepare satellite tile requests with proposed geographic training/validation/test groups.
-- Check the structure and bounds of future LabelMe rectangle annotations.
-- Serve a real Python API for combined search/province/sector/pilot/bounds filters,
-  facility details, GeoJSON, CSV export, and explicit project status.
-- Explore the same API data in a responsive map/table dashboard.
-- Provide a bounded, opt-in Colab imagery verification step and satellite layer route.
-- Run the real pretrained vision model on a pilot image or a drawn box (max 5 km per side).
-- Display unreviewed geographic proposals separately from inventory points; export real model output.
-- Route “analyze selected area” from the chatbot to the vision pipeline in Colab.
-- Optionally analyze a zoomed-in view after map movement; off by default.
+## What the tool does
 
-The private hosted demo serves the same dashboard and Python-prepared snapshot
-through a hosting adapter. It does not run Python or authenticate Earth Engine.
-The Python/Colab version is the primary backend and can enable imagery after sign-in.
+- Searches, filters and exports a fixed 2024 NPRI manufacturing-candidate snapshot.
+- Displays 2,333 candidates across ten represented provinces and 30 pilot sites.
+- Combines province, sector, search, pilot and bounded drawn-area filters.
+- Offers a map/table, facility details, CSV/GeoJSON exports and selection statistics.
+- Runs a small Python TF-IDF intent chatbot for map commands, counts and summaries.
+- Retrieves actual summer-2024 GEE Sentinel-2 RGB imagery and runs pinned pretrained
+  Grounding DINO Tiny weights through PyTorch.
+- Converts pixel proposals into WGS84 polygons, flags scene-spanning boxes, and
+  exports real images, model output and source provenance.
+- Replays retained actual cases with an explicit “not live” label.
 
-These are **inventory reference locations**, not satellite detections or verified
-factory boundaries. NPRI is a reporting inventory, so it is not a complete list of
-factories. It does not establish that a site meets a size definition of "major."
-That definition needs agreement with the instructor. The service returned implausible
-NAICS values for manufacturing sites, so this first version preserves the raw values,
-marks them unverified, and uses an explicit list of sector names. "Other Manufacturing"
-may include ambiguous sites and must be manually reviewed. Petroleum/coal manufacturing
-is provisionally excluded to keep the pilot focused on other factories.
-This scope choice is configurable and is not a course requirement.
+The final app is [final_app.py](final_app.py). Streamlit/Folium generate their
+standard browser assets. The older authored HTML/JS dashboard is retained under
+dashboard/ for the Progress 2–3 archive and is not the final entry point.
+
+## Verification and scientific limits
+
+53 software tests passed in actual Colab on December 7. Three preselected live
+cases (Hamilton, Toronto, Mississauga) all retrieved valid 200 × 200 Sentinel-2
+rasters and executed the real model. All three returned scene-spanning boxes.
+Those are **localization failures**, not three successfully detected factories.
+
+There is no reviewed Canadian-factory label dataset, factory-specific fine-tuning,
+independent precision/recall/AP or calibrated probability. NPRI points are not
+image labels or a complete factory census. “Major” has not been established as a
+quantitative size class. A higher score threshold does not prove correctness.
+
+The inventory is a fixed 2024 snapshot, retrieved October 19, 2026. Historical NPRI
+annual data exist at the publisher but are not imported here. No time slider,
+historical change analysis or live monitoring is claimed.
+
+## Run in Colab
+
+1. Open Final_Delivery.ipynb and run sections top to bottom.
+2. The public ZIP download is pinned to an immutable class-repository commit and
+   SHA-256 checked. Alternatively upload the matching backend ZIP in Files.
+3. Install the final, Earth Engine and vision requirements. A CPU runtime works;
+   the initial pretrained-weight download is approximately 689 MB.
+4. Run the pipeline/tests. Complete Google consent and verify your GEE project.
+5. Run the three fixed image cases and launch the website using its new-tab link.
+6. Keep Colab connected and download case evidence before the runtime expires.
+
+Google credentials, model weights and authenticated temporary image URLs are not
+committed. Never paste credentials into the UI or notebook source.
 
 ## Run locally
 
-Python 3.10 or later:
+Python 3.12 or 3.13 is recommended. From this project directory:
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m factory_mapper.pipeline
+~~~bash
+python -m pip install -r requirements-final.txt -r requirements-earthengine.txt -r requirements-vision.txt
+python -m factory_mapper.pipeline --no-map
 python -m unittest discover -s tests -v
-python -m factory_mapper.server
-```
+streamlit run final_app.py --server.address 127.0.0.1 --server.port 8501
+~~~
 
-Open the printed dashboard URL (`http://127.0.0.1:8765/`). The reference-data API
-and dashboard use the Python standard library; Folium is needed only to regenerate
-the older standalone HTML map. The new dashboard gets data from `/api/facilities`.
+Inventory/replay can be used without GEE authentication. For live imagery,
+authenticate with Earth Engine's supported Python flow and initialize an authorized
+Cloud project. The final notebook demonstrates that flow.
 
-The included source snapshot supports rerunning the data pipeline without a
-network request. Map JavaScript, styles, and OpenStreetMap tiles need internet.
-For a standard-library-only run, use `python -m factory_mapper.pipeline --no-map`.
-To update the official snapshot, use `python -m factory_mapper.pipeline --refresh`.
-Refreshing can change results; the manifest records retrieval time and SHA-256 hashes.
+## Reproduce the case studies
 
-On some managed Macs Python cannot use the local certificate store. The downloader
-then tries system `curl` with certificate verification enabled. It never disables TLS.
+~~~bash
+python tools/run_final_cases.py
+~~~
 
-## Run in Google Colab
+This checks five inventory tasks and re-runs the actual model at thresholds 0.25
+and 0.50 on the saved November 23 image. It is new model execution on saved pixels,
+not a new GEE acquisition or detection-accuracy experiment.
 
-1. Upload `notebooks/Progress_3.ipynb` into Colab for the live AI demonstration.
-2. Download `colab/canada-factory-mapper-backend.zip` from GitHub (click **Raw / Download raw**),
-   then run section 1 and select it in the upload picker. If the picker fails,
-   use Colab's left Files pane → Upload, then rerun section 1. Renamed `(1)` ZIPs work.
-   Do not upload individual Python files. The backend is no longer embedded in the notebook.
-3. Run sections in order: dependencies, tests, Google sign-in, image retrieval,
-   pretrained model inference, server, and the map's Colab new-tab link.
-4. In the map: clear filters → Pilot sites → Table view → inspect a pilot → Analyze selected area.
-   Alternatively draw a small box, or ask the chatbot “analyze selected area”.
-5. Orange boxes are unreviewed model proposals. A scene-spanning box is flagged;
-   do not present it as a confirmed factory. The first 689 MB weight download can take minutes.
-6. Keep the runtime connected. Section 9 saves real images/provenance/GeoJSON in the session.
-   The old Progress 2 notebooks remain inventory-first demos with optional imagery.
+In an authenticated environment, tools/run_live_cases.py requests new imagery
+for fixed pilot indices 0, 10, 20. All outputs, including failures and zero results,
+are retained. See results/final_cases/ and results/final_live_cases/.
 
-An Earth Engine project ID identifies a Google Cloud project. Authentication and
-registered Earth Engine access are separate requirements. Live project access and
-one real image were verified on November 23; each new runtime still needs sign-in.
-No Drive export is started by Run all.
+## Repository and handoff
 
-## Backend layout
+The class submission is under students/aarya_joshi/. Final app source remains
+self-contained in code/canada-factory-mapper/ so relative paths stay valid.
+Uploading the submission does not claim a merge into a separate shared dashboard.
 
-```text
-config.json                     Study area, year, exclusions, imagery settings
-factory_mapper/
-  pipeline.py                   Download -> validate -> filter -> select -> export
-  earth_engine.py               Optional imagery composite, map layer, Drive export
-  annotations.py                LabelMe structure and rectangle checks
-  service.py                    Filtered data service and API response contracts
-  server.py                     Python HTTP routes and optional imagery connection
-dashboard/                      Map/table UI and private-hosting API adapter source
-data/raw/                       Original API snapshot with provenance
-data/images/                    Future image tiles (empty at Progress 1)
-data/annotations/               Future reviewed labels (empty at Progress 1)
-notebooks/Progress_2.ipynb       Current API/dashboard demo and optional imagery check
-results/                        Generated map, data, image requests, and summary
-docs/                           Architecture, annotation plan, milestones, sources
-tests/                          Data integrity and annotation validation checks
-```
+Data attribution: Environment and Climate Change Canada, NPRI, under the
+[Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
+Imagery: Copernicus Sentinel-2, accessed through GEE; follow the linked dataset terms.
+Basemap: OpenStreetMap contributors. Model: IDEA-Research Grounding DINO Tiny;
+pretrained weights are downloaded at runtime.
 
-## Map assistant (separate from the satellite detector)
-
-The Python-trained TF-IDF classifier recognizes eight map-command intents from 67
-examples. Browser inference routes supported questions to the actual facility API:
-filter, count, summarize sectors, explain a selected record, reset, help, GEE, status.
-It is not a general-purpose LLM, sends no messages to an external AI provider, and
-requires no AI API key. It can trigger the separate real pretrained vision pipeline;
-the custom Canadian-factory detector is not fine-tuned or accuracy-validated.
-
-Rebuild: `python -m factory_mapper.intent_model`, then
-`python tools/build_progress2_notebook.py` and `python tools/package_backend.py`.
-Run `python -m unittest discover -s tests -v`.
-To check the browser engine against the actual hosted adapter without a browser:
-`python tools/build_dashboard_site.py --site-dir /tmp/factory-map-test-site`, then
-`node tests/assistant.test.mjs /tmp/factory-map-test-site/worker/index.js` (Node 22+).
-
-## Next stages
-
-Get satellite imagery and inspect whether factories are distinguishable at 10 m.
-Manually verify reference points against images, label factories, and add difficult
-negative examples such as warehouses, malls, and parking areas. After that, fine-tune
-a PyTorch detector, evaluate it on geographically separated sites, and connect
-predictions to the shared course UI. See [docs/PLAN.md](docs/PLAN.md).
-
-The pretrained detector and authenticated Earth Engine retrieval were exercised
-in Colab on November 23. No Canadian-factory fine-tuning or detection accuracy
-result is claimed. See [docs/PROGRESS_3_VERIFICATION.md](docs/PROGRESS_3_VERIFICATION.md)
-for current evidence; [docs/VERIFICATION.md](docs/VERIFICATION.md) records Progress 1.
-
-## Sources and licence status
-
-Facility data: Environment and Climate Change Canada, National Pollutant Release
-Inventory, reproduced under the [Open Government Licence - Canada](https://open.canada.ca/en/open-government-licence-canada).
-This is an adapted educational product, not an official Government of Canada product.
-Imagery, when acquired, is governed by Copernicus terms. Code licensing awaits the
-instructor's decision as specified in the course brief. See [docs/SOURCES.md](docs/SOURCES.md).
-
-The backend and documentation were prepared with AI assistance. Aarya should
-review the code and understand the workflow before presenting it. Development history
-records the actual preparation date; it does not imply earlier weekly progress.
+Prepared with AI assistance. The author should review the implementation and
+understand the results before presenting. Git history records actual preparation
+and upload dates; no earlier weekly pushes are implied.

@@ -1,0 +1,5 @@
+# Final Python-authored interface; framework browser assets are dependencies.
+streamlit==1.68.0
+streamlit-folium==0.28.1
+folium==0.20.0
+pandas>=2.2,<4
