@@ -16,6 +16,8 @@ from pyproj import Transformer
 from scipy.optimize import linear_sum_assignment
 SOURCE=ONTARIO_IMAGERY_SERVICE='https://ws.geoservices.lrc.gov.on.ca/arcgis5/rest/services/AerialImagery/GEO_Imagery_Data_Service_2023to2027/ImageServer'
 LICENSE=IMAGERY_LICENSE_URL='https://data.ontario.ca/dataset/open-ontario-imagery'
+NB_IMAGERY_SERVICE='https://geonb.snb.ca/image/rest/services/Imagery/HighResolution_Imagery/ImageServer'
+NB_LICENSE_URL='https://www.gnb.ca/en/campaign/geonb/data-catalogue/orthoimagery.html'
 RUN_PATH='official_mask_training/a7fa3201b9d4f658/run_0539c48a24c3'
 EXPECTED_EXPORT='6e5c44b122ac396851db2b42c4b36bdd564ed43f25979caab370d6c3ff3067de'
 EXPECTED_SPLIT='8625304bd6c806d31fd0673930390cac4ca8d5233fca9657392bbc2189502960'
@@ -44,14 +46,14 @@ def download_ontario_chip(
     ground_width_m: float = 320, image_size: int = 640,
     session: Any | None = None, service_url: str = ONTARIO_IMAGERY_SERVICE,
 ) -> dict[str, Any]:
-    """Request one image from official Ontario ArcGIS ImageServer and georeference.
+    """Request one image from a registered official ArcGIS ImageServer and georeference.
 
     Uses REST exportImage f=json extent metadata. Fails rather than assuming an
     image's geolocation or silently accepting transparent/no-data pixels.
     """
     if not (256 <= image_size <= 1024):
         raise ValueError("Image size should be 256..1024 pixels")
-    if not service_url.startswith("https://") or "/ImageServer" not in service_url:
+    if service_url not in (SOURCE, NB_IMAGERY_SERVICE):
         raise ValueError("Must use an explicit trusted HTTPS ArcGIS ImageServer URL")
     http = session if session is not None else requests.Session()
     bbox = _mercator_extent(float(lat), float(lon), float(ground_width_m))
@@ -77,8 +79,12 @@ def download_ontario_chip(
     if parsed.scheme != "https" or not parsed.hostname:
         raise ValueError("Image service did not return a safe HTTPS image link")
     # An ArcGIS image export may use a temporary subdomain on the same provider.
-    if not (parsed.hostname.endswith("gov.on.ca") or parsed.hostname.endswith("arcgis.com")):
-        raise ValueError("Image export link host is outside expected Ontario/ArcGIS domains")
+    host=parsed.hostname.lower()
+    allowed=(host=="gov.on.ca" or host.endswith(".gov.on.ca") or host=="arcgis.com" or host.endswith(".arcgis.com")) if service_url==SOURCE else (host=="geonb.snb.ca" or host.endswith(".snb.ca"))
+    if not allowed:
+        raise ValueError("Image export link host is outside the registered provider domains")
+    if max(abs(a-b) for a,b in zip(bounds,bbox)) > max(5, (bbox[2]-bbox[0])*.01):
+        raise ValueError("Image service returned an unexpected geographic extent")
     r = http.get(url, timeout=80, headers={"User-Agent": "OSS4008-HospitalDetector-Educational/1.0"})
     r.raise_for_status()
     if len(r.content) > 14_000_000:
@@ -105,7 +111,56 @@ def download_ontario_chip(
         dest.write(rgb.transpose(2, 0, 1))
     return {"image": str(image_path), "geotiff": str(geotiff_path),
             "extent": bounds, "size": image_size, "ground_width_m": ground_width_m,
-            "service": service_url, "license_url": IMAGERY_LICENSE_URL}
+            "service": service_url, "license_url": IMAGERY_LICENSE_URL if service_url==SOURCE else NB_LICENSE_URL}
+
+
+# Optional, explicitly authorized local RGB orthophotos for any Canadian region.
+# No map screenshots or display-only basemap tiles are used as model inputs.
+def local_imagery_catalog(project):
+    from rasterio.warp import transform_bounds
+    folder=Path(project)/'03_Data'/'analysis_imagery'
+    assets=[]
+    if not folder.is_dir():return assets
+    for p in sorted(folder.glob('*.tif'))+sorted(folder.glob('*.tiff')):
+        try:
+            meta=json.loads(p.with_suffix(p.suffix+'.json').read_text())
+            if meta.get('analysis_allowed') is not True or not str(meta.get('attribution','')).strip() or not str(meta.get('source_url','')).startswith('https://') or not str(meta.get('license_url','')).startswith('https://'):continue
+            with rasterio.open(p) as ds:
+                from rasterio.enums import ColorInterp
+                if not ds.crs or ds.count<3 or any(x!='uint8' for x in ds.dtypes[:3]) or tuple(ds.colorinterp[:3])!=(ColorInterp.red,ColorInterp.green,ColorInterp.blue):continue
+                bounds=transform_bounds(ds.crs,3857,*ds.bounds,densify_pts=21)
+                # Estimate ground sampling at the image centre; reject coarse rasters.
+                _,lat=REV((bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2)
+                gsd=max((bounds[2]-bounds[0])/ds.width,(bounds[3]-bounds[1])/ds.height)*math.cos(math.radians(lat))
+                if not 0<gsd<=1:continue
+            st=p.stat();key='local:'+hashlib.sha256(json.dumps([str(p.resolve()),st.st_size,st.st_mtime_ns,meta],sort_keys=True).encode()).hexdigest()
+            assets.append(dict(key=key,path=p,bounds=box(*bounds),label=str(meta['attribution'])[:250],gsd=gsd,license_url=meta['license_url']))
+        except (OSError,ValueError,TypeError,rasterio.errors.RasterioError):continue
+    return sorted(assets,key=lambda x:x['gsd'])
+
+def download_local_chip(asset,lat,lon,im,tif,width,size=1024):
+    from rasterio.vrt import WarpedVRT
+    from rasterio.enums import Resampling,ColorInterp
+    bounds=_mercator_extent(lat,lon,width);aff=from_bounds(*bounds,size,size)
+    with rasterio.open(asset['path']) as ds:
+        with WarpedVRT(ds,crs='EPSG:3857',transform=aff,width=size,height=size,resampling=Resampling.bilinear,add_alpha=ColorInterp.alpha not in ds.colorinterp) as vrt:
+            rgb=vrt.read([1,2,3]);valid=vrt.dataset_mask()>0
+    if not valid.all() or rgb.std()<3:raise ValueError('Local imagery does not fully cover this chip or is blank.')
+    Image.fromarray(rgb.transpose(1,2,0)).save(im)
+    with rasterio.open(tif,'w',driver='GTiff',width=size,height=size,count=3,dtype='uint8',crs='EPSG:3857',transform=aff,compress='deflate') as dest:dest.write(rgb)
+
+def imagery_options(lat,lon,width,province,assets):
+    # Keep the existing Ontario source and cache first. Province-free image-only
+    # scans choose candidate services by approximate extent, not hospital pins.
+    # Actual provider coverage and geographic extent are checked at download.
+    opts=[]
+    if province=='ON' or (province is None and 41.5<=lat<=57 and -95.3<=lon<=-73.7):
+        opts.append(dict(key=SOURCE,label='Geospatial Ontario',service=SOURCE,license_url=LICENSE))
+    if province=='NB' or (province is None and 44.5<=lat<=48.2 and -69.2<=lon<=-63.5):
+        opts.append(dict(key=NB_IMAGERY_SERVICE,label='Service New Brunswick / GeoNB',service=NB_IMAGERY_SERVICE,license_url=NB_LICENSE_URL))
+    extent=box(*_mercator_extent(lat,lon,width))
+    opts.extend(a for a in assets if a['bounds'].covers(extent))
+    return opts
 
 def model_report(root):
     run=Path(root)/RUN_PATH
@@ -134,12 +189,11 @@ def load_refs(project):
     if not inv.get('run_complete') or c['inventory_sha256']!=sha(r/'inventory.json') or inv['reference_csv_sha256']!=sha(d/'odhf_facilities.csv') or set(c['sites'])!={s['site_key'] for s in inv['sites']}:raise ValueError('Reference cache/inventory mismatch.')
     byid={};unknown=[];all_sites=[]
     for key,s in sorted(c['sites'].items(),key=lambda kv:(kv[1]['status']!='CANDIDATE',kv[0])):
-        if s['province']!='ON':continue
         pt=Point(*PROJ(s['longitude'],s['latitude']));g=clean(transform(PROJ,shape(s['geometry']))) if s.get('geometry') else None
-        name=' / '.join(s['names']);all_sites.append(dict(key=key,pt=pt,g=g,name=name))
+        name=' / '.join(s['names']);all_sites.append(dict(key=key,pt=pt,g=g,name=name,province=s['province']))
         if g is None or g.is_empty or s['status']!='CANDIDATE':
             unknown.append((name,g if g is not None and not g.is_empty else pt.buffer(100/max(.1,math.cos(math.radians(s['latitude']))))));continue
-        bid=str(s['selected'].get('building_id') or key)
+        bid=s['province']+':'+str(s['selected'].get('building_id') or key)
         if bid not in byid:byid[bid]=dict(key=key,bid=bid,g=g,name=name)
     return list(byid.values()),unknown,all_sites
 
@@ -175,7 +229,7 @@ def score_reference_agreement(predictions,refs,unknown,coverage,scope):
 
 def scan(root,project,request,model,report,downloader=download_ontario_chip):
     import torch
-    mode=request.get('mode','circle');refs,unknown,sites=load_refs(project)
+    mode=request.get('mode','circle');refs,unknown,sites=load_refs(project);assets=local_imagery_catalog(project)
     plans=[];scopes=[];skipped_sites=0
     if mode=='reference_sites':
         supplied=request.get('sites');
@@ -186,9 +240,11 @@ def scan(root,project,request,model,report,downloader=download_ontario_chip):
             if not all(map(math.isfinite,(la,lo,r))) or not (41<=la<=84 and -142<=lo<=-52 and 0<r<=5500000):raise ValueError('Invalid Canadian selection circle.')
             xx,yy=PROJ(lo,la);limit_scope=Point(xx,yy).buffer(r/max(.1,math.cos(math.radians(la))),resolution=64)
         for row in supplied:
-            lat,lon=float(row['lat']),float(row['lon']);pt=Point(*PROJ(lon,lat));s=min(sites,key=lambda r:r['pt'].distance(pt))
+            lat,lon=float(row['lat']),float(row['lon'])
+            if not (41<=lat<=84 and -142<=lon<=-52):skipped_sites+=1;continue
+            pt=Point(*PROJ(lon,lat));s=min(sites,key=lambda r:r['pt'].distance(pt))
             if s['pt'].distance(pt)>15:
-                skipped_sites+=1;continue # only existing Ontario sites
+                skipped_sites+=1;continue # only existing Canadian reference sites
             if s['key'] in seen:continue
             if limit_scope is not None and not limit_scope.buffer(25).covers(s['pt']):
                 skipped_sites+=1;continue
@@ -196,11 +252,11 @@ def scan(root,project,request,model,report,downloader=download_ontario_chip):
             if g is not None and not g.is_empty:
                 x1,y1,x2,y2=g.bounds;center=Point((x1+x2)/2,(y1+y2)/2);lo,la=REV(center.x,center.y);width=max(320,max(x2-x1,y2-y1)*math.cos(math.radians(la))*1.5)
             else:width=320
-            width=min(width,1500);plans.append((la,lo,width));scopes.append(box(*_mercator_extent(la,lo,width)))
-        if not plans:raise ValueError('No Ontario hospital sites in this selection. Draw a small circle in Ontario.')
+            width=min(width,1500);plans.append((la,lo,width,s['province']));scopes.append(box(*_mercator_extent(la,lo,width)))
+        if not plans:raise ValueError('No recognized Canadian hospital reference sites in this selection.')
     else:
         lat,lon,radius=float(request['lat']),float(request['lon']),float(request['radius_m'])
-        if not all(map(math.isfinite,(lat,lon,radius))) or not (41.7<=lat<=57 and -95.2<=lon<=-73.8 and 20<=radius<=500):raise ValueError('Draw a 20–500 m radius circle in the Ontario imagery pilot region.')
+        if not all(map(math.isfinite,(lat,lon,radius))) or not (41<=lat<=84 and -142<=lon<=-52 and 20<=radius<=500):raise ValueError('Draw a 20–500 m radius circle in Canada.')
         x,y=PROJ(lon,lat);scale=1/max(.1,math.cos(math.radians(lat)));scope=Point(x,y).buffer(radius*scale,quad_segs=64);scopes=[scope]
         # 320 m ground-width chips; overlapping where multiple chips are required.
         width=320*scale;step=width*.8;n=max(1,math.ceil(max(0,2*radius*scale-width)/step)+1)
@@ -208,27 +264,38 @@ def scan(root,project,request,model,report,downloader=download_ontario_chip):
             for j in range(n):
                 cx=x+(i-(n-1)/2)*step;cy=y+(j-(n-1)/2)*step
                 if box(cx-width/2,cy-width/2,cx+width/2,cy+width/2).intersects(scope):
-                    lo,la=REV(cx,cy);plans.append((la,lo,320))
+                    lo,la=REV(cx,cy);plans.append((la,lo,320,None))
     scope=unary_union(scopes)
     if mode=='reference_sites' and limit_scope is not None:scope=scope.intersection(limit_scope)
     if scope.is_empty or scope.area<=0:raise ValueError('No hospital imagery intersects the selected area.')
-    cover=[];raw=[];errors=[];cache_hits=0
+    cover=[];raw=[];errors=[];cache_hits=0;sources_used={}
     device=next(model.parameters(),torch.empty(0)).device
     mean=torch.tensor([.485,.456,.406],device=device)[None,:,None,None];std=torch.tensor([.229,.224,.225],device=device)[None,:,None,None]
     with requests.Session() as session, tempfile.TemporaryDirectory(prefix='hospital_scan_') as tmp:
         # No raw project archive changes, training imagery untouched.
-        for k,(la,lo,width) in enumerate(plans):
+        for k,(la,lo,width,province) in enumerate(plans):
             try:
-                cache=Path(root)/'mask_inference_imagery_v1'/hashlib.sha256(json.dumps([SOURCE,round(la,7),round(lo,7),round(width,2),1024]).encode()).hexdigest()[:24]
-                im=cache/'rgb.png';tif=cache/'rgb.tif';meta=cache/'meta.json';valid=False
-                if meta.is_file() and im.is_file() and tif.is_file():
+                options=imagery_options(la,lo,width,province,assets)
+                if not options:raise ValueError('No approved analysis imagery is configured for this location.')
+                last_error=None;used=None
+                for opt in options:
                     try:
-                        z=json.loads(meta.read_text());valid=z['source']==SOURCE and z['image_sha']==sha(im) and z['tif_sha']==sha(tif)
-                    except (OSError,ValueError,KeyError):pass
-                if valid:cache_hits+=1
-                else:
-                    cache.mkdir(parents=True,exist_ok=True);downloader(la,lo,im,tif,ground_width_m=width,image_size=1024,session=session,service_url=SOURCE)
-                    meta.write_text(json.dumps(dict(source=SOURCE,image_sha=sha(im),tif_sha=sha(tif))))
+                        source=opt['key']
+                        cache=Path(root)/'mask_inference_imagery_v1'/hashlib.sha256(json.dumps([source,round(la,7),round(lo,7),round(width,2),1024]).encode()).hexdigest()[:24]
+                        im=cache/'rgb.png';tif=cache/'rgb.tif';meta=cache/'meta.json';valid=False
+                        if meta.is_file() and im.is_file() and tif.is_file():
+                            try:
+                                z=json.loads(meta.read_text());valid=z['source']==source and z['image_sha']==sha(im) and z['tif_sha']==sha(tif)
+                            except (OSError,ValueError,KeyError):pass
+                        if valid:cache_hits+=1
+                        else:
+                            cache.mkdir(parents=True,exist_ok=True)
+                            if 'service' in opt:downloader(la,lo,im,tif,ground_width_m=width,image_size=1024,session=session,service_url=opt['service'])
+                            else:download_local_chip(opt,la,lo,im,tif,width)
+                            meta.write_text(json.dumps(dict(source=source,image_sha=sha(im),tif_sha=sha(tif))))
+                        used=opt;break
+                    except Exception as e:last_error=e
+                if used is None:raise RuntimeError('No usable imagery from configured sources: '+str(last_error))
                 with rasterio.open(tif) as ds:
                     if ds.crs.to_epsg()!=3857:raise ValueError('Unexpected image CRS')
                     footprint=box(*ds.bounds);aff=from_bounds(*ds.bounds,512,512)
@@ -239,6 +306,7 @@ def scan(root,project,request,model,report,downloader=download_ontario_chip):
                 mask=(logits[0,0].sigmoid().cpu().numpy()>=.5).astype('uint8')
                 raw.extend(shape(g) for g,v in shapes(mask,mask=mask.astype(bool),transform=aff) if int(v)==1)
                 cover.append(footprint)
+                label=used['label'];entry=sources_used.setdefault(label,dict(chips=0,license_url=used['license_url']));entry['chips']+=1
             except Exception as e:errors.append(dict(tile=k+1,error=f'{type(e).__name__}: {str(e)[:180]}'))
     if not cover:raise RuntimeError('No usable imagery acquired: '+(errors[0]['error'] if errors else 'no chips'))
     coverage=unary_union(cover).intersection(scope);g=clean(unary_union(raw).intersection(coverage));pred=[]
@@ -263,4 +331,4 @@ def scan(root,project,request,model,report,downloader=download_ontario_chip):
     def feat(g,props):return dict(type='Feature',geometry=mapping(transform(REV,g)),properties=props)
     for poly,props in zip(pred,statuses):features.append(feat(poly,props))
     for r in missed:features.append(feat(r['g'],dict(kind='missed',name=r['name'])))
-    return dict(ok=True,mode=mode,features=features,predictions=len(pred),image_chips=len(cover),tiles_attempted=len(plans),skipped_sites=skipped_sites,cached=cache_hits,coverage_fraction=min(1,coverage.area/scope.area),errors=errors,agreement=stats,training_proxy_metrics=report['test_proxy_metrics'],note='Reference agreement only; incomplete labels and possible training-site overlap. Unmatched predictions are not confirmed false positives. Missed references are not confirmed false negatives. No independent accuracy claim.',min_area_m2=MIN_AREA_M2)
+    return dict(ok=True,mode=mode,features=features,predictions=len(pred),image_chips=len(cover),tiles_attempted=len(plans),skipped_sites=skipped_sites,cached=cache_hits,coverage_fraction=min(1,coverage.area/scope.area),errors=errors,agreement=stats,imagery_sources=sources_used,training_proxy_metrics=report['test_proxy_metrics'],note='Reference agreement only; incomplete labels and possible training-site overlap. Unmatched predictions are not confirmed false positives. Missed references are not confirmed false negatives. Model trained in Ontario; transfer to other regions is experimental. No independent accuracy claim.',min_area_m2=MIN_AREA_M2)

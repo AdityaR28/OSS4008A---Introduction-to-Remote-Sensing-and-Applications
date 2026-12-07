@@ -236,7 +236,7 @@ def launch_colab_dashboard(screen_margin_px=65,official_matcher_sha256=None):
     if 'evaluated model detections available' in prediction_status:
         output=output.replace(
             'Image-based hospital detection is planned, but no trained detector is connected.',
-            'An evaluated hospital-building detector is connected for the Ontario imagery pilot. Draw a small circle and type run AI to request new inference. Green markers are unverified model candidates, never confirmed hospital identity.')
+            'An Ontario-trained experimental hospital-building detector is connected for areas with approved imagery. Draw a small circle and type run AI to request new inference. Green markers are unverified model candidates, never confirmed hospital identity.')
     # Smaller screen margin => taller dashboard; 65px fits the approved Colab canvas.
     screen_margin_px = int(screen_margin_px)
     if not 40 <= screen_margin_px <= 240:
@@ -267,16 +267,16 @@ UI_TEMPLATE = r"""<!doctype html>
 
 :root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#203248;background:#f4f7fb;font-size:13px}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:auto}
+html,body{margin:0;min-height:100%;overflow-x:hidden}
 body{background:#f8fafc}
 button,input,select{font:inherit}
 button{cursor:pointer}
-.page{width:100%;height:100%;min-height:560px;display:flex;flex-direction:column;padding:12px 14px;gap:9px;background:#f8fafc}
+.page{width:100%;height:var(--dashboard-height,1100px);min-height:560px;display:flex;flex-direction:column;padding:12px 14px;gap:9px;background:#f8fafc}
 .header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:0 0 auto;min-height:33px}
 .display-controls{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;justify-content:flex-start;padding:9px 10px}.display-controls label{margin:0;display:flex;align-items:center;gap:4px;white-space:nowrap}.display-controls input[type=range]{width:76px;height:18px;padding:0}.display-controls select{width:55px;height:24px;padding:0 3px}.header{flex-wrap:wrap}.map-footer{flex-wrap:wrap}
 .header-title{font-size:18px;font-weight:750;line-height:1.15;letter-spacing:-.25px}
 .subtitle,.muted{font-size:10px;color:#657387}
-.tag{border:1px solid #dce3ea;border-radius:14px;color:#5b6980;font-size:10px;padding:4px 8px;white-space:nowrap}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.header-actions a{text-decoration:none}.layer-dot{display:inline-block;width:9px;height:9px;border:1px solid #0002;border-radius:50%;flex:0 0 9px}.layer-dots{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto}.tag{border:1px solid #dce3ea;border-radius:14px;color:#5b6980;font-size:10px;padding:4px 8px;white-space:nowrap}
 .main{order:1;flex:1;min-height:365px;display:grid;grid-template-columns:minmax(0,var(--map-share,2.3333333333fr)) minmax(255px,1fr);gap:12px}
 .panel{min-width:0;min-height:0;border:1px solid #dce3ea;border-radius:11px;overflow:hidden;background:#fff}
 .main>.panel:first-child{display:flex;flex-direction:column}
@@ -310,21 +310,24 @@ label{display:block;font-weight:650;font-size:10px;color:#657387;margin-bottom:4
 .pin{display:block;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:#cf4949;box-shadow:0 1px 5px #0005}.ref-cluster{width:34px;height:34px;border-radius:50%;background:rgba(207,73,73,.92);border:2px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;font:700 12px/1 system-ui,Segoe UI,Arial,sans-serif;box-shadow:0 2px 7px #0004}.cluster-icon{background:transparent;border:0}
 .leaflet-popup-content{font-size:12px;line-height:1.5}.leaflet-control-attribution{font-size:9px!important}
 @media(max-width:1050px){.settings-band{grid-template-columns:1fr}}
-@media(max-width:740px){html,body{overflow:auto;height:auto}.page{height:auto;min-height:700px}.main{grid-template-columns:1fr;min-height:590px}.main>.panel:first-child{min-height:350px}#map{min-height:255px}.assistant{height:230px}.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar .selection{margin-left:0}}
+@media(max-width:740px){html,body{overflow:auto;height:auto}.page{height:var(--dashboard-height,1100px);min-height:700px}.main{grid-template-columns:1fr;min-height:590px}.main>.panel:first-child{min-height:350px}#map{min-height:255px}.assistant{height:230px}.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar .selection{margin-left:0}}
+
+/* The standalone tab can use a compact height; the inline map keeps its original minimum. */
+@media(min-width:1051px){body.standalone.compact .page{min-height:380px;padding:6px 8px;gap:5px}body.standalone.compact .main{min-height:145px;gap:8px}body.standalone.compact #map{min-height:65px}body.standalone.compact .header{min-height:28px}body.standalone.compact .searchbar,body.standalone.compact .toolbar{padding:3px 6px}body.standalone.compact .map-footer{min-height:20px;padding:3px 6px}body.standalone.compact .filter-grid{padding:3px 7px}body.standalone.compact .filter-foot{padding-bottom:3px}body.standalone.compact .heading{padding:3px 7px}}
 </style>
 </head>
 <body>
 <div class="page">
 <div class="header">
  <div><div class="header-title">Hospital Infrastructure Canada</div><div class="subtitle">Remote sensing · Facility explorer · OSS 4008</div></div>
- <span class="tag">Interactive research map</span>
+ <div class="header-actions"><a class="btn" href="https://drive.google.com/file/d/1ZcNVsCi3KxmogXM7YpsP8NwiKZ80cBkV/view" target="_blank" rel="noopener noreferrer" title="Open the illustrated user guide (PDF)">User guide</a><span class="tag">Interactive research map</span></div>
 </div>
 <div class="main">
  <section class="panel">
   <form class="searchbar" id="search-form"><span aria-hidden="true">⌕</span><input id="search" aria-label="Search Canadian city" value="Ottawa" placeholder="Search any Canadian city or town"/><button class="btn blue" type="submit" id="search-btn">Search</button></form>
 
   <div id="map" aria-label="Interactive map showing Statistics Canada reference healthcare facilities"></div>
-  <div class="toolbar bottom-toolbar" aria-label="Map actions"><button class="btn" id="draw-circle" type="button">◯ Draw circle</button><button class="btn" id="clear-area" type="button">Clear selection</button><button class="btn" id="reset-view" type="button">⌖ Reset view</button><button class="btn blue" id="run-ai" type="button" title="Find hospitals in the selected city area and analyze available Ontario hospital-site imagery">✦ Run AI</button><button class="btn" id="image-only" type="button" title="Independent image-only research test, 20–500 m radius in Ontario">Image-only test</button><span class="selection" id="selection">25 km study radius</span></div>
+  <div class="toolbar bottom-toolbar" aria-label="Map actions"><button class="btn" id="draw-circle" type="button">◯ Draw circle</button><button class="btn" id="clear-area" type="button">Clear selection</button><button class="btn" id="reset-view" type="button">⌖ Reset view</button><button class="btn blue" id="run-ai" type="button" title="Find hospitals in the selected city area and analyze available hospital-site imagery">✦ Run AI</button><button class="btn" id="image-only" type="button" title="Independent image-only research test, 20–500 m radius where imagery is available">Image-only test</button><span class="selection" id="selection">25 km study radius</span></div>
   <div class="map-footer"><span><span id="location-label">Ottawa, Ontario</span> · <span id="map-provider">Loading map…</span></span><span id="location-count">Loading references…</span><span id="highlight-status" role="status" aria-live="polite"></span></div>
  </section>
  <section class="panel assistant">
@@ -340,7 +343,7 @@ label{display:block;font-weight:650;font-size:10px;color:#657387;margin-bottom:4
   <div><label for="facility-type">Facility type</label><select id="facility-type"><option value="all">All facility types</option></select></div>
   <div><label for="study-radius">Area radius</label><select id="study-radius"><option value="5">5 km</option><option value="10">10 km</option><option selected value="25">25 km</option><option value="50">50 km</option><option value="100">100 km</option></select></div>
  </div>
- <div class="filter-foot"><label><input type="checkbox" checked id="show-refs"/> Known facilities</label><label><input type="checkbox" id="show-pred"/> AI predicted boundaries <span id="ai-count">(0)</span></label><label><input type="checkbox" id="show-errors"/> Show unmatched / uncertain predictions</label><span class="ai-state" id="ai-state">AI not trained</span><button class="btn" id="reset-filters">Reset filters</button></div>
+ <div class="filter-foot"><label title="Red: recorded location or grouped pins. Gold: mapped candidate building footprint; dashed gold means lower confidence."><input type="checkbox" checked id="show-refs"/><span class="layer-dots" aria-hidden="true"><span class="layer-dot" style="background:#cf4949"></span><span class="layer-dot" style="background:#e9ad25"></span></span> Known facilities</label><label title="Green: AI prediction matched a reference footprint. Purple dashed: eligible reference missed by AI. Run AI to generate predictions."><input type="checkbox" id="show-pred"/><span class="layer-dots" aria-hidden="true"><span class="layer-dot" style="background:#00b77b"></span><span class="layer-dot" style="background:#a04dd3"></span></span> AI predicted boundaries <span id="ai-count">(0)</span></label><label title="Orange: unmatched prediction (possible error). Grey: unscored or uncertain prediction. Requires the AI layer."><input type="checkbox" id="show-errors"/><span class="layer-dots" aria-hidden="true"><span class="layer-dot" style="background:#e58920"></span><span class="layer-dot" style="background:#9b8c7a"></span></span> Show unmatched / uncertain predictions</label><span class="ai-state" id="ai-state">AI not trained</span><button class="btn" id="reset-filters">Reset filters</button></div>
 
 </section>
 <section class="accessibility" aria-label="Accessibility and display">
@@ -432,14 +435,17 @@ label{display:block;font-weight:650;font-size:10px;color:#657387;margin-bottom:4
  let lastOutlineMode=null;
  function applyDisplaySize(){
    const height=Number($('display-height').value),width=Number($('map-width').value);
+   document.body.classList.toggle('compact',height<560);
    $('height-value').textContent=height+' px';$('width-value').textContent=width+'%';
+   // Set the dashboard itself as well as the optional Colab iframe.
+   document.documentElement.style.setProperty('--dashboard-height',height+'px');
    document.documentElement.style.setProperty('--map-share',(width/(100-width))+'fr');
    try{if(window.frameElement){window.frameElement.style.height=height+'px';const host=window.parent;host.google?.colab?.output?.setIframeHeight?.(height+8,true,{maxHeight:1600});}}catch(e){console.warn('Colab output sizing:',e);}
    requestAnimationFrame(()=>map.invalidateSize());
  }
  $('display-height').oninput=applyDisplaySize;$('map-width').oninput=applyDisplaySize;
  $('outline-zoom').onchange=()=>{clearHighlight();renderKnownLayers();};
- $('reset-display').onclick=()=>{$('display-height').value='1100';$('map-width').value='70';$('outline-zoom').value='16';applyDisplaySize();clearHighlight();renderKnownLayers();};
+ $('reset-display').onclick=()=>{$('display-height').value=$('display-height').defaultValue;$('map-width').value='70';$('outline-zoom').value='16';applyDisplaySize();clearHighlight();renderKnownLayers();};
  const availableTypes=Array.from(new Set(records.map(r=>r.type||'Unspecified'))).sort((a,b)=>a.localeCompare(b));
  for(const type of availableTypes){const opt=document.createElement('option');opt.value=type;opt.textContent=type;typeSelect.appendChild(opt);}
  const defaultHospital=availableTypes.find(t=>/^hospitals?$/i.test(t.trim()));
@@ -520,7 +526,8 @@ label{display:block;font-weight:650;font-size:10px;color:#657387;margin-bottom:4
  const markersById=new Map();
  function focusSite(r){
    const entry=markersById.get(r.key),primary=entry?.group.primary||r;
-   selectedFacilityKey=r.key;$('show-pred').checked=false;renderPredictions();clearHighlight();
+   // Navigation within the same study area keeps the completed AI layer visible.
+   selectedFacilityKey=r.key;renderPredictions();clearHighlight();
    const f=entry&&cachedFeature(entry.group);
    const targetZoom=Math.max(17,Number($('outline-zoom').value||16));
    if(f){const bounds=L.geoJSON(f.geometry).getBounds();if(bounds.isValid())map.setView(bounds.getCenter(),targetZoom,{animate:false});else map.setView([primary.lat,primary.lon],targetZoom,{animate:false});}
@@ -662,17 +669,17 @@ label{display:block;font-weight:650;font-size:10px;color:#657387;margin-bottom:4
  }
  function showScanResult(res){
    const a=res.agreement, guided=res.mode==='reference_sites', exposure=a.known_split_site_overlap||{};
-   const message=addChat('Hospital analysis complete\n\n'+(guided?'I analyzed aerial images around the mapped Ontario hospitals in your selection.':'I analyzed the selected area using aerial imagery alone.')+'\n\n'+
+   const message=addChat('Hospital analysis complete\n\n'+(guided?'I analyzed available aerial images around mapped hospitals in your selection.':'I analyzed the selected area using aerial imagery alone.')+'\n\n'+
      'Matched hospital outlines: '+a.matched+'\nPossible incorrect detections: '+a.unmatched+'\nMissed eligible hospital outlines: '+a.missed+'\nUncertain predictions: '+a.unscored_predictions+'\n\n'+
      'Performance against reference boundaries\nPrecision: '+formatPct(a.precision_proxy)+'\nRecall: '+formatPct(a.recall_proxy)+'\nF1 score: '+formatPct(a.f1_proxy)+'\n\n'+
      (a.eligible_references===0?'No eligible hospital outlines were available for comparison.':a.missed===0?'The model matched every hospital outline eligible for comparison.':'The model matched '+a.matched+' of '+a.eligible_references+' eligible hospital outlines.')+
      (a.unmatched?' Additional predictions need verification.':'')+'\n'+res.image_chips+' of '+res.tiles_attempted+' requested images processed ('+formatPct(res.coverage_fraction)+' of '+(guided?'requested hospital-site imagery':'the circle')+' covered).'+
      (res.skipped_sites?' '+res.skipped_sites+' sites could not be included.':'')+(res.errors.length?' '+res.errors.length+' images could not be processed.':'')+'\n\n'+
-     (guided?'This checks mapped hospital sites, not every building in the city. ':'')+'These are reference comparisons, not independently verified accuracy.');
+     (guided?'This checks mapped hospital sites, not every building in the city. ':'')+'These are reference comparisons, not independently verified accuracy. The model was trained in Ontario; results elsewhere are experimental.');
    const details=document.createElement('details');details.style.cssText='margin-top:8px;border-top:1px solid #dee5ec;padding-top:6px;white-space:normal';
    const summary=document.createElement('summary');summary.textContent='Technical details';summary.style.cssText='cursor:pointer;font-weight:650;color:#295fd8';
    const body=document.createElement('div');body.style.cssText='white-space:pre-wrap;margin-top:6px;font-size:10px;color:#52647a';
-   body.textContent='Ontario U-Net · '+res.predictions+' predicted regions\nMinimum area: '+res.min_area_m2+' m²\nOne-to-one matching: IoU ≥ '+formatPct(a.match_iou??.5)+'\nEligible references: '+a.eligible_references+'\nExcluded partial/uncovered: '+a.excluded_reference_objects+'\nUncertain reference records: '+a.uncertain_reference_records+'\nKnown split overlap: training '+(exposure.train??0)+', validation '+(exposure.val??0)+', test '+(exposure.test??0)+'\n'+(a.missed_names?.length?'Missed reference names: '+a.missed_names.join('; ')+'\n':'')+(res.errors.length?'First imagery error: '+res.errors[0].error+'\n':'')+res.note;
+   body.textContent='Ontario-trained U-Net · '+res.predictions+' predicted regions\nMinimum area: '+res.min_area_m2+' m²\nOne-to-one matching: IoU ≥ '+formatPct(a.match_iou??.5)+'\nEligible references: '+a.eligible_references+'\nExcluded partial/uncovered: '+a.excluded_reference_objects+'\nUncertain reference records: '+a.uncertain_reference_records+'\nKnown split overlap: training '+(exposure.train??0)+', validation '+(exposure.val??0)+', test '+(exposure.test??0)+'\n'+(a.missed_names?.length?'Missed reference names: '+a.missed_names.join('; ')+'\n':'')+(res.errors.length?'First imagery error: '+res.errors[0].error+'\n':'')+(Object.keys(res.imagery_sources||{}).length?'Imagery sources: '+Object.entries(res.imagery_sources).map(([n,v])=>n+' ('+v.chips+' images; '+v.license_url+')').join('; ')+'\n':'')+res.note;
    details.append(summary,body);message.appendChild(details);
    if(guided){const tip=document.createElement('div');tip.style.cssText='margin-top:6px;font-size:10px;color:#52647a';tip.textContent='Use “Show unmatched / uncertain predictions” to inspect possible errors on the map.';message.appendChild(tip);}
    $('messages').scrollTop=$('messages').scrollHeight;
@@ -698,20 +705,19 @@ label{display:block;font-weight:650;font-size:10px;color:#657387;margin-bottom:4
    const btn=$('run-ai'),test=$('image-only');if(btn.disabled||test.disabled)return;
    const a=activeArea();let payload;
    if(independent){
-     if(!selectedCircle||a.radius<20||a.radius>500){addChat('Your selection is ready for a city hospital search. Click Run AI to analyze mapped hospitals. Image-only test is for a small research area (20–500 m radius in Ontario).');return;}
+     if(!selectedCircle||a.radius<20||a.radius>500){addChat('Your selection is ready for a city hospital search. Click Run AI to analyze mapped hospitals. Image-only test is for a small research area (20–500 m radius where approved imagery is available).');return;}
      payload={mode:'circle',lat:a.center.lat,lon:a.center.lng,radius_m:a.radius};
    }else{
      typeSelect.value=defaultHospital||'all';$('show-refs').checked=true;refresh();
      const sites=showHospitalSelection();
-     const ontario=sites.filter(s=>s.province==='ON');
-     if(!ontario.length){addChat('Hospital locations above are available Canada-wide. The saved image model currently supports Ontario imagery only; no Ontario reference sites selected.');return;}
-     payload={mode:'reference_sites',sites:ontario};
+     if(!sites.length){addChat('No mapped hospital sites in this selection. Use Image-only test for a small independent imagery scan.');return;}
+     payload={mode:'reference_sites',sites:sites};
      if(!chatScope)payload.selection={lat:a.center.lat,lon:a.center.lng,radius_m:a.radius};
    }
    if(!experimentalReady){addChat('Hospital reference search remains available. Saved U-Net model unavailable in this runtime.');return;}
    let kernel=null;try{kernel=window.google?.colab?.kernel||window.parent?.google?.colab?.kernel||null;}catch(e){kernel=window.google?.colab?.kernel||null;}
    if(!kernel||typeof kernel.invokeFunction!=='function'){addChat('Colab callback unavailable. Hospital locations are still shown; reopen the main launcher for AI.');return;}
-   if(!independent)addChat('I’m analyzing aerial imagery around '+payload.sites.length+' mapped Ontario hospital locations in your selection.');
+   if(!independent)addChat('I’m analyzing aerial imagery around '+payload.sites.length+' mapped hospital locations in your selection, where imagery is available.');
    const scope=scanScopeKey();lastScan=null;importedPredictions=[];$('show-pred').checked=true;$('show-errors').checked=independent;renderPredictions();btn.disabled=true;test.disabled=true;(independent?test:btn).textContent='Scanning…';
    try{const [args,kwargs]=hostArgumentEnvelope(kernel,payload);const reply=await kernel.invokeFunction('oss4008.hospital_detection',args,kwargs);const res=reply?.data?.['application/json'];
      if(!res?.ok){addChat('Segmentation scan unavailable: '+String(res?.error||'No Colab result')+'. Geographic hospital search remains available.');return;}
@@ -735,7 +741,7 @@ label{display:block;font-weight:650;font-size:10px;color:#657387;margin-bottom:4
    }
    if(selectedCircle&&!facilityOverview&&/\b(count|how many|show|find|list)\b/.test(low)&&/\b(hospitals?|facilities|selected area|circle)\b/.test(low)&&!/\b(in|near|around|within)\s+(?!my\b|the\b|this\b|selected\b|drawn\b)/.test(low)){showHospitalSelection();return;}
    if(/(clear|remove).*(circle|selection)/.test(low)){$('clear-area').click();addChat('Selection cleared.');return;}
-   if(/^(draw|circle)(\b|\s)/.test(low)){addChat('Select Draw circle below the map and draw around a city. Run AI finds all mapped hospitals and analyzes their available Ontario imagery. Image-only test is a separate 20–500 m research scan.');return;}
+   if(/^(draw|circle)(\b|\s)/.test(low)){addChat('Select Draw circle below the map and draw around a city. Run AI finds all mapped hospitals and analyzes their available approved imagery. Image-only test is a separate 20–500 m research scan.');return;}
    const area=activeArea();
    let kernel=null;try{kernel=window.google?.colab?.kernel||window.parent?.google?.colab?.kernel||null;}catch(_error){kernel=window.google?.colab?.kernel||null;}
    if(!kernel||typeof kernel.invokeFunction!=='function'){
