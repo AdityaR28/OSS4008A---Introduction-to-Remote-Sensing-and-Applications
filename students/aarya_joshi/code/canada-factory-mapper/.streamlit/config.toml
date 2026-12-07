@@ -1,0 +1,15 @@
+# Application theme and privacy settings, authored as standard framework config.
+[theme]
+base = "light"
+primaryColor = "#087F78"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EFF5F3"
+textColor = "#12332F"
+font = "sans-serif"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+address = "127.0.0.1"
