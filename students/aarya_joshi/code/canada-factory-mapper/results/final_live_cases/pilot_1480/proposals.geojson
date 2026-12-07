@@ -1,0 +1,91 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": 0,
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -79.54443280636481,
+              43.744979888430095
+            ],
+            [
+              -79.54443280636481,
+              43.727016888250084
+            ],
+            [
+              -79.51956806440211,
+              43.727016888250084
+            ],
+            [
+              -79.51956806440211,
+              43.744979888430095
+            ],
+            [
+              -79.54443280636481,
+              43.744979888430095
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "proposal_id": 0,
+        "label": "a factory building an industrial building",
+        "score": 0.329522,
+        "pixel_box": [
+          0,
+          0.035881996154785156,
+          199.9929962158203,
+          200
+        ],
+        "review_status": "unreviewed_model_proposal",
+        "image_fraction": 0.999786,
+        "quality_flags": [
+          "scene_spanning_box"
+        ],
+        "model_id": "IDEA-Research/grounding-dino-tiny",
+        "model_revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "fine_tuned_on_canada": false
+      }
+    }
+  ],
+  "total": 1,
+  "bbox": [
+    -79.54443280636481,
+    43.727016888250084,
+    -79.51956719363518,
+    43.74498311174991
+  ],
+  "ai_generated": true,
+  "verified_factory_detections": false,
+  "provenance": {
+    "source": "Google Earth Engine",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "dates": [
+      "2024-06-01",
+      "2024-09-01"
+    ],
+    "bbox_wgs84": [
+      -79.54443280636481,
+      43.727016888250084,
+      -79.51956719363518,
+      43.74498311174991
+    ],
+    "crs": "EPSG:4326",
+    "width": 200,
+    "height": 200,
+    "native_resolution_m": 10,
+    "valid_pixel_fraction": 1.0,
+    "scene_count": 5,
+    "sha256": "36295d4dfee4a51d91872b7486902a0650317904fc1761ff0312109d9533cbc5",
+    "retrieved_at_utc": "2026-12-07T15:32:50.175989+00:00",
+    "attribution": "Contains modified Copernicus Sentinel data (2024)"
+  },
+  "quality_warnings": [
+    "At least one proposal covers most of the image. It may describe the scene rather than a building; do not treat it as a factory boundary."
+  ],
+  "notice": "Pretrained zero-shot proposals. Not verified factory boundaries or calibrated probabilities."
+}
