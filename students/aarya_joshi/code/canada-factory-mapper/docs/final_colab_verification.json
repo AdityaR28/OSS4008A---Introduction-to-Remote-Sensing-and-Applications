@@ -1,0 +1,15 @@
+{
+  "verified_on": "2026-12-07",
+  "notebook_url": "https://colab.research.google.com/drive/1t_dcswhurQRgsHyFVX5wqIMwqMYtwuxS",
+  "tests_passed": 53,
+  "test_seconds": 57.473,
+  "gee_read_verified": true,
+  "project": "first-project-508720",
+  "streamlit": "1.68.0",
+  "folium": "0.20.0",
+  "torch": "2.14.1+cpu",
+  "transformers": "4.57.6",
+  "new_live_cases": "3 completed; all scene-spanning",
+  "website_separate_tab_verified": true,
+  "live_ui_gee_and_model_verified": true
+}

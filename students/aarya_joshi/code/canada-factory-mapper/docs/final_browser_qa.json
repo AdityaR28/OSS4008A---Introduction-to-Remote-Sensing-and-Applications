@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-07",
+  "final_python_ui": "Streamlit/Folium",
+  "checks": {
+    "draw_rectangle_then_apply_count": 1,
+    "drawn_box_csv_rows": 1,
+    "drawn_box_csv_facility_id": "109",
+    "chat_spatial_summary": "1 manufacturing candidate; Aluminum: 1",
+    "recorded_toronto_case": "explicit not-live label; 200x200; 5 scenes; warning shown",
+    "live_colab_ui_inference": "GEE pixels and PyTorch model completed; scene-spanning warning shown",
+    "ontario_filter_count": 1107
+  }
+}

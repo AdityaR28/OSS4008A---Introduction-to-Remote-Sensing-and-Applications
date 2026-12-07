@@ -1,6 +1,6 @@
 # Progress meeting record
 
-Updated November 23, 2026, after Progress 3. Dates follow the supplied course brief.
+Updated December 7, 2026, for final delivery. Dates follow the supplied course brief.
 This is a retrospective index of actual preparation and evidence; it does not
 backdate work or certify completion of every course requirement.
 
@@ -31,6 +31,12 @@ analysis currently uses a summer-2024 Sentinel-2 composite. See [sources](SOURCE
 
 ## Progress 4 — December 7
 
-The brief lists testing/case studies and delivery for this date. **Not started:**
-Aarya requested that Progress 4 work begin only when explicitly requested later.
-No Progress 4 notebook or completion claim is created by this documentation update.
+Work began after Aarya explicitly requested final delivery on December 7. The final
+entry point is a Python-authored Streamlit tool with an external-ZIP Colab notebook
+and separate-tab UI. The Colab run passed 53 software tests and executed three new
+preselected GEE/PyTorch cases; all three returned flagged scene-spanning proposals.
+Five inventory cases and saved-image threshold sensitivity were also reproduced.
+The final-delivery folder contains the report, digital poster and supporting
+materials. See [final verification](FINAL_VERIFICATION.md), [user manual](USER_MANUAL.md)
+and [maintenance map](MAINTENANCE_MAP.md). Factory-specific training and independent
+detection accuracy remain unestablished and are not claimed as completed.
