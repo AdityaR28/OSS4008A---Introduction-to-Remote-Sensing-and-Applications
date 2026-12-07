@@ -1,4 +1,4 @@
 {
-  "ref": "676bd2f8231c42e43f4366255ac22a7098539fb1",
+  "ref": "de322cef1362bf78bc1eca02b94a42fb97c7ea0a",
   "notice": "Immutable shared-repository commit used to bypass stale branch-based downloads. Updated when the final backend release is published."
 }
