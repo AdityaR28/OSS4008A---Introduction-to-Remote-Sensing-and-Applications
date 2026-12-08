@@ -211,6 +211,7 @@ Each tile is a GeoTIFF: `images/` hold Sentinel-2 bands B2, B3, B4, B8, B11 (blu
 | HydroLAKES v1.0 (Messager et al., 2016) | Labels AI-detected water inside mapped lakes as lake (not used for detection) | CC BY 4.0 |
 | OpenStreetMap Nominatim | Place search in the chat | © OpenStreetMap contributors, ODbL; [usage policy](https://operations.osmfoundation.org/policies/nominatim/) |
 | Esri World Imagery and World Boundaries and Places | Base map and place labels | Esri terms of use; attribution shown on the map |
+| FAO GAUL 2015, level 1 (simplified 500 m) | Province and territory outlines for province searches (web app) | FAO GAUL terms; non-commercial use with attribution |
 
 
 Global datasets are used for imagery and labels because no Canadian source offers free 10 m coverage nationwide; Canada's National Hydro Network is planned for validation.
@@ -245,7 +246,7 @@ Global datasets are used for imagery and labels because no Canadian source offer
 **Search**
 - Keyword matching, not a language model: it understands places, water types (lakes/rivers/ponds), halves (north/south/east/west) and downtown/centre. It can't search by landscape type (e.g. marshes, tundra).
 - Large places (cities, parks) are scanned only around their centre, up to ~1,600 km²; pan and use Scan view (or Auto AI) to see more.
-- Province searches zoom to the province without scanning, since provinces are far larger than the 20,000 km² limit.
+- Provinces are far larger than the 20,000 km² AI limit, so province searches are not scanned by the AI: the web app shows the reference layer for that province (not AI output), and the Colab notebook zooms to the province.
 
 **Reference layers**
 - The HydroSHEDS river layer (derived from ~500 m elevation data) can be offset from the actual channel at close zoom.
@@ -280,6 +281,7 @@ Global datasets are used for imagery and labels because no Canadian source offer
 | 2026-11-30 | Classification rebuilt around local water width (rivers, widenings, major rivers, bays, broken rivers) and HydroLAKES lake hint. |
 | 2026-12-01 | Added chat search (places, water types, area parts) using OpenStreetMap Nominatim; water now drawn as smooth, semi-transparent shapes with outlines. |
 | 2026-12-06 | Built the local web app (`app.py`, Streamlit) on the same modules as the notebook: results kept on the map, scans stopped by moving the map, progress bar, size-coloured drawn boxes, and search scans that match the screen. `water_ai.py` now runs without overlapping tiles on computers without a GPU. |
+| 2026-12-08 | Web app: searching a province or territory shows the Rivers or All water reference layer for that province only, with its outline (requested at the final review). |
 
 ## Next steps
 
