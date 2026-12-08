@@ -281,7 +281,7 @@ Global datasets are used for imagery and labels because no Canadian source offer
 | 2026-11-30 | Classification rebuilt around local water width (rivers, widenings, major rivers, bays, broken rivers) and HydroLAKES lake hint. |
 | 2026-12-01 | Added chat search (places, water types, area parts) using OpenStreetMap Nominatim; water now drawn as smooth, semi-transparent shapes with outlines. |
 | 2026-12-06 | Built the local web app (`app.py`, Streamlit) on the same modules as the notebook: results kept on the map, scans stopped by moving the map, progress bar, size-coloured drawn boxes, and search scans that match the screen. `water_ai.py` now runs without overlapping tiles on computers without a GPU. |
-| 2026-12-08 | Web app: searching a province or territory shows the Rivers or All water reference layer for that province only, with its outline (requested at the final review). |
+| 2026-12-08 | Web app/Dashboard: searching a province or territory shows the Rivers or All water reference layer for that province only, with its outline (requested at the final review). |
 
 ## Next steps
 
