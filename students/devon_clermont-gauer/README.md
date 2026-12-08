@@ -45,6 +45,7 @@ students/devon_clermont-gauer/
 ├── data/          # dataset description (full dataset on Google Drive, see below)
 ├── docs/
 │   └── project_plan.pdf
+    └── user_maual.pdf
 └── results/
     ├── performance/
     │   ├── performance_tests.md
@@ -168,6 +169,10 @@ Open them in Colab from the `code/` folder:
 - **test_prep_and_baseline:** run Cells 1, 2 and 5. Don't re-run Cell 3 after corrections have started: it overwrites the corrected labelme files. Cell 4 converts corrected labelme files into masks.
 - **unet_training:** set **Runtime → Change runtime type → T4 GPU**, then run all cells.
 
+## User manual
+
+The user manual, with an annotated screenshot of the screen, is in [docs/user_manual.pdf](docs/user_manual.pdf). It covers the screen layout, the four ways to find water (chat search, Scan view, drawn box and Auto AI), how to read a result, filters, reference layers, and tips and troubleshooting. Both versions (Colab notebook and web app) have the same controls.
+
 ## Method
 
 **Water detection rule:** water absorbs near-infrared (Sentinel-2 B8) and shortwave-infrared (B11) light, so it appears dark in those bands while land appears bright. The Normalized Difference Water Index, NDWI = (B3 − B8) / (B3 + B8), is positive over water (McFeeters, 1996). The U-Net learns this spectral pattern plus shape and context, which helps it reject look-alikes such as shadows, wet soil and asphalt.
@@ -284,6 +289,7 @@ Global datasets are used for imagery and labels because no Canadian source offer
 | 2026-12-01 | Added chat search (places, water types, area parts) using OpenStreetMap Nominatim; water now drawn as smooth, semi-transparent shapes with outlines. |
 | 2026-12-06 | Built the local web app (`app.py`, Streamlit) on the same modules as the notebook: results kept on the map, scans stopped by moving the map, progress bar, size-coloured drawn boxes, and search scans that match the screen. `water_ai.py` now runs without overlapping tiles on computers without a GPU. |
 | 2026-12-08 | Web app and notebook: searching a province or territory shows the Rivers or All water reference layer for that province only, with its outline (requested at the final review). |
+| 2026-12-08 | Added the user manual (docs/user_manual.pdf) and web app screenshots of 14 places across Canada (results/webapp). |
 
 ## Licence and disclaimer
 
