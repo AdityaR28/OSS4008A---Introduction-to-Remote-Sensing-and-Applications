@@ -1,12 +1,10 @@
-App
- · PY
 """Shared History of floods dashboard. Launch with: streamlit run code/app.py
- 
+
 The map is built the same way as the other course dashboards: a plain OpenStreetMap base,
 layers made from local data, a Draw rectangle for satellite areas, and an Earth Engine call
 only when the user asks for it. Nothing here needs Earth Engine or geopandas to load.
 """
- 
+
 import html
 import json
 import logging
@@ -14,27 +12,27 @@ import math
 import os
 import re
 from pathlib import Path
- 
+
 import folium
 import pandas as pd
 import streamlit as st
 from folium.plugins import Draw, HeatMap
 from streamlit_folium import st_folium
- 
+
 from floods import (
     CAUSES, EE_PROJECT, IMPACTS, MAX_AOI_KM2, PROVINCES, SAR_DEFAULTS, VIEW_MODES, YEAR_MAX, YEAR_MIN,
-    ask_assistant, bounds_from_point, build_export, counts_by_cause, current_period, default_state,
+    ask_assistant, bounds_from_point, build_export, current_period, default_state,
     density_grid, drawing_bounds, event_label, event_locations, event_table, events_geojson,
     events_per_year, filter_events, finish_request, heat_points, initialize_imagery, legend_html,
     load_floods, locations_geojson, make_periods, period_label, public_result, rank_events,
     sar_candidates, sar_flood_extent, state_events, summarize, validate_aoi,
 )
- 
+
 PROJECT = Path(__file__).resolve().parents[1]
 CANADA = [58, -96]
 st.set_page_config(page_title="History of floods in Canada", page_icon="🌊", layout="wide")
- 
- 
+
+
 def setting(name, default=""):
     """Read a host setting from the environment or Streamlit secrets."""
     value = os.environ.get(name)
@@ -44,45 +42,45 @@ def setting(name, default=""):
         return st.secrets.get(name, default)
     except (FileNotFoundError, KeyError):
         return default
- 
- 
+
+
 @st.cache_resource(show_spinner="Loading flood records...")
 def flood_data():
     return load_floods(PROJECT)
- 
- 
+
+
 @st.cache_resource(show_spinner="Connecting to Earth Engine...")
 def start_imagery(project_id, service_account):
     initialize_imagery(project_id, service_account)
     return True
- 
- 
+
+
 def safe_reason(error):
     """Remove links and tokens from an error before it is logged."""
     text = re.sub(r"https?://\S+", "[URL omitted]", str(error))
     return re.sub(r"eyJ[A-Za-z0-9_.-]{40,}", "[token omitted]", text)[:600]
- 
- 
+
+
 def zoom_for(west, south, east, north):
     """A zoom level that fits a bounding box in a map about 800 px wide."""
     span = max(east - west, (north - south) * 1.6, 0.01)
     return int(max(3, min(13, math.floor(math.log2(1125 / span)))))
- 
- 
+
+
 def focus_on(west, south, east, north):
     """Recentre the map. A new revision remounts the map component, like the other dashboards."""
-    st.session_state.map_center = [(south + north) / 2, (west + east) / 2]
+    st.session_state.map_center = [float((south + north) / 2), float((west + east) / 2)]
     st.session_state.map_zoom = zoom_for(west, south, east, north)
     st.session_state.map_revision += 1
- 
- 
+
+
 def focus_event(data, event_id):
     row = data.events[data.events["event_id"] == event_id]
     if not row.empty:
         r = row.iloc[0]
         focus_on(r["west"] - 0.05, r["south"] - 0.05, r["east"] + 0.05, r["north"] + 0.05)
- 
- 
+
+
 def run_sar_analysis(data, event_id, bounds, settings):
     """Run Sentinel-1 flood mapping. Returns an error message, or None on success."""
     event = data.events[data.events["event_id"] == event_id].iloc[0]
@@ -100,13 +98,20 @@ def run_sar_analysis(data, event_id, bounds, settings):
     st.session_state.aoi = bounds
     focus_on(*bounds)
     return None
- 
- 
-data = flood_data() if (PROJECT / "data").exists() else None
-if data is None:
-    st.error("Flood data folder not found. Unzip historical_flood_event_en_gpkg.zip into the project's data folder.")
+
+
+@st.cache_resource
+def event_labels():
+    """One readable label per event, built once."""
+    return {r["event_id"]: event_label(r) for _, r in flood_data().events.iterrows()}
+
+
+try:
+    data = flood_data()
+except FileNotFoundError as error:
+    st.error(str(error))
     st.stop()
- 
+
 # ---- session defaults ---------------------------------------------------------------------------
 for name, default in {**default_state(), "messages": [], "chat_model": "local rules", "pending": None,
                       "map_center": None, "map_zoom": 3, "map_revision": 0, "aoi": None,
@@ -114,7 +119,7 @@ for name, default in {**default_state(), "messages": [], "chat_model": "local ru
                       "assistant_input": ""}.items():
     if name not in st.session_state:
         st.session_state[name] = default
- 
+
 # ---- apply the previous assistant reply BEFORE any widget is created -----------------------------
 if st.session_state.pending:
     pending, st.session_state.pending = st.session_state.pending, None
@@ -126,9 +131,12 @@ if st.session_state.pending:
     if st.session_state.selected_event and st.session_state.selected_event != before:
         focus_event(data, st.session_state.selected_event)
     kept_exports = any(c["name"] == "prepare_export" for c in pending["response"]["commands"])
+    if any(c["name"] == "reset_filters" for c in pending["response"]["commands"]):
+        st.session_state.update(map_center=None, map_zoom=3, aoi=None)
+        st.session_state.map_revision += 1
 else:
     kept_exports = False
- 
+
 if st.session_state.run_sar_requested:                    # set by the assistant's satellite command
     st.session_state.run_sar_requested = False
     chosen = data.events[data.events["event_id"] == st.session_state.selected_event]
@@ -142,25 +150,25 @@ if st.session_state.run_sar_requested:                    # set by the assistant
                                        validate_aoi(bounds_from_point(first_place["lon"], first_place["lat"], 8)),
                                        SAR_DEFAULTS)
         st.session_state.messages.append({"role": "assistant", "content": problem or "Sentinel-1 flood mapping finished."})
- 
+
 # Keep the slider position valid when the range or view changes.
 if st.session_state.view_mode != "Total range":
     n_periods = len(make_periods(st.session_state.view_mode, *st.session_state.years))
     if st.session_state.period_index >= n_periods:
         st.session_state.period_index = 0
- 
+
 state = st.session_state
 events = state_events(data, state)
 first, last = current_period(state)
 ranked = rank_events(events, 10)
 state.event_refs = {f"E{i}": row["event_id"] for i, (_, row) in enumerate(ranked.iterrows(), 1)}
- 
+
 signature = (first, last, state.province, state.cause, state.impact, state.query)
 if state.export_signature != signature:                   # exports describe the selection they were made for
     if not kept_exports:
         state.prepared_exports = {}
     state.export_signature = signature
- 
+
 st.markdown(
     """
 <style>
@@ -197,13 +205,13 @@ button[kind="primary"] {background:#126d79;border-color:#126d79}
 st.markdown('<div class="project-label">OSS4008A · CANADA</div>', unsafe_allow_html=True)
 st.title("History of floods")
 st.caption("Explore 330 years of reported floods, ask about them, and map new flooding from radar satellites.")
- 
+
 controls, map_column = st.columns([0.38, 0.62], gap="large")
- 
+
 with controls:
     assistant_tab, explore_tab, event_tab, satellite_tab, downloads_tab = st.tabs(
         ["Assistant", "Explore", "Event", "Satellite", "Downloads"])
- 
+
     # ------------------------------------------------------------------ Explore
     with explore_tab:
         st.slider("Years (first to last)", YEAR_MIN, YEAR_MAX, key="years")
@@ -234,7 +242,7 @@ with controls:
         if len(events):
             st.dataframe(event_table(events, 200), height=260, hide_index=True)
         st.caption("Counts show what was reported, not a census of floods. An event in two provinces counts in both.")
- 
+
     # ------------------------------------------------------------------ Event
     with event_tab:
         st.markdown("**Most serious events in the current view** (ask the assistant about E1, E2, ...)")
@@ -246,7 +254,7 @@ with controls:
         options = [""] + list(rank_events(events, 200)["event_id"])
         if state.selected_event and state.selected_event not in options:
             options.insert(1, state.selected_event)
-        labels = dict(zip(data.events["event_id"], (event_label(r) for _, r in data.events.iterrows())))
+        labels = event_labels()
         st.selectbox("Select an event", options, key="selected_event",
                      format_func=lambda eid: "None" if not eid else labels.get(eid, eid))
         chosen = data.events[data.events["event_id"] == state.selected_event]
@@ -262,7 +270,7 @@ with controls:
                 st.rerun()
             places = event_locations(data, row["event_id"])
             st.dataframe(places[["locality", "province", "intensity", "rainfall_mm"]].head(300), height=200, hide_index=True)
- 
+
     # ------------------------------------------------------------------ Satellite
     with satellite_tab:
         st.subheader("Map new flooding with Sentinel-1")
@@ -319,7 +327,7 @@ with controls:
                 st.write({"before": result["before"]["dates"], "after": result["after"]["dates"]})
             st.download_button("Download satellite result (JSON)", json.dumps(public_result(result), indent=2).encode(),
                                "flood_extent.json", "application/json")
- 
+
     # ------------------------------------------------------------------ Downloads
     with downloads_tab:
         st.subheader("Downloads")
@@ -333,7 +341,7 @@ with controls:
                 st.download_button(item["label"], item["data"], item["filename"], item["mime"], key=f"dl_{fmt}")
         else:
             st.info("Prepare a file to create its download button.")
- 
+
     # ------------------------------------------------------------------ Assistant (last: it may rerun)
     with assistant_tab:
         st.subheader("Ask about the floods")
@@ -364,7 +372,7 @@ with controls:
             state.pending = {"prompt": prompt, "response": response}
             st.rerun()
         st.caption(f"Answered by: {state.chat_model}")
- 
+
 # ---- map -------------------------------------------------------------------------------------------
 with map_column:
     head, reset = st.columns([3, 1])
@@ -374,7 +382,7 @@ with map_column:
         state.map_revision += 1
         st.rerun()
     st.caption(f"{len(events):,} events · {state.province} · {state.cause} · impact: {state.impact}")
- 
+
     mapping = folium.Map(location=state.map_center or CANADA, zoom_start=state.map_zoom if state.map_center else 3,
                          tiles="OpenStreetMap", control_scale=True)
     if state.layer_density and len(events):
@@ -437,7 +445,7 @@ with map_column:
     if clicked:
         st.caption(f"Selected location · {clicked['lat']:.5f}, {clicked['lng']:.5f}")
     st.caption("Dots are events coloured by cause. Click one for its summary. Draw an orange rectangle to choose a satellite area.")
- 
+
 # Course project destinations; the shared dashboard connects these later.
 other_projects = ("Wildland–urban interface", "Major factories", "Oil and pipelines", "Railways and subways",
                   "Hospitals", "Airports and airplanes", "Ships and ports", "Lakes, rivers, and ponds",
@@ -447,4 +455,3 @@ project_tabs = "".join(f'<button type="button" class="project-tab" disabled>{htm
 st.html('<nav class="project-bar" aria-label="Course projects"><div class="project-tabs" tabindex="0" '
         'role="group" aria-label="Project tabs"><span class="project-tab" aria-current="page">Flood history</span>'
         f"{project_tabs}</div></nav>")
- 
