@@ -77,7 +77,7 @@ Map functionality includes:
 
 The map connects property information with its geographic location, making it easier to explore how records are distributed across Canada.
 
-<img width="1364" height="635" alt="map-overview" src="https://github.com/user-attachments/assets/4b09e8e5-261a-4c1a-89af-24674b86d9ec" />
+<img width="1363" height="641" alt="image" src="https://github.com/user-attachments/assets/0181935b-3e14-4117-820a-2bd251016142" />
 
 ## 4. Map Zoom and Navigation
 
@@ -91,7 +91,7 @@ When a property is selected from the results panel, the map focuses on its recor
 
 Marker positions depend on the coordinates provided by the dataset. Records with identical coordinates may overlap or appear within the same cluster.
 
-<img width="967" height="638" alt="image" src="https://github.com/user-attachments/assets/8a9faf31-f962-4f42-be28-63ce8a9ac28f" />
+<img width="974" height="637" alt="image" src="https://github.com/user-attachments/assets/f56382f3-041b-4f31-a604-a515ca010398" />
 
 
 ## 5. Searching and Filtering Properties
@@ -238,64 +238,32 @@ Satellite imagery does not independently verify individual property conditions o
 
 ## 9. Dataset and Data Preparation
 
-The application uses a CSV file containing property information uploaded through Google Colab.
+The data used in Canada Homes was collected from multiple Canadian housing datasets and different time periods. Publicly available housing data and research resources from Kaggle and Statistics Canada were explored throughout the project.
 
-The dataset is processed into a standardized structure before being displayed on the map.
+Two CSV datasets are included in the repository.
 
-### Supported Data Fields
+Initial Demonstration Dataset
 
-| Field | Description |
-|---|---|
-| `id` | Unique property record identifier. |
-| `title` | Property title or address. |
-| `province` | Canadian province or territory. |
-| `city` | Property city. |
-| `neighborhood` | Neighbourhood information. |
-| `postal_code` | Postal code. |
-| `listing_type` | Sale or Rent classification. |
-| `property_type` | Property category. |
-| `price` | Property price in CAD. |
-| `bedrooms` | Number of bedrooms. |
-| `bathrooms` | Number of bathrooms. |
-| `area_sqft` | Property area in square feet. |
-| `latitude` | Geographic latitude. |
-| `longitude` | Geographic longitude. |
-| `image_url` | Property image URL, when available. |
-| `description` | Property description or source text. |
-| `search_text` | Combined searchable property information. |
+File: Canada_Homes_Dataset_CSV.csv
 
-### Data Cleaning and Geographic Validation
+This dataset contains 40,351 records and was used during the initial stages of development to test the map, search, filtering, and other application features.
 
-The data preparation process includes:
+It contains a combination of previously collected housing records and generated demonstration data.
 
-1. Loading the uploaded CSV file.
-2. Standardizing Canadian province and territory names.
-3. Checking country information when available.
-4. Validating property coordinates against Canadian provincial and territorial boundaries.
-5. Checking for valid geographic coordinates and positive property prices.
-6. Mapping source columns into a standardized application structure.
-7. Removing duplicate records.
-8. Preparing the cleaned dataset for the interactive map.
+Updated Housing Dataset
 
-Geographic validation uses Canadian provincial and territorial boundary polygons to check whether coordinates fall within the corresponding region.
+File: Canada_Homes_Real_Dataset.csv
 
-### Records Excluded During Validation
+This dataset contains 2,001 records and was developed by incorporating additional publicly available Canadian housing data.
 
-Records may be excluded when they contain:
+The updated dataset primarily contains source-based property records and a small portion of labelled demonstration records. It was cleaned, organized, and reduced in size to improve map readability and application performance while maintaining Canada-wide geographic coverage.
 
-- Unrecognized provinces or territories.
-- Coordinates outside the corresponding Canadian boundary.
-- Missing or invalid latitude and longitude values.
-- Missing, invalid, or non-positive prices.
-- Duplicate entries.
+Both datasets are available in the data folder and can be uploaded separately.
 
-The final number of mapped records may therefore differ from the original CSV record count.
+Data Availability and Time Periods:
 
-### Demonstration Data
+The housing records were collected from different sources and time periods. Some records contain historical prices, while others have limited date information. Property prices, characteristics, and availability may vary between datasets and may not reflect current housing market conditions.
 
-The notebook also includes fictional demonstration records for testing the interface.
-
-These records are not active property listings and should not be interpreted as verified real estate market information.
 
 ## 10. Technologies Used
 
@@ -344,8 +312,6 @@ These records are not active property listings and should not be interpreted as 
 
 The Gemini API key is optional.
 
-For security, the key should be stored in Google Colab Secrets rather than written directly into notebook code or committed to a public GitHub repository.
-
 The application can still perform its built-in structured dataset queries without a Gemini API key.
 
 **Runtime Note:** The application runs through the active Google Colab session. The notebook runtime and its server must remain active while the application is being used.
@@ -361,6 +327,8 @@ rawiya_mahveen/
 │
 ├── data/
 │   └── Canada_Homes_Dataset_CSV
+    └── Canada_Homes_Real_Dataset.csv
+├── README.md
 │
 └── Results/
     ├── map-overview.png
