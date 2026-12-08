@@ -64,6 +64,23 @@ students/devon_clermont-gauer/
     │   └── unet_vs_baselines.png
     └── classification/
         └── classification_tests.md
+    ├── webapp/
+    │   ├── webapp_overview.png
+    │   ├── webapp_box_scan.png
+    │   ├── webapp_auto_ai_multiple_scans.png
+    │   ├── webapp_river_reference_layer.png
+    │   ├── webapp_rivers_ottawa.png
+    │   ├── webapp_toronto.png
+    │   ├── webapp_lakes_sudbury.png
+    │   ├── webapp_ponds_saskatoon.png
+    │   ├── webapp_lakes_jasper.png
+    │   ├── webapp_rivers_calgary.png
+    │   ├── webapp_yellowknife.png
+    │   ├── webapp_iqaluit.png
+    │   ├── webapp_rivers_downtown_montreal.png
+    │   ├── webapp_rivers_fredericton.png
+    │   ├── webapp_halifax.png
+    │   └── webapp_gander.png
 ```
 
 ## How to run
