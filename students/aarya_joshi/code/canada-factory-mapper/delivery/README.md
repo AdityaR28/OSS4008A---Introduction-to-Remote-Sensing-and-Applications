@@ -3,8 +3,9 @@
 December 7, 2026. This folder contains the presentation documents. The complete
 tool, source and evidence are in the enclosing Canada Factory Mapper project.
 
-- **Final_Report.pdf** — eight-page report with screenshots, methods, case-study
-  results, user manual, maintenance map, limitations and source references.
+- **Final_Report.pdf** — thirteen-page report with a four-meeting development
+  timeline, checkpoint screenshots/saved notebook evidence, iteration case studies,
+  methods, satellite results, user manual, maintenance map, limitations and sources.
 - **Digital_Poster.pdf** — landscape 16:9 poster for the online presentation.
 - **Digital_Poster.png** — high-resolution screen-sharing copy of the poster.
 - **Presentation_Notes.pdf** — short demonstration order and likely questions.
