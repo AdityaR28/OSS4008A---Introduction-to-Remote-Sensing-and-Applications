@@ -2,10 +2,6 @@
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/main/students/devon_clermont-gauer/code/Dashboard.ipynb)
 
-**Course:** OSS4008A – Introduction to Remote Sensing and Applications
-**Student:** Devon Clermont-Gauer
-**Instructor:** M. Hamed Mozaffari | **Research Assistant:** Aditya Rawal
-
 An interactive map that identifies lakes, rivers and ponds across Canada from Sentinel-2 satellite imagery. A segmentation model (U-Net) classifies each pixel as water or not water; detected water bodies are then sorted into lakes, rivers and ponds by size and shape.
 
 ## Current status
@@ -44,8 +40,9 @@ students/devon_clermont-gauer/
 │   └── unet_training.ipynb              # trains and evaluates the U-Net
 ├── data/          # dataset description (full dataset on Google Drive, see below)
 ├── docs/
-│   └── project_plan.pdf
-    └── user_maual.pdf
+│   ├── case_studies.pdf
+│   ├── project_plan.pdf
+│   └── user_manual.pdf
 └── results/
     ├── performance/
     │   ├── performance_tests.md
@@ -66,6 +63,7 @@ students/devon_clermont-gauer/
     ├── classification/
     │   └── classification_tests.md
     └── webapp/
+        ├── case_studies.pdf
         ├── webapp_overview.png
         ├── webapp_box_scan.png
         ├── webapp_auto_ai_multiple_scans.png
@@ -246,7 +244,7 @@ Global datasets are used for imagery and labels because no Canadian source offer
 - Water bodies cut off by the scan edge are judged only on the visible part (partly offset by the lake hint for mapped lakes).
 - In lake-chain landscapes, small unmapped lakes (< 10 ha), straits between islands and wetland networks can be confused with rivers.
 - River reaches inside a mapped reservoir (e.g. the lower Péribonka at Lac Saint-Jean) are labelled lake.
-- Very wide rivers are labelled river only when tributaries are in view; ocean and Great Lake water are labelled lake.
+- Very wide rivers are labelled river only when tributaries are in view (e.g. the St. Lawrence at Montreal is labelled lake); sea water crossing the view can be labelled river (e.g. Halifax Harbour, Frobisher Bay); the Great Lakes are labelled lake.
 - River widenings mapped as lakes (e.g. Lac Deschênes on the Ottawa River) are labelled lake.
 - Narrow rivers the AI doesn't detect can't be classified.
 
@@ -289,11 +287,25 @@ Global datasets are used for imagery and labels because no Canadian source offer
 | 2026-12-01 | Added chat search (places, water types, area parts) using OpenStreetMap Nominatim; water now drawn as smooth, semi-transparent shapes with outlines. |
 | 2026-12-06 | Built the local web app (`app.py`, Streamlit) on the same modules as the notebook: results kept on the map, scans stopped by moving the map, progress bar, size-coloured drawn boxes, and search scans that match the screen. `water_ai.py` now runs without overlapping tiles on computers without a GPU. |
 | 2026-12-08 | Web app and notebook: searching a province or territory shows the Rivers or All water reference layer for that province only, with its outline (requested at the final review). |
-| 2026-12-08 | Added the user manual (docs/user_manual.pdf) and web app screenshots of 14 places across Canada (results/webapp). |
+| 2026-12-08 | Added the user manual (docs/user_manual.pdf) and case studies of 12 places across Canada (results/webapp/case_studies.pdf). |
+
+## Results
+
+The case studies in [results/webapp/case_studies.pdf](results/webapp/case_studies.pdf) test the web app on 12 places across Canada (Canadian Shield, prairie, mountains, subarctic, Arctic, Atlantic coast and major river cities), nine of which were never used in training, validation or testing. Detection worked in every landscape; the weak cases are a cloud gap in the imagery (Gander), sea water labelled river (Halifax, Iqaluit) and the St. Lawrence labelled lake (Montreal). All screenshots are in [results/webapp](results/webapp). The Alberta and Manitoba screenshots show province searches, which display the reference layers (not AI output) for that province.
+
+## Maintenance and future improvements
+
+Possible improvements:
+- Cloud masking (e.g. per-pixel cloud probability) so foggy or cloudy areas such as Gander are not left with gaps; this needs retraining on the new composites.
+- A sea mask (coastline dataset) before classification, so harbours and bays are not labelled river.
+- A trained classifier for lakes, rivers and ponds instead of shape rules, using labelled examples from the National Hydro Network.
+- Validation against NRCan's National Hydro Network to measure classification accuracy.
+- Flow direction from elevation data to separate rivers from narrow lakes.
+- Hosting the web app so it runs without a local install.
 
 ## Licence and disclaimer
 
-The code in this folder was written for OSS4008A coursework. Each dataset and map service keeps its own licence and terms, listed under Data sources; attribution is shown in the app. Results are produced by an AI model and rule-based classification and may contain errors (see Known limitations): they are for learning and exploration, not for navigation, safety or official decisions. 
+The code in this folder was written for OSS4008A coursework. Each dataset and map service keeps its own licence and terms, listed under Data sources; attribution is shown in the app. Results are produced by an AI model and rule-based classification and may contain errors (see Known limitations): they are for learning and exploration, not for navigation, safety or official decisions.
 
 ## References
 
