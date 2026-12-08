@@ -86,6 +86,58 @@ def build_report():
     add('Delivery includes the final Colab notebook, source and external backend ZIP, class-repository README/history, case evidence, this report/user manual, maintenance map and landscape digital poster. The final website opens in its own browser tab. [5,6]','SmallText')
     new()
 
+    title('0. Product evolution across four meetings')
+    add('The product developed from a reproducible reference-data backend into a usable, integrated Python tool. Each iteration reduced a practical barrier: preparing trustworthy records, exploring them through a UI, connecting real satellite inference, then packaging a reproducible final workflow. The success story is stronger software integration and clearer evidence, while factory-localization quality remains an open research problem.')
+    story.append(table([['Checkpoint','New capability / user value','Evidence at that stage'],
+        ['Progress 1 / October 19','Clean inventory and repeatable preparation; a bounded pilot for later imagery work.','2,333 candidates; 30 pilot sites; 10 software tests; saved notebook outputs.'],
+        ['Progress 2 / November 9 + follow-up','Map/table, filters, record details and downloads; subsequent map controls and command assistant.','22 software tests at initial checkpoint; archived prototype screenshot; Ontario/pilot/empty-query checks.'],
+        ['Progress 3 / November 23','Actual GEE pixels and pretrained vision proposals connected to the map and exports.','44 software tests in Colab; live UI screenshot; one retained Hamilton case with a quality warning.'],
+        ['Progress 4 / December 7','One Python-authored interface, separate-tab Colab launch, repeatable cases and complete handoff.','53 software tests in Colab; three actual satellite cases; manual, maintenance map, report and poster.']],[113,181,174]))
+    sub('How to read the case-study sequence')
+    add('Each following page states the task, what was added, the observed result and the next improvement. The counts remain comparable because the underlying reference inventory is the same fixed 2024 snapshot. Test-suite growth reflects broader software coverage, not a measured increase in detection accuracy or usability.')
+    add('Screenshot provenance: the Progress 2 and 3 images are retained checkpoint artifacts; the Progress 2 image includes follow-up enhancements rather than certifying the exact meeting-day state. The final image is from December 7 verification. No original Progress 1 meeting-day screenshot is available; its saved output is reproduced verbatim instead. Dates are checkpoint labels, not claims of weekly pushes to the class repository. [5]','SmallText')
+    new()
+
+    title('0.1 Progress 1: establish the data foundation')
+    add('<b>Case-study task:</b> turn the raw government facility inventory into a consistent manufacturing-candidate dataset and a manageable imagery pilot.')
+    add('<b>What changed:</b> the backend added source/configuration provenance, completeness and coordinate checks, deduplication, sector screening, CSV/GeoJSON outputs, an HTML map and 30 planned image requests. This made later UI and imagery work use the same prepared records instead of ad hoc copies.')
+    n=json.loads((ROOT/'notebooks/Progress_1.ipynb').read_text())
+    saved_output=''.join(''.join(o.get('text',[])) for o in n['cells'][6].get('outputs',[]))
+    sub('Figure P1. Saved notebook evidence')
+    evidence=Paragraph(escape(saved_output).replace('\n','<br/>'),ParagraphStyle('NotebookOutput',fontName='Courier',fontSize=10,leading=15,textColor=INK))
+    box=Table([[evidence]],colWidths=[468]);box.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),PALE),('BOX',(0,0),(-1,-1),.5,TEAL),('LEFTPADDING',(0,0),(-1,-1),14),('TOPPADDING',(0,0),(-1,-1),14),('BOTTOMPADDING',(0,0),(-1,-1),14)]));story.append(box)
+    add('Verbatim output excerpt from the executed Progress_1.ipynb, typeset for this report. This is evidence from the saved notebook, not a screenshot captured at the October meeting.','SmallText')
+    sub('Outcome and next iteration')
+    add('The saved run completed eight code cells with live GEE disabled and passed 10 software tests. It reconciled 7,715 source records to 2,333 candidates and a 30-site pilot. The initial map was generated but not visually verified at that checkpoint. Live imagery, labels, training and detection accuracy were not established.')
+    add('<b>Next need:</b> provide an interface so users could explore, filter and export the prepared dataset without reading Python outputs. Evidence: docs/VERIFICATION.md, Progress_1.ipynb and results/summary.json.','SmallText')
+    new()
+
+    title('0.2 Progress 2: make the inventory usable')
+    add('<b>Case-study task:</b> find a relevant subset of facilities and inspect or export it through an interactive interface.')
+    story.append(image(ROOT/'docs/dashboard-preview.jpg',380))
+    add('Figure P2. Archived map-and-assistant prototype, retained with the November 9 checkpoint and its follow-up work. The image shows the 30-site pilot selection and right-side assistant. It is not the final Python interface.','SmallText')
+    add('<b>Improvement:</b> a standalone map/table UI connected to the Python service added province/sector/search filters, facility details and downloads. In response to RA feedback, follow-up work added map buttons, spatial selection, a right-side intent assistant and external-ZIP Colab loading.')
+    add('<b>Observed result:</b> browser checks returned 1,107 Ontario candidates, 30 pilot sites and a true empty result for an impossible search; Reset restored the dataset. The initial checkpoint passed 22 Python tests. <b>Remaining gap:</b> live satellite retrieval and image-model execution were not yet verified. Evidence: docs/VERIFICATION_PROGRESS_2.md.','SmallText')
+    new()
+
+    title('0.3 Progress 3: connect real satellite inference')
+    add('<b>Case-study task:</b> inspect Hamilton pilot NPRI 109 using actual satellite pixels and display the model output in the working map.')
+    story.append(image(ROOT/'docs/progress3-live-preview.png',315))
+    add('Figure P3. Retained November 23 live UI screenshot: GEE raster, orange proposal, preview and assistant response. The scene-spanning box is a known localization failure.','SmallText')
+    add('<b>Improvement:</b> authenticated GEE retrieval, pretrained Grounding DINO inference, georeferenced boxes and evidence exports completed the image-to-map connection. The actual Colab run passed 44 software tests. The 200 x 200 Hamilton image combined 9 Sentinel-2 scenes at native 10 m resolution.')
+    add('<b>Observed result:</b> one proposal scored about 0.439 and covered nearly the whole scene. The system flagged it rather than treating it as a confirmed factory. <b>Next need:</b> strengthen reproducibility, test more fixed cases and simplify the final Python interface. Evidence: docs/PROGRESS_3_VERIFICATION.md and results/vision_demo/.','SmallText')
+    new()
+
+    title('0.4 Progress 4: integrate, verify and hand off')
+    add('<b>Case-study task:</b> run one Colab workflow, explore inventory through simple controls, inspect model evidence and retain reproducible outputs.')
+    story.append(image(ROOT/'docs/final_screenshots/map_assistant.jpg',468))
+    add('Figure P4. December 7 Python UI verification: map controls and drawn selection, right-side assistant, actual saved satellite imagery and explicit model-quality warning. The image case shown here is labelled replay; separate live runs are documented in Section 4.','SmallText')
+    add('<b>Improvement:</b> Streamlit/Folium consolidated the workflow into a Python-authored application opening in a separate tab. The external backend ZIP is hash-checked; inventory downloads, AI evidence and recovery guidance are available in the same workflow. The final brief names Windy.com as a reference for intuitive filters; province, sector, search, pilot and spatial controls serve this dataset. No formal usability study is claimed. [6]')
+    add('<b>Observed result:</b> 53 tests passed in Colab and three fixed satellite cases ran. A final reported All Canada widget-state error was corrected with an on_click callback; a regression test and a live Ontario-to-All-Canada check verified the reset. The corrected backend and matching notebook were published together.')
+    sub('What the iterations achieved')
+    add('The user journey now connects a traceable dataset to filtering, map questions, bounded satellite inspection and exportable evidence. Repeated cases also exposed the detector\'s limits more clearly: all three final cases produced flagged oversized boxes. The product improved in usability, integration, reproducibility and handoff completeness; better factory-localization accuracy remains future work.')
+    new()
+
     title('1. Data and reference pipeline')
     add('Facility records come from Environment and Climate Change Canada\'s 2024 National Pollutant Release Inventory (NPRI) facility layer. The saved source was retrieved October 19, 2026. It contains 7,715 reporting records; local sector screening retains 2,333 candidates, excludes 5,297 non-manufacturing records and provisionally excludes 85 petroleum/coal-manufacturing records. These counts reconcile to the saved source. [1]')
     story.append(flow(['Official NPRI\n2024 source','Validate /\nscreen locally','CSV / GeoJSON\n+ audit','30-site pilot\n+ tile requests']))
