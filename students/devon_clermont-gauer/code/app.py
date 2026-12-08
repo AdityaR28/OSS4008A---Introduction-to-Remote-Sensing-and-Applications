@@ -54,13 +54,33 @@ def start_up():
     return water_ai._device
 
 
+PROVINCES = {'alberta', 'british columbia', 'manitoba', 'new brunswick', 'newfoundland and labrador',
+             'nova scotia', 'ontario', 'prince edward island', 'quebec', 'québec', 'saskatchewan',
+             'northwest territories', 'nunavut', 'yukon'}
+PROVINCE_LAYER = 'FAO/GAUL_SIMPLIFIED_500m/2015/level1'      # province and territory boundaries
+
+
+def province_shape(lat, lon):
+    """Boundary of the Canadian province or territory containing this point."""
+    return (ee.FeatureCollection(PROVINCE_LAYER).filter(ee.Filter.eq('ADM0_NAME', 'Canada'))
+            .filterBounds(ee.Geometry.Point([lon, lat])).geometry())
+
+
 @st.cache_data(ttl=3 * 3600, show_spinner=False)
-def reference_tiles(name):
-    """Earth Engine tile URL for a reference layer (cached; Earth Engine tile links expire after a few hours)."""
+def reference_tiles(name, province=None):
+    """Earth Engine tile URL for a reference layer (cached; Earth Engine tile links expire after a few hours).
+    province: (name, lat, lon) to show the layer only inside that province, with its outline."""
     from water_layers import get_overview_layer, get_rivers_layer
     img, vis, label = {'All water (reference)': get_overview_layer,
                        'Rivers (reference)': get_rivers_layer}[name]()
-    return img.getMapId(vis)['tile_fetcher'].url_format, label
+    if not province:
+        return [img.getMapId(vis)['tile_fetcher'].url_format], label
+    shape = province_shape(province[1], province[2])
+    inside = img.clip(shape) if isinstance(img, ee.Image) else img.filterBounds(shape)   # province only
+    outline = ee.Image().byte().paint(ee.FeatureCollection([ee.Feature(shape)]), 1, 2)   # white border
+    return [inside.getMapId(vis)['tile_fetcher'].url_format,
+            outline.getMapId({'palette': ['ffffff']})['tile_fetcher'].url_format], f'{label}, {province[0]}'
+
 
 
 # --- Session state (one per browser tab) ---
@@ -231,6 +251,18 @@ def handle_chat(text):
     elif req.get('part'):
         short = f"{req['part']} {short}"
     area = box_km2(b)
+    if area > LIMIT_KM2 and short.lower() in PROVINCES:
+        # Province or territory: too large for the AI, so show a reference layer for just that province
+        layer = 'Rivers (reference)' if req['types'] == ['rivers'] else 'All water (reference)'
+        ss.reference = ss.ref_w = layer
+        ss.province = (short, place['lat'], place['lon'])
+        ss.center, ss.zoom = zoom_for(b)
+        ss.goto = True
+        say(f'{short} is about {area:,.0f} km², too large for AI detection (limit {LIMIT_KM2:,} km²), so I am '
+            f'showing the {layer[:-12].lower()} reference layer for {short} ({"HydroSHEDS" if "Rivers" in layer else "JRC"}, '
+            'not AI output). Zoom in and click Scan view for AI detection; switch Reference to '
+            'Base map first if you want to see only the AI results.')
+        return
     if area > LIMIT_KM2:
         ss.center, ss.zoom = zoom_for(b)
         ss.goto = True
@@ -298,6 +330,8 @@ with toolbar:
     with c1:
         old_reference = ss.reference
         ss.reference = st.radio('Reference', REFERENCES, key='ref_w')
+        if ss.reference != old_reference:
+            ss.province = None                   # chosen by hand: show the layer for all of Canada
     with c2:
         st.markdown('<div class="group-label">AI</div>', unsafe_allow_html=True)
         a1, a2 = st.columns(2)
@@ -330,7 +364,7 @@ if scan_box:
 # --- Map ---
 # The map is rebuilt when its layers change (new result, filter, reference layer). It is rebuilt at the
 # current view, except after a search, which moves it to the place found.
-layers_sig = (ss.reference, ss.filter, tuple(r['time'] for r in ss.results))
+layers_sig = (ss.reference, ss.get('province'), ss.filter, tuple(r['time'] for r in ss.results))
 if ss.pop('goto', False):
     pass
 elif layers_sig != ss.get('layers_sig'):
@@ -341,8 +375,10 @@ folium.TileLayer(f'{ESRI}/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}', attr=
                  name='Base map').add_to(m)
 if ss.reference != 'Base map':
     try:
-        url, label = reference_tiles(ss.reference)
-        folium.TileLayer(url, attr='Google Earth Engine (JRC / HydroSHEDS)', name=label, overlay=True).add_to(m)
+        urls, label = reference_tiles(ss.reference, ss.get('province'))
+        for url in urls:                         # the layer, plus the province outline if one was searched
+            folium.TileLayer(url, attr='Google Earth Engine (JRC / HydroSHEDS / FAO GAUL)', name=label,
+                             overlay=True).add_to(m)
     except Exception as e:
         st.toast(f'Reference layer unavailable: {e}')
 folium.map.CustomPane('labels', z_index=650, pointer_events=False).add_to(m)   # place names above the water
