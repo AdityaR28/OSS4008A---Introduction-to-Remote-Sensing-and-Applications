@@ -4,7 +4,7 @@
 
 Interactive candidate building mapping, Sentinel-2 vegetation analysis and experimental building-to-vegetation proximity. Canada-wide navigation; live detection is limited to Ontario imagery coverage.
 
-[Launch in Colab](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/chidubem-scientific-validation/students/chidubem_udobi/phase3_v3/Launch_Terra_AI_V3.ipynb) · [Scientific report](phase3_v3/docs/SCIENTIFIC_REPORT.pdf) · [Final scientific poster](phase3_v3/docs/TERRA_AI_Scientific_Poster_Dec09.pdf) · [Results](phase3_v3/results/dec09/README.md)
+[Launch in Colab](https://colab.research.google.com/github/AdityaR28/OSS4008A---Introduction-to-Remote-Sensing-and-Applications/blob/chidubem-scientific-validation/students/chidubem_udobi/phase3_v3/Launch_Terra_AI_V3.ipynb) · [Scientific report](phase3_v3/docs/SCIENTIFIC_REPORT.pdf) · [Final scientific poster](TERRA_AI_Final_Poster.pdf) · [Results](phase3_v3/results/dec09/README.md)
 
 ![National dashboard](phase3_v3/results/terra-ai-canada.png)
 
