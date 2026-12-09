@@ -1,0 +1,167 @@
+[
+  {
+    "site": "kanata-core",
+    "source": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N45W078_Map.tif",
+    "valid_pair_count": 102,
+    "class_counts": {
+      "10": 18,
+      "30": 4,
+      "50": 80
+    },
+    "comparison": [
+      {
+        "cutoff": 0.2,
+        "both": 22,
+        "ndvi_only": 80,
+        "worldcover_only": 0,
+        "neither": 0
+      },
+      {
+        "cutoff": 0.3,
+        "both": 22,
+        "ndvi_only": 80,
+        "worldcover_only": 0,
+        "neither": 0
+      },
+      {
+        "cutoff": 0.4,
+        "both": 22,
+        "ndvi_only": 78,
+        "worldcover_only": 0,
+        "neither": 2
+      },
+      {
+        "cutoff": 0.5,
+        "both": 22,
+        "ndvi_only": 78,
+        "worldcover_only": 0,
+        "neither": 2
+      }
+    ]
+  },
+  {
+    "site": "toronto",
+    "source": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N42W081_Map.tif",
+    "valid_pair_count": 522,
+    "class_counts": {
+      "10": 37,
+      "50": 479,
+      "60": 2,
+      "80": 4
+    },
+    "comparison": [
+      {
+        "cutoff": 0.2,
+        "both": 37,
+        "ndvi_only": 274,
+        "worldcover_only": 0,
+        "neither": 211
+      },
+      {
+        "cutoff": 0.3,
+        "both": 37,
+        "ndvi_only": 180,
+        "worldcover_only": 0,
+        "neither": 305
+      },
+      {
+        "cutoff": 0.4,
+        "both": 36,
+        "ndvi_only": 132,
+        "worldcover_only": 1,
+        "neither": 353
+      },
+      {
+        "cutoff": 0.5,
+        "both": 35,
+        "ndvi_only": 98,
+        "worldcover_only": 2,
+        "neither": 387
+      }
+    ]
+  },
+  {
+    "site": "north-gower",
+    "source": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N45W078_Map.tif",
+    "valid_pair_count": 222,
+    "class_counts": {
+      "10": 16,
+      "30": 78,
+      "40": 6,
+      "50": 120,
+      "60": 2
+    },
+    "comparison": [
+      {
+        "cutoff": 0.2,
+        "both": 100,
+        "ndvi_only": 122,
+        "worldcover_only": 0,
+        "neither": 0
+      },
+      {
+        "cutoff": 0.3,
+        "both": 98,
+        "ndvi_only": 109,
+        "worldcover_only": 2,
+        "neither": 13
+      },
+      {
+        "cutoff": 0.4,
+        "both": 97,
+        "ndvi_only": 100,
+        "worldcover_only": 3,
+        "neither": 22
+      },
+      {
+        "cutoff": 0.5,
+        "both": 95,
+        "ndvi_only": 89,
+        "worldcover_only": 5,
+        "neither": 33
+      }
+    ]
+  },
+  {
+    "site": "muskoka",
+    "source": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N42W081_Map.tif",
+    "valid_pair_count": 152,
+    "class_counts": {
+      "10": 10,
+      "30": 18,
+      "50": 110,
+      "60": 1,
+      "90": 13
+    },
+    "comparison": [
+      {
+        "cutoff": 0.2,
+        "both": 41,
+        "ndvi_only": 97,
+        "worldcover_only": 0,
+        "neither": 14
+      },
+      {
+        "cutoff": 0.3,
+        "both": 41,
+        "ndvi_only": 72,
+        "worldcover_only": 0,
+        "neither": 39
+      },
+      {
+        "cutoff": 0.4,
+        "both": 38,
+        "ndvi_only": 59,
+        "worldcover_only": 3,
+        "neither": 52
+      },
+      {
+        "cutoff": 0.5,
+        "both": 38,
+        "ndvi_only": 49,
+        "worldcover_only": 3,
+        "neither": 62
+      }
+    ]
+  }
+]

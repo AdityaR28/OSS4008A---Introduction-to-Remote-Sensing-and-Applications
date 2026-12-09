@@ -1,0 +1,926 @@
+[
+  {
+    "site": "kanata-core",
+    "status": "complete",
+    "aoi": [
+      -75.926374,
+      45.311929,
+      -75.923456,
+      45.314185
+    ],
+    "catalog": "https://earth-search.aws.element84.com/v1",
+    "search_window": "2025-06-01T00:00:00Z/2025-08-31T23:59:59Z",
+    "scenes": [
+      {
+        "id": "S2C_18TVR_20250815_0_L2A",
+        "timestamp": "2025-08-15T16:10:55.163000Z",
+        "tile_cloud_pct": 0.001108,
+        "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_18TVR_20250815_0_L2A",
+        "assets": {
+          "red": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/8/S2C_18TVR_20250815_0_L2A/B04.tif",
+          "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/8/S2C_18TVR_20250815_0_L2A/B08.tif",
+          "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/8/S2C_18TVR_20250815_0_L2A/SCL.tif",
+          "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/8/S2C_18TVR_20250815_0_L2A/B03.tif",
+          "blue": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/8/S2C_18TVR_20250815_0_L2A/B02.tif"
+        }
+      },
+      {
+        "id": "S2B_18TVR_20250810_0_L2A",
+        "timestamp": "2025-08-10T16:10:37.807000Z",
+        "tile_cloud_pct": 16.583173,
+        "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_18TVR_20250810_0_L2A",
+        "assets": {
+          "red": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/8/S2B_18TVR_20250810_0_L2A/B04.tif",
+          "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/8/S2B_18TVR_20250810_0_L2A/B08.tif",
+          "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/8/S2B_18TVR_20250810_0_L2A/SCL.tif",
+          "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/8/S2B_18TVR_20250810_0_L2A/B03.tif",
+          "blue": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/8/S2B_18TVR_20250810_0_L2A/B02.tif"
+        }
+      },
+      {
+        "id": "S2A_18TVR_20250728_1_L2A",
+        "timestamp": "2025-07-28T16:10:54.118000Z",
+        "tile_cloud_pct": 32.073,
+        "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_18TVR_20250728_1_L2A",
+        "assets": {
+          "red": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/7/S2A_18TVR_20250728_1_L2A/B04.tif",
+          "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/7/S2A_18TVR_20250728_1_L2A/B08.tif",
+          "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/7/S2A_18TVR_20250728_1_L2A/SCL.tif",
+          "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/7/S2A_18TVR_20250728_1_L2A/B03.tif",
+          "blue": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/7/S2A_18TVR_20250728_1_L2A/B02.tif"
+        }
+      }
+    ],
+    "crs": "EPSG:32618",
+    "pixel_m": 10,
+    "valid_cells": 102,
+    "aoi_cells": 564,
+    "observed_fraction": 0.18085106382978725,
+    "mean_ndvi": 0.8334817886352539,
+    "median_ndvi": 0.856376051902771,
+    "vegetation_fraction_of_valid": {
+      "0.2": 1.0,
+      "0.3": 1.0,
+      "0.4": 0.9803921568627451,
+      "0.5": 0.9803921568627451
+    },
+    "building_source": "kanata-core--baseline",
+    "proximity": [
+      {
+        "cutoff": 0.2,
+        "radius_m": 30,
+        "near": 50,
+        "unknown": 5,
+        "total": 55,
+        "fraction_near": 0.9090909090909091
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 50,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 100,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 200,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 500,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 30,
+        "near": 50,
+        "unknown": 5,
+        "total": 55,
+        "fraction_near": 0.9090909090909091
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 50,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 100,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 200,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 500,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 30,
+        "near": 50,
+        "unknown": 5,
+        "total": 55,
+        "fraction_near": 0.9090909090909091
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 50,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 100,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 200,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 500,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 30,
+        "near": 50,
+        "unknown": 5,
+        "total": 55,
+        "fraction_near": 0.9090909090909091
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 50,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 100,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 200,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 500,
+        "near": 55,
+        "unknown": 0,
+        "total": 55,
+        "fraction_near": 1.0
+      }
+    ],
+    "runtime_s": 88.79,
+    "started": "2026-12-09T18:11:21.850131+00:00"
+  },
+  {
+    "site": "toronto",
+    "status": "complete",
+    "aoi": [
+      -79.3945,
+      43.6441,
+      -79.3917,
+      43.6463
+    ],
+    "catalog": "https://earth-search.aws.element84.com/v1",
+    "search_window": "2025-06-01T00:00:00Z/2025-08-31T23:59:59Z",
+    "scenes": [
+      {
+        "id": "S2C_17TPJ_20250629_0_L2A",
+        "timestamp": "2025-06-29T16:21:33.338000Z",
+        "tile_cloud_pct": 0.813212,
+        "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_17TPJ_20250629_0_L2A",
+        "assets": {
+          "red": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PJ/2025/6/S2C_17TPJ_20250629_0_L2A/B04.tif",
+          "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PJ/2025/6/S2C_17TPJ_20250629_0_L2A/B08.tif",
+          "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PJ/2025/6/S2C_17TPJ_20250629_0_L2A/SCL.tif",
+          "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PJ/2025/6/S2C_17TPJ_20250629_0_L2A/B03.tif",
+          "blue": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PJ/2025/6/S2C_17TPJ_20250629_0_L2A/B02.tif"
+        }
+      },
+      {
+        "id": "S2B_17TPJ_20250704_0_L2A",
+        "timestamp": "2025-07-04T16:21:15.337000Z",
+        "tile_cloud_pct": 0.95067,
+        "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_17TPJ_20250704_0_L2A",
+        "assets": {
+          "red": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PJ/2025/7/S2B_17TPJ_20250704_0_L2A/B04.tif",
+          "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PJ/2025/7/S2B_17TPJ_20250704_0_L2A/B08.tif",
+          "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PJ/2025/7/S2B_17TPJ_20250704_0_L2A/SCL.tif",
+          "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PJ/2025/7/S2B_17TPJ_20250704_0_L2A/B03.tif",
+          "blue": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PJ/2025/7/S2B_17TPJ_20250704_0_L2A/B02.tif"
+        }
+      },
+      {
+        "id": "S2B_17TPJ_20250803_0_L2A",
+        "timestamp": "2025-08-03T16:21:12.650000Z",
+        "tile_cloud_pct": 1.530211,
+        "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_17TPJ_20250803_0_L2A",
+        "assets": {
+          "red": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PJ/2025/8/S2B_17TPJ_20250803_0_L2A/B04.tif",
+          "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PJ/2025/8/S2B_17TPJ_20250803_0_L2A/B08.tif",
+          "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PJ/2025/8/S2B_17TPJ_20250803_0_L2A/SCL.tif",
+          "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PJ/2025/8/S2B_17TPJ_20250803_0_L2A/B03.tif",
+          "blue": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PJ/2025/8/S2B_17TPJ_20250803_0_L2A/B02.tif"
+        }
+      }
+    ],
+    "crs": "EPSG:32617",
+    "pixel_m": 10,
+    "valid_cells": 522,
+    "aoi_cells": 546,
+    "observed_fraction": 0.9560439560439561,
+    "mean_ndvi": 0.3170495927333832,
+    "median_ndvi": 0.24492637813091278,
+    "vegetation_fraction_of_valid": {
+      "0.2": 0.5957854406130269,
+      "0.3": 0.4157088122605364,
+      "0.4": 0.3218390804597701,
+      "0.5": 0.2547892720306513
+    },
+    "building_source": "toronto--baseline",
+    "proximity": [
+      {
+        "cutoff": 0.2,
+        "radius_m": 30,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 50,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 100,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 200,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 500,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 30,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 50,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 100,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 200,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 500,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 30,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 50,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 100,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 200,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 500,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 30,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 50,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 100,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 200,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 500,
+        "near": 6,
+        "unknown": 0,
+        "total": 6,
+        "fraction_near": 1.0
+      }
+    ],
+    "runtime_s": 52.63,
+    "started": "2026-12-09T18:12:35.709623+00:00"
+  },
+  {
+    "site": "north-gower",
+    "status": "complete",
+    "aoi": [
+      -75.7207,
+      45.1291,
+      -75.7179,
+      45.1313
+    ],
+    "catalog": "https://earth-search.aws.element84.com/v1",
+    "search_window": "2025-06-01T00:00:00Z/2025-08-31T23:59:59Z",
+    "scenes": [
+      {
+        "id": "S2C_18TVQ_20250815_0_L2A",
+        "timestamp": "2025-08-15T16:11:09.237000Z",
+        "tile_cloud_pct": 0.000716,
+        "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_18TVQ_20250815_0_L2A",
+        "assets": {
+          "red": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VQ/2025/8/S2C_18TVQ_20250815_0_L2A/B04.tif",
+          "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VQ/2025/8/S2C_18TVQ_20250815_0_L2A/B08.tif",
+          "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VQ/2025/8/S2C_18TVQ_20250815_0_L2A/SCL.tif",
+          "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VQ/2025/8/S2C_18TVQ_20250815_0_L2A/B03.tif",
+          "blue": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VQ/2025/8/S2C_18TVQ_20250815_0_L2A/B02.tif"
+        }
+      },
+      {
+        "id": "S2B_18TVR_20250807_0_L2A",
+        "timestamp": "2025-08-07T16:00:40.345000Z",
+        "tile_cloud_pct": 0.546223,
+        "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_18TVR_20250807_0_L2A",
+        "assets": {
+          "red": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/8/S2B_18TVR_20250807_0_L2A/B04.tif",
+          "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/8/S2B_18TVR_20250807_0_L2A/B08.tif",
+          "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/8/S2B_18TVR_20250807_0_L2A/SCL.tif",
+          "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/8/S2B_18TVR_20250807_0_L2A/B03.tif",
+          "blue": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VR/2025/8/S2B_18TVR_20250807_0_L2A/B02.tif"
+        }
+      },
+      {
+        "id": "S2C_18TVQ_20250822_0_L2A",
+        "timestamp": "2025-08-22T16:01:13.099000Z",
+        "tile_cloud_pct": 1.096026,
+        "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_18TVQ_20250822_0_L2A",
+        "assets": {
+          "red": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VQ/2025/8/S2C_18TVQ_20250822_0_L2A/B04.tif",
+          "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VQ/2025/8/S2C_18TVQ_20250822_0_L2A/B08.tif",
+          "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VQ/2025/8/S2C_18TVQ_20250822_0_L2A/SCL.tif",
+          "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VQ/2025/8/S2C_18TVQ_20250822_0_L2A/B03.tif",
+          "blue": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/VQ/2025/8/S2C_18TVQ_20250822_0_L2A/B02.tif"
+        }
+      }
+    ],
+    "crs": "EPSG:32618",
+    "pixel_m": 10,
+    "valid_cells": 222,
+    "aoi_cells": 550,
+    "observed_fraction": 0.4036363636363636,
+    "mean_ndvi": 0.7231457829475403,
+    "median_ndvi": 0.7795954942703247,
+    "vegetation_fraction_of_valid": {
+      "0.2": 1.0,
+      "0.3": 0.9324324324324325,
+      "0.4": 0.8873873873873874,
+      "0.5": 0.8288288288288288
+    },
+    "building_source": "north-gower--baseline",
+    "proximity": [
+      {
+        "cutoff": 0.2,
+        "radius_m": 30,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 50,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 100,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 200,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 500,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 30,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 50,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 100,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 200,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 500,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 30,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 50,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 100,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 200,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 500,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 30,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 50,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 100,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 200,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 500,
+        "near": 14,
+        "unknown": 0,
+        "total": 14,
+        "fraction_near": 1.0
+      }
+    ],
+    "runtime_s": 55.84,
+    "started": "2026-12-09T18:12:35.879659+00:00"
+  },
+  {
+    "site": "muskoka",
+    "status": "complete",
+    "aoi": [
+      -79.3682,
+      44.9076,
+      -79.3654,
+      44.9098
+    ],
+    "catalog": "https://earth-search.aws.element84.com/v1",
+    "search_window": "2025-06-01T00:00:00Z/2025-08-31T23:59:59Z",
+    "scenes": [
+      {
+        "id": "S2B_17TPK_20250614_0_L2A",
+        "timestamp": "2025-06-14T16:20:56.317000Z",
+        "tile_cloud_pct": 0.770631,
+        "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_17TPK_20250614_0_L2A",
+        "assets": {
+          "red": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PK/2025/6/S2B_17TPK_20250614_0_L2A/B04.tif",
+          "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PK/2025/6/S2B_17TPK_20250614_0_L2A/B08.tif",
+          "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PK/2025/6/S2B_17TPK_20250614_0_L2A/SCL.tif",
+          "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PK/2025/6/S2B_17TPK_20250614_0_L2A/B03.tif",
+          "blue": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PK/2025/6/S2B_17TPK_20250614_0_L2A/B02.tif"
+        }
+      },
+      {
+        "id": "S2C_17TPK_20250629_0_L2A",
+        "timestamp": "2025-06-29T16:21:19.019000Z",
+        "tile_cloud_pct": 3.550602,
+        "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_17TPK_20250629_0_L2A",
+        "assets": {
+          "red": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PK/2025/6/S2C_17TPK_20250629_0_L2A/B04.tif",
+          "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PK/2025/6/S2C_17TPK_20250629_0_L2A/B08.tif",
+          "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PK/2025/6/S2C_17TPK_20250629_0_L2A/SCL.tif",
+          "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PK/2025/6/S2C_17TPK_20250629_0_L2A/B03.tif",
+          "blue": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PK/2025/6/S2C_17TPK_20250629_0_L2A/B02.tif"
+        }
+      },
+      {
+        "id": "S2B_17TPK_20250704_0_L2A",
+        "timestamp": "2025-07-04T16:21:01.015000Z",
+        "tile_cloud_pct": 5.347945,
+        "item": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_17TPK_20250704_0_L2A",
+        "assets": {
+          "red": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PK/2025/7/S2B_17TPK_20250704_0_L2A/B04.tif",
+          "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PK/2025/7/S2B_17TPK_20250704_0_L2A/B08.tif",
+          "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PK/2025/7/S2B_17TPK_20250704_0_L2A/SCL.tif",
+          "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PK/2025/7/S2B_17TPK_20250704_0_L2A/B03.tif",
+          "blue": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/T/PK/2025/7/S2B_17TPK_20250704_0_L2A/B02.tif"
+        }
+      }
+    ],
+    "crs": "EPSG:32617",
+    "pixel_m": 10,
+    "valid_cells": 152,
+    "aoi_cells": 553,
+    "observed_fraction": 0.27486437613019893,
+    "mean_ndvi": 0.5895039439201355,
+    "median_ndvi": 0.5857357978820801,
+    "vegetation_fraction_of_valid": {
+      "0.2": 0.9078947368421053,
+      "0.3": 0.743421052631579,
+      "0.4": 0.6381578947368421,
+      "0.5": 0.5723684210526315
+    },
+    "building_source": "muskoka--baseline",
+    "proximity": [
+      {
+        "cutoff": 0.2,
+        "radius_m": 30,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 50,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 100,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 200,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.2,
+        "radius_m": 500,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 30,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 50,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 100,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 200,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.3,
+        "radius_m": 500,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 30,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 50,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 100,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 200,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.4,
+        "radius_m": 500,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 30,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 50,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 100,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 200,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      },
+      {
+        "cutoff": 0.5,
+        "radius_m": 500,
+        "near": 2,
+        "unknown": 0,
+        "total": 2,
+        "fraction_near": 1.0
+      }
+    ],
+    "runtime_s": 49.78,
+    "started": "2026-12-09T18:12:35.779980+00:00"
+  }
+]

@@ -1,0 +1,10 @@
+Flask==3.1.2
+requests==2.32.5
+Pillow>=11,<13
+numpy>=1.26,<2.4
+pyproj>=3.6,<4
+earthengine-api>=1.5,<2
+huggingface-hub>=0.27,<2
+ultralytics==8.3.228
+waitress==3.0.2
+rasterio>=1.4,<2

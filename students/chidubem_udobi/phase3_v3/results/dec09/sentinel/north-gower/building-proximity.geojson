@@ -1,0 +1,817 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.7182965414508,
+              45.130328413187264
+            ],
+            [
+              -75.71810345458985,
+              45.130328413187264
+            ],
+            [
+              -75.71810345458985,
+              45.13044830979396
+            ],
+            [
+              -75.7182965414508,
+              45.13044830979396
+            ],
+            [
+              -75.7182965414508,
+              45.130328413187264
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 1,
+        "confidence": 0.8215063214302063,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 8.44,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 8.44,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 8.44,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 8.44,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.71799401157588,
+              45.12971120825317
+            ],
+            [
+              -75.71790076122998,
+              45.12971120825317
+            ],
+            [
+              -75.71790076122998,
+              45.12979488172523
+            ],
+            [
+              -75.71799401157588,
+              45.12979488172523
+            ],
+            [
+              -75.71799401157588,
+              45.12971120825317
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 2,
+        "confidence": 0.813014566898346,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 16.02,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 16.02,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 16.02,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 16.02,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.71827347287572,
+              45.12993564863325
+            ],
+            [
+              -75.71811350379627,
+              45.12993564863325
+            ],
+            [
+              -75.71811350379627,
+              45.130088466233445
+            ],
+            [
+              -75.71827347287572,
+              45.130088466233445
+            ],
+            [
+              -75.71827347287572,
+              45.12993564863325
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 3,
+        "confidence": 0.7237622141838074,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 18.56,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 18.56,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 18.56,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 18.56,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.71839052407758,
+              45.13048615821383
+            ],
+            [
+              -75.71790008380438,
+              45.13048615821383
+            ],
+            [
+              -75.71790008380438,
+              45.13076999525497
+            ],
+            [
+              -75.71839052407758,
+              45.13076999525497
+            ],
+            [
+              -75.71839052407758,
+              45.13048615821383
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 4,
+        "confidence": 0.6928233504295349,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 3.84,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 3.84,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 3.84,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 3.84,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.71845403159823,
+              45.13013164038109
+            ],
+            [
+              -75.71829570628543,
+              45.13013164038109
+            ],
+            [
+              -75.71829570628543,
+              45.13028946809224
+            ],
+            [
+              -75.71845403159823,
+              45.13028946809224
+            ],
+            [
+              -75.71845403159823,
+              45.13013164038109
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 5,
+        "confidence": 0.680088996887207,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 10.32,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 10.32,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 10.32,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 10.32,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.71828947885494,
+              45.131002185007084
+            ],
+            [
+              -75.71823101349611,
+              45.131002185007084
+            ],
+            [
+              -75.71823101349611,
+              45.13104646258214
+            ],
+            [
+              -75.71828947885494,
+              45.13104646258214
+            ],
+            [
+              -75.71828947885494,
+              45.131002185007084
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 6,
+        "confidence": 0.6666229963302612,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 4.58,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 4.58,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 4.58,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 4.58,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.71836433237056,
+              45.1310809423338
+            ],
+            [
+              -75.71826746026076,
+              45.1310809423338
+            ],
+            [
+              -75.71826746026076,
+              45.131158328624004
+            ],
+            [
+              -75.71836433237056,
+              45.131158328624004
+            ],
+            [
+              -75.71836433237056,
+              45.1310809423338
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 7,
+        "confidence": 0.6221287250518799,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 2.25,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 2.25,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 2.25,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 2.25,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.72011572052969,
+              45.12958376720942
+            ],
+            [
+              -75.72005734937885,
+              45.12958376720942
+            ],
+            [
+              -75.72005734937885,
+              45.129626601896874
+            ],
+            [
+              -75.72011572052969,
+              45.129626601896874
+            ],
+            [
+              -75.72011572052969,
+              45.12958376720942
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 8,
+        "confidence": 0.603126585483551,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 4.81,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 4.81,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 4.81,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 5.3,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.71878186344739,
+              45.13032498562943
+            ],
+            [
+              -75.71848601304495,
+              45.13032498562943
+            ],
+            [
+              -75.71848601304495,
+              45.130448123940106
+            ],
+            [
+              -75.71878186344739,
+              45.130448123940106
+            ],
+            [
+              -75.71878186344739,
+              45.13032498562943
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 9,
+        "confidence": 0.5831056237220764,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 4.39,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 4.39,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 4.39,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 10.65,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.7191241196839,
+              45.13073865067048
+            ],
+            [
+              -75.71880384166083,
+              45.13073865067048
+            ],
+            [
+              -75.71880384166083,
+              45.130933248230804
+            ],
+            [
+              -75.7191241196839,
+              45.130933248230804
+            ],
+            [
+              -75.7191241196839,
+              45.13073865067048
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 10,
+        "confidence": 0.553204357624054,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 1.72,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 1.72,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 1.72,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 8.84,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.72069930821499,
+              45.13027074953214
+            ],
+            [
+              -75.72047777096671,
+              45.13027074953214
+            ],
+            [
+              -75.72047777096671,
+              45.13044806844368
+            ],
+            [
+              -75.72069930821499,
+              45.13044806844368
+            ],
+            [
+              -75.72069930821499,
+              45.13027074953214
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 11,
+        "confidence": 0.4978640377521515,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 0.82,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 0.82,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 0.82,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 0.82,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.72069995646117,
+              45.12932327920426
+            ],
+            [
+              -75.72058218255138,
+              45.12932327920426
+            ],
+            [
+              -75.72058218255138,
+              45.12952092498885
+            ],
+            [
+              -75.72069995646117,
+              45.12952092498885
+            ],
+            [
+              -75.72069995646117,
+              45.12932327920426
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 12,
+        "confidence": 0.48902571201324463,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 6.53,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 6.53,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 6.53,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 6.53,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.72023587722263,
+              45.130503238192105
+            ],
+            [
+              -75.71963947329773,
+              45.130503238192105
+            ],
+            [
+              -75.71963947329773,
+              45.13099780595153
+            ],
+            [
+              -75.72023587722263,
+              45.13099780595153
+            ],
+            [
+              -75.72023587722263,
+              45.130503238192105
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 13,
+        "confidence": 0.4659917950630188,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 3.17,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 3.17,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 3.17,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 3.17,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.71827693130743,
+              45.13110259385457
+            ],
+            [
+              -75.71818426701653,
+              45.13110259385457
+            ],
+            [
+              -75.71818426701653,
+              45.13119852207596
+            ],
+            [
+              -75.71827693130743,
+              45.13119852207596
+            ],
+            [
+              -75.71827693130743,
+              45.13110259385457
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 14,
+        "confidence": 0.45949414372444153,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 8.78,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 8.78,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 8.78,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 8.78,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    }
+  ]
+}

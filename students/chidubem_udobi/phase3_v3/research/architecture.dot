@@ -1,0 +1,24 @@
+digraph architecture {
+  graph [rankdir=LR, bgcolor="transparent", pad=.12, nodesep=.22, ranksep=.32];
+  node [shape=box, style="rounded,filled", fillcolor="#EAF4F4", color="#477984",
+        fontname="Liberation Sans", fontsize=10, margin=".08,.05"];
+  edge [color="#477984", arrowsize=.62];
+  map [label="Leaflet / Brython"];
+  api [label="Flask analysis API"];
+  ont [label="Ontario aerial chips"];
+  model [label="Pretrained YOLOv8s"];
+  geom [label="WGS84 boxes / masks"];
+  gee [label="Earth Engine NDVI"];
+  prox [label="Building-centre proximity"];
+  result [label="Analytics and exports"];
+  cog [label="Public Sentinel-2 COGs"];
+  batch [label="Batch NDVI / proximity"];
+  files [label="CSV, GeoJSON and figures"];
+  map -> api;
+  api -> ont -> model -> geom;
+  api -> gee -> prox -> result;
+  geom -> prox;
+  geom -> result;
+  cog -> batch -> files;
+  geom -> batch;
+}

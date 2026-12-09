@@ -1,0 +1,121 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -79.36819837940916,
+              44.90949613538318
+            ],
+            [
+              -79.36778037562293,
+              44.90949613538318
+            ],
+            [
+              -79.36778037562293,
+              44.90979882888636
+            ],
+            [
+              -79.36819837940916,
+              44.90979882888636
+            ],
+            [
+              -79.36819837940916,
+              44.90949613538318
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 1,
+        "confidence": 0.8485129475593567,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 15.03,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 22.31,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 26.41,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 26.41,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -79.36819997274507,
+              44.907908663621825
+            ],
+            [
+              -79.36814803888213,
+              44.907908663621825
+            ],
+            [
+              -79.36814803888213,
+              44.90797389893204
+            ],
+            [
+              -79.36819997274507,
+              44.90797389893204
+            ],
+            [
+              -79.36819997274507,
+              44.907908663621825
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": 2,
+        "confidence": 0.5950899124145508,
+        "ndvi_20_30m": "near",
+        "ndvi_20_nearest_m": 5.57,
+        "ndvi_20_50m": "near",
+        "ndvi_20_100m": "near",
+        "ndvi_20_200m": "near",
+        "ndvi_20_500m": "near",
+        "ndvi_30_30m": "near",
+        "ndvi_30_nearest_m": 5.57,
+        "ndvi_30_50m": "near",
+        "ndvi_30_100m": "near",
+        "ndvi_30_200m": "near",
+        "ndvi_30_500m": "near",
+        "ndvi_40_30m": "near",
+        "ndvi_40_nearest_m": 5.57,
+        "ndvi_40_50m": "near",
+        "ndvi_40_100m": "near",
+        "ndvi_40_200m": "near",
+        "ndvi_40_500m": "near",
+        "ndvi_50_30m": "near",
+        "ndvi_50_nearest_m": 5.57,
+        "ndvi_50_50m": "near",
+        "ndvi_50_100m": "near",
+        "ndvi_50_200m": "near",
+        "ndvi_50_500m": "near"
+      }
+    }
+  ]
+}

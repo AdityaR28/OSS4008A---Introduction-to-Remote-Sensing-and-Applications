@@ -1,0 +1,14 @@
+# Canadian LabelMe training and validation
+
+No reviewed Canadian training images or holdout annotations were found in the student folder. The downloadable weights are the pinned pretrained building segmentation checkpoint. The environment provided CPU PyTorch and no NVIDIA GPU. No fine-tuned model, training metrics or verified accuracy are claimed.
+
+## Prepare a geographically independent dataset
+
+1. Obtain Canadian imagery whose terms explicitly allow the training and evaluation you intend. Record parcel or tile extent, provider, acquisition date, export parameters, licence, and image checksum. The Ontario image service used by the detector does not disclose reuse terms in its service metadata. This study used it for inference and review and did not redistribute raw aerial chips.
+2. Select disjoint sites spanning dense urban, suburban, rural and forest-edge settings. Hold out entire neighbourhoods. Avoid overlapping chips or alternate captures of the same buildings across splits. Include independently checked negative chips as well as visible buildings. A useful starting target is 100–200 verified test buildings across sites.
+3. Fill [input_manifest.csv](input_manifest.csv) with local images. From the app directory run `PYTHONPATH=. python research/annotation_packet.py input.csv packet`. This produces LabelMe files, checks identical-image hashes and leaves every row `reviewed=no`. Train and validation suggestions are pseudo-labels. Test files start empty so reviewers can label independently of model output.
+4. Review images in LabelMe. Use `building` rectangles enclosing the visible roof, include missed roofs, reject duplicate fragments and non-buildings, and record policy for clipped or occluded structures. Use a second reviewer for disputed cases. Set `reviewed=yes` only after review.
+5. Run `python validation.py prepare packet/review.csv yolo-dataset`. Then use a private Colab GPU and run `python validation.py train yolo-dataset/dataset.yaml --device 0 --epochs 50 --patience 12`. Training transfers compatible weights into a box detector, uses a fixed seed, early stopping and checkpoints. Archive split counts, `args.yaml`, `results.csv`, learning curves, and the permitted best checkpoint or its reproducible link.
+6. Evaluate the pretrained and fine-tuned models with the same reviewed holdout using `python validation.py evaluate packet/review.csv --confidence 0.45 --iou 0.5`. Add `--weights runs/canadian-buildings/weights/best.pt` for the fine-tuned run. Use the same held-out boxes to assess alternate dashboard tiling. A standard mAP evaluation requires predictions across a broad score range and the same frozen holdout. The OSM proxy agreement in this project does not substitute for that test set.
+
+OpenStreetMap was used as an independent source for *agreement screening*. Do not import its polygons as verified LabelMe labels without checking them against the relevant aerial imagery and terms.
