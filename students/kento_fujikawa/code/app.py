@@ -1,8 +1,9 @@
-"""Shared History of floods dashboard. Launch with: streamlit run code/app.py
+"""History of floods in Canada: Streamlit dashboard. Launch with: streamlit run code/app.py
 
-The map is built the same way as the other course dashboards: a plain OpenStreetMap base,
-layers made from local data, a Draw rectangle for satellite areas, and an Earth Engine call
-only when the user asks for it. Nothing here needs Earth Engine or geopandas to load.
+Layout follows the other course dashboards: assistant and tools on the left, map on the right,
+project bar at the bottom. The map is built from local data (plain OpenStreetMap base, event
+points, density grid, heat map, optional Sentinel-1 layers); Earth Engine is only used when the
+user presses the satellite button.
 """
 
 import html
@@ -29,11 +30,12 @@ if str(HERE) not in sys.path:                     # make sure floods.py next to 
     sys.path.insert(0, str(HERE))
 try:
     from floods import (
-        CAUSES, EE_PROJECT, IMPACTS, MAX_AOI_KM2, PROVINCES, SAR_DEFAULTS, VIEW_MODES, YEAR_MAX, YEAR_MIN,
-        ask_assistant, bounds_from_point, build_export, current_period, default_state,
-        density_grid, drawing_bounds, event_label, event_locations, event_table, events_geojson,
+        CAUSES, EE_PROJECT, FULL_YEARS, IMPACTS, MAX_AOI_KM2, MAX_HORIZON, PREDICTION_REFERENCE, PROVINCES,
+        SAR_DEFAULTS, YEAR_MAX, YEAR_MIN,
+        ask_assistant, backtest_prediction, bounds_from_point, build_export, current_period, default_state,
+        density_grid, describe_backtest, drawing_bounds, event_label, event_locations, event_table, events_geojson,
         events_per_year, filter_events, finish_request, heat_points, initialize_imagery, legend_html,
-        load_floods, locations_geojson, make_periods, period_label, public_result, rank_events,
+        load_floods, locations_geojson, make_periods, period_label, prediction, public_result, rank_events,
         sar_candidates, sar_flood_extent, state_events, summarize, validate_aoi,
     )
 except ModuleNotFoundError as error:
@@ -46,6 +48,8 @@ except ModuleNotFoundError as error:
 
 PROJECT = Path(__file__).resolve().parents[1]
 CANADA = [58, -96]
+RED = "#e03a4e"
+VIEW_BUTTONS = [("Overall", "Total range"), ("Decade", "By decade"), ("5 years", "By 5 years"), ("1 year", "By year")]
 
 
 def setting(name, default=""):
@@ -70,6 +74,18 @@ def start_imagery(project_id, service_account):
     return True
 
 
+@st.cache_resource(show_spinner="Testing the estimate on past years...")
+def backtest_for(horizon, cause, impact):
+    """How well this kind of estimate predicted the past (computed once per setting)."""
+    return backtest_prediction(flood_data().events, horizon, cause, impact)
+
+
+@st.cache_resource
+def event_labels():
+    """One readable label per event, built once."""
+    return {r["event_id"]: event_label(r) for _, r in flood_data().events.iterrows()}
+
+
 def safe_reason(error):
     """Remove links and tokens from an error before it is logged."""
     text = re.sub(r"https?://\S+", "[URL omitted]", str(error))
@@ -83,7 +99,7 @@ def zoom_for(west, south, east, north):
 
 
 def focus_on(west, south, east, north):
-    """Recentre the map. A new revision remounts the map component, like the other dashboards."""
+    """Recentre the map. A new revision remounts the map component."""
     st.session_state.map_center = [float((south + north) / 2), float((west + east) / 2)]
     st.session_state.map_zoom = zoom_for(west, south, east, north)
     st.session_state.map_revision += 1
@@ -94,6 +110,16 @@ def focus_event(data, event_id):
     if not row.empty:
         r = row.iloc[0]
         focus_on(r["west"] - 0.05, r["south"] - 0.05, r["east"] + 0.05, r["north"] + 0.05)
+
+
+def choose_view(mode):
+    """Button callback. Overall = the whole record; the others step through time, starting at the latest period."""
+    ss = st.session_state
+    ss.view_mode = mode
+    if mode == "Total range":
+        ss.years, ss.period_index = FULL_YEARS, 0
+    else:
+        ss.period_index = len(make_periods(mode, *ss.years)) - 1
 
 
 def run_sar_analysis(data, event_id, bounds, settings):
@@ -115,12 +141,6 @@ def run_sar_analysis(data, event_id, bounds, settings):
     return None
 
 
-@st.cache_resource
-def event_labels():
-    """One readable label per event, built once."""
-    return {r["event_id"]: event_label(r) for _, r in flood_data().events.iterrows()}
-
-
 try:
     data = flood_data()
 except FileNotFoundError as error:
@@ -130,8 +150,7 @@ except FileNotFoundError as error:
 # ---- session defaults ---------------------------------------------------------------------------
 for name, default in {**default_state(), "messages": [], "chat_model": "local rules", "pending": None,
                       "map_center": None, "map_zoom": 3, "map_revision": 0, "aoi": None,
-                      "drawing_signature": "", "sar_result": None, "export_signature": None,
-                      "assistant_input": ""}.items():
+                      "drawing_signature": "", "sar_result": None, "export_signature": None}.items():
     if name not in st.session_state:
         st.session_state[name] = default
 
@@ -170,7 +189,7 @@ if st.session_state.run_sar_requested:                    # set by the assistant
 if st.session_state.view_mode != "Total range":
     n_periods = len(make_periods(st.session_state.view_mode, *st.session_state.years))
     if st.session_state.period_index >= n_periods:
-        st.session_state.period_index = 0
+        st.session_state.period_index = n_periods - 1
 
 state = st.session_state
 events = state_events(data, state)
@@ -184,62 +203,83 @@ if state.export_signature != signature:                   # exports describe the
         state.prepared_exports = {}
     state.export_signature = signature
 
+# ---- black and red theme -------------------------------------------------------------------------
+# Every colour is set explicitly so text stays readable whether the visitor's browser is in light or dark mode.
 st.markdown(
     """
 <style>
-.stApp {background:#f2f6f7;color:#17323f}
-.block-container {padding-top:1.5rem;padding-bottom:calc(6rem + env(safe-area-inset-bottom));max-width:1600px}
-.project-bar {
-    position:fixed;left:0;right:0;bottom:0;z-index:20;
-    padding-bottom:env(safe-area-inset-bottom);
-    background:#f2f6f7;color:#17323f;border-top:1px solid #dce7e9;
-    box-shadow:0 -4px 16px #17323f12;
-}
-.project-tabs {
-    display:flex;align-items:center;gap:.4rem;max-width:1600px;margin:0 auto;
-    overflow-x:auto;scrollbar-width:thin;padding:.5rem .75rem;
-    padding-inline:max(.75rem, env(safe-area-inset-left)) max(.75rem, env(safe-area-inset-right));
-}
-.project-tabs:focus-visible {outline:2px solid #126d79;outline-offset:-2px}
-.project-tab {
-    flex:none;display:inline-flex;align-items:center;min-height:2.5rem;padding:0 .8rem;
-    white-space:nowrap;border:1px solid #dce7e9;border-radius:.5rem;
-    font:inherit;font-size:.875rem;
-}
-.project-tab[aria-current="page"] {background:#126d79;color:#fff;border-color:#126d79;font-weight:600}
-.project-tab:disabled {background:#fff;color:#526b74;opacity:1;cursor:default}
-h1,h2,h3 {color:#17323f}
-[data-testid="stMetricValue"] {color:#126d79}
-button[kind="primary"] {background:#126d79;border-color:#126d79}
-[data-testid="stChatMessage"] {background:#fff;border:1px solid #dce7e9;border-radius:12px}
-.project-label {font-size:.8rem;letter-spacing:.12em;color:#52717c;margin-bottom:.3rem}
+:root {color-scheme: dark; --bg:#0e1013; --panel:#171a1f; --panel2:#20242a; --line:#343a43;
+       --text:#f3f4f6; --muted:#aab1bb; --red:#e03a4e; --red2:#ff6475}
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {background:var(--bg); color:var(--text)}
+[data-testid="stHeader"] {background:var(--bg)}
+.block-container {padding-top:1.4rem; padding-bottom:calc(6rem + env(safe-area-inset-bottom)); max-width:1700px}
+h1, h2, h3, h4, h5, h6 {color:var(--text)}
+.stApp .stMarkdown, .stApp .stMarkdown p, .stApp .stMarkdown li, .stApp label, .stApp label p,
+[data-testid="stWidgetLabel"] p, [data-testid="stMetricLabel"] p {color:var(--text)}
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {color:var(--muted)}
+/* tabs */
+button[role="tab"] {color:var(--muted)}
+button[role="tab"][aria-selected="true"] {color:var(--red2)}
+[data-baseweb="tab-highlight"] {background:var(--red)}
+[data-baseweb="tab-border"] {background:var(--line)}
+/* buttons */
+.stApp .stButton > button, .stApp .stDownloadButton > button, .stApp [data-testid="stFormSubmitButton"] > button {
+    background:var(--panel2); color:var(--text); border:1px solid var(--line)}
+.stApp .stButton > button:hover, .stApp .stDownloadButton > button:hover {border-color:var(--red); color:#fff}
+.stApp .stButton > button[kind="primary"], .stApp .stButton > button[data-testid="stBaseButton-primary"],
+.stApp [data-testid="stFormSubmitButton"] > button[kind="primaryFormSubmit"] {
+    background:var(--red); border-color:var(--red); color:#fff}
+.stApp .stButton > button p {color:inherit}
+/* inputs and menus */
+.stApp [data-baseweb="select"] > div, .stApp [data-baseweb="input"] > div, .stApp [data-baseweb="base-input"],
+.stApp textarea {background:var(--panel2) !important; color:var(--text) !important; border-color:var(--line) !important}
+.stApp [data-baseweb="select"] svg {fill:var(--text)}
+[data-baseweb="popover"] ul, [data-baseweb="popover"] [role="listbox"] {background:var(--panel2) !important}
+[data-baseweb="popover"] li, [data-baseweb="popover"] li * {color:var(--text) !important}
+/* panels */
+[data-testid="stAlert"] {background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--red)}
+[data-testid="stAlert"] p, [data-testid="stAlert"] div {color:var(--text)}
+[data-testid="stExpander"] {background:var(--panel); border:1px solid var(--line); border-radius:8px}
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary p {color:var(--text)}
+[data-testid="stChatMessage"] {background:var(--panel); border:1px solid var(--line); border-radius:12px}
+[data-testid="stMetricValue"] {color:var(--red2)}
+[data-testid="stDataFrame"] {border:1px solid var(--line)}
+code {color:var(--red2); background:var(--panel2)}
+/* bottom project bar */
+.project-bar {position:fixed; left:0; right:0; bottom:0; z-index:20; padding-bottom:env(safe-area-inset-bottom);
+    background:var(--bg); border-top:1px solid var(--line); box-shadow:0 -4px 16px #000000aa}
+.project-tabs {display:flex; align-items:center; gap:.4rem; max-width:1700px; margin:0 auto; overflow-x:auto;
+    scrollbar-width:thin; padding:.5rem .75rem;
+    padding-inline:max(.75rem, env(safe-area-inset-left)) max(.75rem, env(safe-area-inset-right))}
+.project-tabs:focus-visible {outline:2px solid var(--red); outline-offset:-2px}
+.project-tab {flex:none; display:inline-flex; align-items:center; min-height:2.5rem; padding:0 .8rem; white-space:nowrap;
+    border:1px solid var(--line); border-radius:.5rem; font:inherit; font-size:.875rem; background:var(--panel); color:var(--text)}
+.project-tab[aria-current="page"] {background:var(--red); color:#fff; border-color:var(--red); font-weight:600}
+.project-tab:disabled {background:var(--panel); color:var(--muted); opacity:1; cursor:default}
+.project-label {font-size:.8rem; letter-spacing:.12em; color:var(--red2); margin-bottom:.3rem}
 </style>
 """,
     unsafe_allow_html=True,
 )
 st.markdown('<div class="project-label">OSS4008A · CANADA</div>', unsafe_allow_html=True)
 st.title("History of floods")
-st.caption("Explore 330 years of reported floods, ask about them, and map new flooding from radar satellites.")
+st.caption("Explore more than 300 years of reported floods, estimate the chance of the next one, ask the assistant, "
+           "and map new flooding from radar satellites.")
 
-controls, map_column = st.columns([0.38, 0.62], gap="large")
+controls, map_column = st.columns([0.40, 0.60], gap="large")
 
 with controls:
-    assistant_tab, explore_tab, event_tab, satellite_tab, downloads_tab = st.tabs(
-        ["Assistant", "Explore", "Event", "Satellite", "Downloads"])
+    f1, f2, f3 = st.columns(3)
+    f1.selectbox("Province or territory", list(PROVINCES), key="province")
+    f2.selectbox("Cause", ["All"] + CAUSES, key="cause")
+    f3.selectbox("Impact", IMPACTS, key="impact")
+    assistant_tab, explore_tab, event_tab, predict_tab, satellite_tab, downloads_tab = st.tabs(
+        ["Assistant", "Explore", "Event", "Predict", "Satellite", "Downloads"])
 
     # ------------------------------------------------------------------ Explore
     with explore_tab:
-        st.slider("Years (first to last)", YEAR_MIN, YEAR_MAX, key="years")
-        st.radio("View", VIEW_MODES, key="view_mode", horizontal=True)
-        if state.view_mode != "Total range":
-            periods = make_periods(state.view_mode, *state.years)
-            st.select_slider("Period shown on the map", options=list(range(len(periods))),
-                             format_func=lambda i: period_label(periods[i]), key="period_index")
-        left, right = st.columns(2)
-        left.selectbox("Province or territory", list(PROVINCES), key="province")
-        right.selectbox("Cause", ["All"] + CAUSES, key="cause")
-        left.selectbox("Impact", IMPACTS, key="impact")
-        right.text_input("Word in event summary", key="query", max_chars=100)
+        st.slider("Years shown (first to last)", YEAR_MIN, YEAR_MAX, key="years")
+        st.text_input("Word in event summary", key="query", max_chars=100)
         st.caption("Layers")
         a, b, c, d = st.columns(4)
         a.checkbox("Events", key="layer_points")
@@ -253,10 +293,11 @@ with controls:
         m3.metric("Evacuations", summary["with_evacuations"])
         scope = filter_events(data.events, state.years, state.province, state.cause, state.impact, state.query)
         st.caption(f"Events per year, {state.years[0]}–{state.years[1]}")
-        st.bar_chart(events_per_year(scope, *state.years), height=170)
+        st.bar_chart(events_per_year(scope, *state.years), height=170, color=RED)
         if len(events):
             st.dataframe(event_table(events, 200), height=260, hide_index=True)
-        st.caption("Counts show what was reported, not a census of floods. An event in two provinces counts in both.")
+        st.caption("Counts show what was reported, not a census of floods. An event in two provinces counts in both. "
+                   "Records before 1980 are sparse.")
 
     # ------------------------------------------------------------------ Event
     with event_tab:
@@ -285,6 +326,48 @@ with controls:
                 st.rerun()
             places = event_locations(data, row["event_id"])
             st.dataframe(places[["locality", "province", "intensity", "rainfall_mm"]].head(300), height=200, hide_index=True)
+
+    # ------------------------------------------------------------------ Predict
+    with predict_tab:
+        st.subheader("Chance of the next flood")
+        area = "Canada" if state.province == "All" else state.province
+        st.caption(f"Area: {area} · cause: {state.cause} · impact: {state.impact}. Change them with the menus above the tabs.")
+        st.slider("Years ahead", 1, MAX_HORIZON, key="horizon")
+        horizon = int(state.horizon)
+        forecast = prediction(filter_events(data.events, None, state.province, state.cause, state.impact, state.query), horizon)
+        ya, yb = forecast["years_ahead"]
+        span = f"{ya}" if ya == yb else f"{ya}–{yb}"
+        p1, p2 = st.columns(2)
+        p1.metric(f"Chance of at least one recorded flood, {span}", f"{forecast['p']:.0%}")
+        p2.metric("Expected recorded floods", f"{forecast['expected']:.1f}")
+        st.progress(min(max(forecast["p"], 0.0), 1.0))
+        st.caption(f"Plausible range {forecast['low']:.0%}–{forecast['high']:.0%} (long-run rate to last-10-year rate) · "
+                   f"{forecast['total']} events and {forecast['years_with_events']} of "
+                   f"{PREDICTION_REFERENCE[1] - PREDICTION_REFERENCE[0] + 1} years with an event in "
+                   f"{PREDICTION_REFERENCE[0]}–{PREDICTION_REFERENCE[1]}")
+        if forecast["p"] >= 0.995:
+            st.info("A flood is recorded almost every year here, so the chance is close to 100%. Pick a province or a cause "
+                    "above for a more informative number.")
+        if forecast["total"] < 10:
+            st.warning("There are very few records for this selection, so treat the estimate as very uncertain.")
+        test = backtest_for(horizon, state.cause, state.impact)
+        if test["verdict"] == "less accurate than":
+            st.warning("Tested on past years, estimates of this kind were less accurate than a constant average guess. "
+                       "Do not rely on this number.")
+        st.bar_chart(forecast["series"], height=170, color=RED)
+        with st.expander("How is this calculated, and how reliable is it?"):
+            st.markdown(
+                f"- Counts the events recorded each year in {PREDICTION_REFERENCE[0]}–{PREDICTION_REFERENCE[1]} for the selected area.\n"
+                "- The yearly rate is a weighted average in which recent years count more (half-life 10 years).\n"
+                "- Chance = 1 − e^(−rate × years ahead), which assumes floods arrive independently at that rate.\n"
+                "- It summarises **reported** events. It cannot see weather, climate change or flood defences, "
+                "and reporting has grown over time.")
+            st.markdown("**Past accuracy.** " + describe_backtest(test))
+            if test["bins"]:
+                st.dataframe(pd.DataFrame(test["bins"]).rename(columns={
+                    "label": "Predicted chance", "cases": "Cases", "predicted": "Average predicted", "observed": "Actually happened"}),
+                    hide_index=True)
+            st.caption("Statistical estimate from reported events, not a hydrological forecast.")
 
     # ------------------------------------------------------------------ Satellite
     with satellite_tab:
@@ -357,9 +440,9 @@ with controls:
         else:
             st.info("Prepare a file to create its download button.")
         with st.expander("Diagnostics (for the course team)"):
-            def installed(name):
+            def installed(package):
                 try:
-                    return metadata.version(name)
+                    return metadata.version(package)
                 except metadata.PackageNotFoundError:
                     return "not installed"
             st.write({"streamlit": installed("streamlit"), "streamlit-folium": installed("streamlit-folium"),
@@ -373,21 +456,24 @@ with controls:
         api_key = setting("OPENROUTER_API_KEY")
         st.caption("Answers come from the flood database using local rules. If the host adds an OpenRouter key, "
                    "a free model rewrites them; it only sees computed facts, never raw records.")
-        with st.container(height=340):
+        with st.container(height=330):
             if not state.messages:
-                st.markdown("Try: *How many floods in Nova Scotia since 2000?*, *Which province has the most floods?*, "
-                            "*Show deadly floods by decade*, or *Tell me about E1*.")
+                st.markdown("Try: *What is the chance of a flood in Nova Scotia in the next 5 years?*, "
+                            "*How many floods in Manitoba since 2000?*, *Show deadly floods by decade*, or *Tell me about E1*.")
             for message in state.messages:
                 with st.chat_message(message["role"]):
                     st.markdown(message["content"])
         quick = None
-        q1, q2, q3 = st.columns(3)
-        if q1.button("Nova Scotia since 2000"):
-            quick = "How many floods in Nova Scotia since 2000?"
-        if q2.button("Most floods"):
+        q1, q2 = st.columns(2)
+        q3, q4 = st.columns(2)
+        if q1.button("Chance of a flood, next 5 years"):
+            quick = "What is the chance of a flood in the next 5 years?"
+        if q2.button("Which province has the most?"):
             quick = "Which province has the most floods?"
-        if q3.button("Deadly floods"):
+        if q3.button("Deadly floods by decade"):
             quick = "Show deadly floods by decade"
+        if q4.button("Is it getting worse?"):
+            quick = "Is it getting worse over time since 1980?"
         prompt = st.chat_input("Ask about floods, or say what to show on the map") or quick
         if prompt:
             snapshot = {key: state[key] for key in default_state()}
@@ -406,7 +492,15 @@ with map_column:
         state.map_center, state.map_zoom = None, 3
         state.map_revision += 1
         st.rerun()
-    st.caption(f"{len(events):,} events · {state.province} · {state.cause} · impact: {state.impact}")
+    for column, (label, mode) in zip(st.columns(4), VIEW_BUTTONS):
+        column.button(label, key=f"view_{mode}", type="primary" if state.view_mode == mode else "secondary",
+                      on_click=choose_view, args=(mode,))
+    if state.view_mode != "Total range":
+        periods = make_periods(state.view_mode, *state.years)
+        st.select_slider("Period shown on the map", options=list(range(len(periods))),
+                         format_func=lambda i: period_label(periods[i]), key="period_index")
+    st.caption(f"{len(events):,} events · {state.province} · cause: {state.cause} · impact: {state.impact}"
+               + (" · records before 1980 are sparse" if first < 1980 else ""))
 
     mapping = folium.Map(location=state.map_center or CANADA, zoom_start=state.map_zoom if state.map_center else 3,
                          tiles="OpenStreetMap", control_scale=True)
@@ -418,7 +512,7 @@ with map_column:
                        tooltip=folium.GeoJsonTooltip(fields=["events"], aliases=["Events in cell"])).add_to(mapping)
         mapping.get_root().html.add_child(folium.Element(
             "<div style='position:fixed;bottom:28px;left:12px;z-index:9999;background:#fff;padding:6px 10px;"
-            "border:1px solid #ccc;border-radius:6px;width:190px'>" + legend_html(vmax) + "</div>"))
+            "border:1px solid #ccc;border-radius:6px;width:190px;color:#17323f'>" + legend_html(vmax) + "</div>"))
     if state.layer_heat and len(events):
         HeatMap(heat_points(data, events), name="Heat map", radius=9, blur=12, min_opacity=0.3).add_to(mapping)
     if state.layer_points and len(events):
