@@ -1,6 +1,5 @@
 
 
-
 import streamlit as st
 import ee
 import calendar
