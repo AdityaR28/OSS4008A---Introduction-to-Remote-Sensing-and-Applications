@@ -15,8 +15,6 @@ the left, map on the right, project bar at the bottom) so it can be merged into 
 | `code/app.py` | Streamlit dashboard. |
 | `data/historical_flood_event_en.gpkg` | Natural Resources Canada Historical Flood Events (event and location layers, EPSG:3978). |
 | `tests/test_floods.py` | Unit tests: `python -m unittest discover -s tests` |
-| `outputs/` | `Floods_Report.pdf`, `Floods_Poster.pdf` (A1), `maintenance_map.png`, `evidence.json`, and `case_studies/` once run. |
-| `docs/USER_MANUAL.md` | How to use the dashboard. |
 | `requirements.txt` | Python dependencies (no PyTorch or geopandas needed). |
 
 ## Quick start
