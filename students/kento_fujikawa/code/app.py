@@ -6,7 +6,6 @@ points, density grid, heat map, optional Sentinel-1 layers); Earth Engine is onl
 user presses the satellite button.
 """
 
-import html
 import json
 import logging
 import math
@@ -212,7 +211,7 @@ st.markdown(
        --text:#f3f4f6; --muted:#aab1bb; --red:#e03a4e; --red2:#ff6475}
 .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {background:var(--bg); color:var(--text)}
 [data-testid="stHeader"] {background:var(--bg)}
-.block-container {padding-top:1.4rem; padding-bottom:calc(6rem + env(safe-area-inset-bottom)); max-width:1700px}
+.block-container {padding-top:1.4rem; padding-bottom:2rem; max-width:1700px}
 h1, h2, h3, h4, h5, h6 {color:var(--text)}
 .stApp .stMarkdown, .stApp .stMarkdown p, .stApp .stMarkdown li, .stApp label, .stApp label p,
 [data-testid="stWidgetLabel"] p, [data-testid="stMetricLabel"] p {color:var(--text)}
@@ -245,17 +244,6 @@ button[role="tab"][aria-selected="true"] {color:var(--red2)}
 [data-testid="stMetricValue"] {color:var(--red2)}
 [data-testid="stDataFrame"] {border:1px solid var(--line)}
 code {color:var(--red2); background:var(--panel2)}
-/* bottom project bar */
-.project-bar {position:fixed; left:0; right:0; bottom:0; z-index:20; padding-bottom:env(safe-area-inset-bottom);
-    background:var(--bg); border-top:1px solid var(--line); box-shadow:0 -4px 16px #000000aa}
-.project-tabs {display:flex; align-items:center; gap:.4rem; max-width:1700px; margin:0 auto; overflow-x:auto;
-    scrollbar-width:thin; padding:.5rem .75rem;
-    padding-inline:max(.75rem, env(safe-area-inset-left)) max(.75rem, env(safe-area-inset-right))}
-.project-tabs:focus-visible {outline:2px solid var(--red); outline-offset:-2px}
-.project-tab {flex:none; display:inline-flex; align-items:center; min-height:2.5rem; padding:0 .8rem; white-space:nowrap;
-    border:1px solid var(--line); border-radius:.5rem; font:inherit; font-size:.875rem; background:var(--panel); color:var(--text)}
-.project-tab[aria-current="page"] {background:var(--red); color:#fff; border-color:var(--red); font-weight:600}
-.project-tab:disabled {background:var(--panel); color:var(--muted); opacity:1; cursor:default}
 .project-label {font-size:.8rem; letter-spacing:.12em; color:var(--red2); margin-bottom:.3rem}
 </style>
 """,
@@ -564,13 +552,3 @@ with map_column:
     if clicked:
         st.caption(f"Selected location · {clicked['lat']:.5f}, {clicked['lng']:.5f}")
     st.caption("Dots are events coloured by cause. Click one for its summary. Draw an orange rectangle to choose a satellite area.")
-
-# Course project destinations; the shared dashboard connects these later.
-other_projects = ("Wildland–urban interface", "Major factories", "Oil and pipelines", "Railways and subways",
-                  "Hospitals", "Airports and airplanes", "Ships and ports", "Lakes, rivers, and ponds",
-                  "Real estate", "Farms", "Disaster change detection", "Wildfire history")
-project_tabs = "".join(f'<button type="button" class="project-tab" disabled>{html.escape(t)}</button>'
-                       for t in other_projects)
-st.html('<nav class="project-bar" aria-label="Course projects"><div class="project-tabs" tabindex="0" '
-        'role="group" aria-label="Project tabs"><span class="project-tab" aria-current="page">Flood history</span>'
-        f"{project_tabs}</div></nav>")
