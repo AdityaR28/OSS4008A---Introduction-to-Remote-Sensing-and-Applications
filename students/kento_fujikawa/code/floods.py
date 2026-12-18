@@ -112,8 +112,8 @@ SAR_DEFAULTS = {
 # Four events with day-level dates after 2015 that serve as the case studies. Each is
 # resolved against the data at run time by (year, locality, province).
 CASE_STUDIES = [
-    {"id": "ottawa_2019", "label": "Ottawa River freshet, Gatineau/Ottawa (2019)",
-     "year": 2019, "locality": "Gatineau", "province": "QC", "half_km": 8},
+    {"id": "ottawa_2019", "label": "Ottawa River freshet, Rigaud QC (2019)",
+     "year": 2019, "locality": "Rigaud", "province": "QC", "half_km": 10},
     {"id": "saint_john_2018", "label": "Saint John River freshet, Maugerville NB (2018)",
      "year": 2018, "locality": "Maugerville", "province": "NB", "half_km": 8},
     {"id": "bc_2021", "label": "Atmospheric river, Abbotsford BC (2021)",
@@ -848,22 +848,50 @@ def public_result(result):
     return {k: v for k, v in result.items() if not k.startswith("_") and k != "tiles"}
 
 
-def sar_thumbnail(result, size=900):
-    """PNG bytes: the 'after' radar image with detected flooding in cyan (for the report)."""
-    import ee
-
-    layers = result["_ee"]
-    background = layers["after"].visualize(min=-25, max=0)
-    overlay = layers["flood"].selfMask().visualize(palette=["00d5ff"], opacity=0.85)
-    url = ee.ImageCollection([background, overlay]).mosaic().getThumbURL(
-        {"region": layers["region"], "dimensions": size, "format": "png"})
-    reply = requests.get(url, timeout=120)
-    reply.raise_for_status()
+def _thumbnail_png(image, region, size):
+    """Download one rendered image as PNG bytes. Earth Engine's own error text is kept if it refuses."""
+    url = image.getThumbURL({"region": region, "dimensions": size, "format": "png"})
+    reply = requests.get(url, timeout=180)
+    if not reply.ok:
+        raise RuntimeError(f"HTTP {reply.status_code}: {reply.text[:200]}")
     return reply.content
 
 
+def sar_thumbnail(result, size=900):
+    """The 'after' radar image with detected flooding in cyan, as (PNG bytes, note).
+
+    Tries one combined image first; if Earth Engine refuses, builds it from two images here;
+    if the flood overlay alone fails, returns the radar image and says so in the note."""
+    import ee
+
+    layers = result["_ee"]
+    west, south, east, north = result["bounds"]
+    region = [[west, south], [east, south], [east, north], [west, north]]
+    background = layers["after"].visualize(min=-25, max=0)
+    overlay = layers["flood"].selfMask().visualize(palette=["00d5ff"], opacity=0.85)
+    try:
+        return _thumbnail_png(ee.ImageCollection([background, overlay]).mosaic(), region, size), None
+    except Exception as first:
+        note = f"combined image failed ({type(first).__name__}: {str(first)[:160]}); "
+    from PIL import Image
+
+    base = Image.open(io.BytesIO(_thumbnail_png(background, region, size))).convert("RGBA")
+    try:
+        top = Image.open(io.BytesIO(_thumbnail_png(overlay, region, size))).convert("RGBA")
+        base = Image.alpha_composite(base, top.resize(base.size))
+        note += "built from two images"
+    except Exception as second:
+        note += f"flood overlay missing ({type(second).__name__}: {str(second)[:160]})"
+    buffer = io.BytesIO()
+    base.convert("RGB").save(buffer, "PNG")
+    return buffer.getvalue(), note
+
+
 def run_case_studies(project, data, ids=None, project_id=EE_PROJECT, service_account_json=""):
-    """Run the Sentinel-1 analysis for the configured case studies and save the evidence."""
+    """Run the Sentinel-1 analysis for the configured case studies and save the evidence.
+
+    The flooded-area numbers are saved as soon as they exist. A problem with the preview image is
+    recorded as a note and never turns a finished analysis into a failure."""
     initialize_imagery(project_id, service_account_json)
     folder = Path(project) / OUTPUT_DIR / "case_studies"
     folder.mkdir(parents=True, exist_ok=True)
@@ -876,12 +904,21 @@ def run_case_studies(project, data, ids=None, project_id=EE_PROJECT, service_acc
         outcome = {"study": study, "event_id": event["event_id"], "locality": place["locality"],
                    "event_start": event["start"].strftime("%Y-%m-%d"),
                    "event_end": None if end is None else end.isoformat(), "cause": event["cause"]}
+        png_path = folder / f"{study['id']}.png"
+        png_path.unlink(missing_ok=True)                 # never show a picture left over from an older run
         try:
             result = sar_flood_extent(bounds, event["start"].date(), end)
             outcome.update(public_result(result), status="ok")
-            (folder / f"{study['id']}.png").write_bytes(sar_thumbnail(result))
         except Exception as error:      # keep going: one failed scene should not stop the others
             outcome.update(status="failed", reason=f"{type(error).__name__}: {str(error)[:300]}")
+        else:
+            try:
+                png, note = sar_thumbnail(result)
+                png_path.write_bytes(png)
+                if note:
+                    outcome["thumbnail_note"] = note
+            except Exception as error:
+                outcome["thumbnail_note"] = f"no image: {type(error).__name__}: {str(error)[:300]}"
         write_json(folder / f"{study['id']}.json", outcome)
         saved.append(outcome)
     return saved
@@ -1823,6 +1860,10 @@ CHALLENGES = [
     ("Mixed date precision",
      "Start dates are given as a year, a month or a day. The loader records the precision, and satellite analysis is "
      "offered only for day-level dates after Sentinel-1 coverage began."),
+    ("Choosing where to look",
+     "The first Ottawa River case study was centred on the Gatineau place point in the dense Ottawa-Hull urban core and detected only 0.08 km2 of "
+     "flooding, because radar cannot see water between buildings. The area was moved to Rigaud, a river floodplain listed in the same flood event. "
+     "This choice was made after seeing the first result, and the Gatineau result is kept here as an example of the method's urban limit."),
     ("A probability that sounds more certain than it is",
      "The first version showed a single flood-likelihood percentage. Testing it on past years (predict from earlier data, then compare "
      "with what was recorded) showed it works well when the chance is high, under-predicts when the chance is low (the record keeps growing), "
@@ -2065,16 +2106,20 @@ def generate_report(project, data=None, evidence=None):
         rows = [["Case study", "Event dates", "Pass", "Images before / after", "Flooded area (km2)", "Status"]]
         for c in cases:
             ok = c.get("status") == "ok"
+            has_image = Path(c["_png"]).exists()
             rows.append([c["study"]["label"], f"{c['event_start']} to {c['event_end'] or 'not given'}",
                          c.get("orbit_pass", "-"), f"{c['before']['images']} / {c['after']['images']}" if ok else "-",
-                         f"{c['flooded_area_km2']:.2f}" if ok else "-", "ok" if ok else "failed: " + c.get("reason", "")[:70]])
+                         f"{c['flooded_area_km2']:.2f}" if ok else "-",
+                         ("ok" if has_image else "ok, preview image unavailable") if ok else "failed: " + c.get("reason", "")[:70]])
         story += [table(rows, [1.9 * inch, 1.2 * inch, 0.8 * inch, 0.9 * inch, 0.8 * inch, 0.9 * inch]), Spacer(1, 6)]
         for c in cases:
             if c.get("status") == "ok" and Path(c["_png"]).exists():
                 story += [Image(str(c["_png"]), width=3.6 * inch, height=3.6 * inch),
                           para(f"{c['study']['label']}: flooded pixels (cyan) over the Sentinel-1 VV image after the event. "
                                f"Area {c['aoi_area_km2']} km2; {c['flooded_area_km2']:.2f} km2 flagged.", small)]
-        story.append(para("These areas are screening estimates from radar change detection. They have not been compared with surveyed flood extents."))
+        story.append(para("These areas are screening estimates from radar change detection. They have not been compared with surveyed flood extents. "
+                          "Radar sees flooded open ground well and flooded buildings or dense forest poorly, so a small area in a built-up setting means "
+                          "'little detected', not 'little flooded'."))
     else:
         story += [para("The four case studies below were chosen from the database (day-level dates, 2015 onward, a named community with a recorded location). "
                        "Their Sentinel-1 runs need Google Earth Engine access and were not run for this build. Run the case-study cell in the notebook "
@@ -2123,10 +2168,10 @@ def generate_poster(project, data=None, evidence=None):
     evidence = evidence or run_checks(project)
     events, _ = _chart_set(data)
     summary = summarize(events, *DEFAULT_YEARS)
-    big = {"per_year": chart_per_year(events, *DEFAULT_YEARS, size=(9, 4.2), fontsize=13, dpi=160),
+    big = {"per_year": chart_per_year(events, *DEFAULT_YEARS, size=(9, 3.5), fontsize=13, dpi=160),
            "map": chart_map(data, events, size=(8, 6.4), fontsize=13, dpi=160),
-           "causes": chart_causes(events, size=(7, 2.9), fontsize=13, dpi=160),
-           "provinces": chart_provinces(events, size=(7, 3.3), fontsize=13, dpi=160),
+           "causes": chart_causes(events, size=(7, 2.4), fontsize=13, dpi=160),
+           "provinces": chart_provinces(events, size=(7, 2.8), fontsize=13, dpi=160),
            "seasons": chart_seasons(events, size=(7, 3.8), fontsize=13, dpi=160)}
     width, height = landscape(A1)
     out = project / OUTPUT_DIR / "Floods_Poster.pdf"
@@ -2192,7 +2237,10 @@ def generate_poster(project, data=None, evidence=None):
                   f"{summary['with_evacuations']} record evacuations. Busiest year: {summary['peak_year']['year']} ({summary['peak_year']['events']} events).", x2, y)
     y = picture(big["per_year"], x2, y - 10, col)
     y = picture(big["provinces"], x2, y - 10, col)
-    ends["column 2"] = picture(big["causes"], x2, y - 10, col)
+    y = picture(big["causes"], x2, y - 10, col)
+    y = heading("Trust and limits", x2, y - 5)
+    ends["column 2"] = paragraph(f"{evidence['passed']} of {evidence['total']} automated checks pass. Counts show what was reported, not a census. "
+                                 "Satellite results are screening estimates, not yet validated.", x2, y)
 
     # Column 3: seasons, satellite case studies, limits, how to use
     y = heading("Seasons and causes", x3, top)
@@ -2200,28 +2248,37 @@ def generate_poster(project, data=None, evidence=None):
                   f"About {atlantic_share(events):.0%} of coastal-storm events touch an Atlantic province.", x3, y)
     y = picture(big["seasons"], x3, y - 10, col)
     y = heading("Satellite case studies", x3, y - 15)
-    cases = [c for c in load_case_results(project) if c.get("status") == "ok" and Path(c["_png"]).exists()]
-    if cases:
-        size = (col - 20) / 2
-        for k, c in enumerate(cases[:4]):
-            cx, cy = x3 + (k % 2) * (size + 20), y - (k // 2) * (size + 60)
-            pdf.drawImage(str(c["_png"]), cx, cy - size, width=size, height=size)
-            pdf.setFont("Helvetica", 18)
+    done = [c for c in load_case_results(project) if c.get("status") == "ok"]
+    cases = [c for c in done if Path(c["_png"]).exists()][:4]
+    if cases:                                           # one compact row of thumbnails, each with its place and flooded area
+        gap_img = 15
+        size = (col - gap_img * (len(cases) - 1)) / len(cases)
+        for k, c in enumerate(cases):
+            cx = x3 + k * (size + gap_img)
+            pdf.drawImage(str(c["_png"]), cx, y - size, width=size, height=size)
             pdf.setFillColor(ink)
-            pdf.drawString(cx, cy - size - 22, f"{c['study']['id'].replace('_', ' ')}: {c['flooded_area_km2']:.1f} km2")
-        y -= (2 * (size + 60) if len(cases) > 2 else size + 60)
+            pdf.setFont("Helvetica-Bold", 17)
+            pdf.drawString(cx, y - size - 24, f"{c['locality']} {c['study']['year']}")
+            pdf.setFont("Helvetica", 17)
+            pdf.drawString(cx, y - size - 46, f"{c['flooded_area_km2']:.1f} km2 flagged")
+        y -= size + 80
+        missing = [c for c in done if c not in cases]
+        if missing:
+            y = paragraph("No preview image: " + "; ".join(f"{c['locality']} {c['study']['year']} {c['flooded_area_km2']:.1f} km2" for c in missing) + ".", x3, y)
+        else:
+            y = paragraph("Cyan = flooding detected by Sentinel-1 change detection (screening estimate).", x3, y)
+    elif done:
+        y = paragraph("Flooded area flagged by Sentinel-1 change detection (screening estimates): "
+                      + "; ".join(f"{c['locality']} {c['study']['year']} {c['flooded_area_km2']:.1f} km2" for c in done) + ".", x3, y)
     else:
         y = paragraph("Four events from 2018-2022 (Ottawa River, Saint John River, British Columbia and Red River) are set up for "
                       "Sentinel-1 flood mapping. Results appear here after the notebook's case-study cell is run.", x3, y)
-    y = heading("Trust and limits", x3, y - 15)
-    y = paragraph(f"{evidence['passed']} of {evidence['total']} automated checks pass. Counts show what was reported, not a census of floods. "
-                  "Satellite results are screening estimates and are not yet validated against surveyed flood extents.", x3, y)
     y = heading("Try it", x3, y - 15)
     ends["column 3"] = paragraph("Open the dashboard, press Overall, Decade, 5 years or 1 year, filter by province or cause, check the Predict tab, "
                                  "and ask the assistant, for example: 'What is the chance of a flood in Nova Scotia in the next 5 years?'", x3, y)
-    for name, low in ends.items():                      # fail loudly instead of printing over the footer
-        if low < 135:
-            raise RuntimeError(f"Poster {name} overflows the footer by {135 - low:.0f} points")
+    if any(low < 135 for low in ends.values()):         # fail loudly instead of printing over the footer
+        raise RuntimeError("Poster text or images overflow the footer (points of room left per column): "
+                           + ", ".join(f"{name} {low - 135:.0f}" for name, low in ends.items()))
     pdf.setFillColor(ink)
     pdf.rect(0, 0, width, 110, fill=1, stroke=0)
     pdf.setFillColor(colors.white)
@@ -2271,5 +2328,7 @@ def main():
     print("done")
 
 
-if __name__ == "__main__":
+# Run the command line only when started from a terminal. A notebook kernel also reports
+# __name__ == "__main__" but passes its own arguments, which must not be parsed here.
+if __name__ == "__main__" and "ipykernel" not in sys.modules and "google.colab" not in sys.modules:
     main()
