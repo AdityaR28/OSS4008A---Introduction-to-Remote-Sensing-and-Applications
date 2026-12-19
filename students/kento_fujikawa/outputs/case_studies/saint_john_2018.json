@@ -1,0 +1,61 @@
+{
+  "study": {
+    "id": "saint_john_2018",
+    "label": "Saint John River freshet, Maugerville NB (2018)",
+    "year": 2018,
+    "locality": "Maugerville",
+    "province": "NB",
+    "half_km": 8
+  },
+  "event_id": "a4a570a5-1433-493f-ab56-26a979d0cb7c",
+  "locality": "Maugerville",
+  "event_start": "2018-04-27",
+  "event_end": "2018-05-12",
+  "cause": "freshet",
+  "kind": "sar",
+  "bounds": [
+    -66.54596748675098,
+    45.80130249524806,
+    -66.3395330336528,
+    45.945032283246626
+  ],
+  "orbit_pass": "ASCENDING",
+  "flooded_area_km2": 10.831,
+  "aoi_area_km2": 256.0,
+  "before": {
+    "start": "2018-03-13",
+    "end": "2018-04-26",
+    "images": 3,
+    "dates": [
+      "2018-03-24",
+      "2018-04-05",
+      "2018-04-17"
+    ]
+  },
+  "after": {
+    "start": "2018-04-27",
+    "end": "2018-05-12",
+    "images": 2,
+    "dates": [
+      "2018-04-29",
+      "2018-05-11"
+    ]
+  },
+  "parameters": {
+    "before_days": 45,
+    "min_after_days": 14,
+    "max_after_days": 30,
+    "drop_db": 3.0,
+    "water_db": -16.0,
+    "max_slope_deg": 5.0,
+    "occurrence_max": 25,
+    "min_pixels": 10
+  },
+  "collections": [
+    "COPERNICUS/S1_GRD",
+    "JRC/GSW1_4/GlobalSurfaceWater",
+    "USGS/SRTMGL1_003"
+  ],
+  "generated_utc": "2026-12-19 01:14",
+  "status": "ok"
+}

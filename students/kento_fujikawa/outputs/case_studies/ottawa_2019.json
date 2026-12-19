@@ -1,0 +1,63 @@
+{
+  "study": {
+    "id": "ottawa_2019",
+    "label": "Ottawa River freshet, Rigaud QC (2019)",
+    "year": 2019,
+    "locality": "Rigaud",
+    "province": "QC",
+    "half_km": 10
+  },
+  "event_id": "e2b5ca76-5e6c-4d72-8e77-cbdfd176fa0b",
+  "locality": "Rigaud",
+  "event_start": "2019-04-14",
+  "event_end": "2019-05-01",
+  "cause": "freshet",
+  "kind": "sar",
+  "bounds": [
+    -74.42614539100862,
+    45.39516543731011,
+    -74.16988628811305,
+    45.57482767230832
+  ],
+  "orbit_pass": "ASCENDING",
+  "flooded_area_km2": 0.372,
+  "aoi_area_km2": 400.0,
+  "before": {
+    "start": "2019-02-28",
+    "end": "2019-04-13",
+    "images": 6,
+    "dates": [
+      "2019-03-03",
+      "2019-03-10",
+      "2019-03-15",
+      "2019-03-22",
+      "2019-03-27",
+      "2019-04-08"
+    ]
+  },
+  "after": {
+    "start": "2019-04-14",
+    "end": "2019-05-01",
+    "images": 1,
+    "dates": [
+      "2019-04-26"
+    ]
+  },
+  "parameters": {
+    "before_days": 45,
+    "min_after_days": 14,
+    "max_after_days": 30,
+    "drop_db": 3.0,
+    "water_db": -16.0,
+    "max_slope_deg": 5.0,
+    "occurrence_max": 25,
+    "min_pixels": 10
+  },
+  "collections": [
+    "COPERNICUS/S1_GRD",
+    "JRC/GSW1_4/GlobalSurfaceWater",
+    "USGS/SRTMGL1_003"
+  ],
+  "generated_utc": "2026-12-19 01:14",
+  "status": "ok"
+}

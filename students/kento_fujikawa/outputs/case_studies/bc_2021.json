@@ -1,0 +1,67 @@
+{
+  "study": {
+    "id": "bc_2021",
+    "label": "Atmospheric river, Abbotsford BC (2021)",
+    "year": 2021,
+    "locality": "Abbotsford",
+    "province": "BC",
+    "half_km": 10
+  },
+  "event_id": "24659e0e-0f24-4a49-b54c-720613c1b4c6",
+  "locality": "Abbotsford",
+  "event_start": "2021-11-16",
+  "event_end": "2021-12-02",
+  "cause": "heavy rain",
+  "kind": "sar",
+  "bounds": [
+    -122.4221452543394,
+    48.962008288775316,
+    -122.14800910037306,
+    49.14167052377352
+  ],
+  "orbit_pass": "DESCENDING",
+  "flooded_area_km2": 15.538,
+  "aoi_area_km2": 400.0,
+  "before": {
+    "start": "2021-10-02",
+    "end": "2021-11-15",
+    "images": 10,
+    "dates": [
+      "2021-10-06",
+      "2021-10-11",
+      "2021-10-18",
+      "2021-10-23",
+      "2021-10-30",
+      "2021-11-04",
+      "2021-11-11"
+    ]
+  },
+  "after": {
+    "start": "2021-11-16",
+    "end": "2021-12-02",
+    "images": 6,
+    "dates": [
+      "2021-11-16",
+      "2021-11-22",
+      "2021-11-23",
+      "2021-11-28"
+    ]
+  },
+  "parameters": {
+    "before_days": 45,
+    "min_after_days": 14,
+    "max_after_days": 30,
+    "drop_db": 3.0,
+    "water_db": -16.0,
+    "max_slope_deg": 5.0,
+    "occurrence_max": 25,
+    "min_pixels": 10
+  },
+  "collections": [
+    "COPERNICUS/S1_GRD",
+    "JRC/GSW1_4/GlobalSurfaceWater",
+    "USGS/SRTMGL1_003"
+  ],
+  "generated_utc": "2026-12-19 01:15",
+  "status": "ok"
+}
