@@ -1,0 +1,337 @@
+{
+  "generated_utc": "2026-12-19 01:15",
+  "software": {
+    "python": "3.13.18",
+    "pandas": "2.2.3",
+    "numpy": "2.4.6"
+  },
+  "data": {
+    "file": "data/historical_flood_event_en.gpkg",
+    "sha256": "fb2d9f0b8eeff65c71853b7c19f55076a0d5cb35448a6f975260b3fb6ebf9a5b",
+    "events": 1684,
+    "locations": 7844,
+    "first_year": 1696,
+    "last_year": 2025,
+    "events_since_1980": 1202
+  },
+  "checks": [
+    {
+      "name": "Event rows loaded match the file",
+      "passed": true,
+      "detail": "1684 of 1684"
+    },
+    {
+      "name": "Location rows loaded match the file",
+      "passed": true,
+      "detail": "7844 of 7844"
+    },
+    {
+      "name": "Event identifiers are unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Every location belongs to a known event",
+      "passed": true,
+      "detail": "0 orphans"
+    },
+    {
+      "name": "All locations lie inside Canada's extent",
+      "passed": true,
+      "detail": "lon -140.5 to -52.7, lat 42.0 to 68.4"
+    },
+    {
+      "name": "EPSG:3978 inverse then forward returns the original coordinates (< 1 m)",
+      "passed": true,
+      "detail": "max drift 0.0000 m"
+    },
+    {
+      "name": "Decoded coordinates agree with real city locations (< 10 km)",
+      "passed": true,
+      "detail": "Calgary 1.0 km, Winnipeg 1.1 km, Gatineau 5.2 km"
+    },
+    {
+      "name": "Years are within the expected range",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Start dates agree with the year field (> 99%)",
+      "passed": true,
+      "detail": "100.00%"
+    },
+    {
+      "name": "Province codes are all valid",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "Flood causes are all known",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "Death and evacuation fields use yes / no / unknown",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Province counts follow the counting rule (event counted once per province)",
+      "passed": true,
+      "detail": "1719 province-event pairs"
+    },
+    {
+      "name": "Filter agrees with a brute-force count",
+      "passed": true,
+      "detail": "45 events"
+    },
+    {
+      "name": "Time slider periods cover 1980-2025 exactly once (Total range)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Time slider periods cover 1980-2025 exactly once (By decade)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Time slider periods cover 1980-2025 exactly once (By 5 years)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Time slider periods cover 1980-2025 exactly once (By year)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Trend test is repeatable",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Assistant validator rejects unknown or out-of-range commands",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Assistant validator accepts valid commands (and orders years)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Assistant answer matches a direct count",
+      "passed": true,
+      "detail": "**100 flood events** are recorded from 2000 to 2025 in Nova Scotia, affecting 479 places. "
+    },
+    {
+      "name": "All case studies resolve to day-dated events in the Sentinel-1 era",
+      "passed": true,
+      "detail": "4 of 4"
+    },
+    {
+      "name": "Area validator rejects too-large, too-small, outside-Canada and invalid boxes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "CSV export has one row per displayed event",
+      "passed": true,
+      "detail": "1684 rows"
+    },
+    {
+      "name": "GeoJSON export contains no NaN values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Run details record the data checksum",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Prediction follows 1 - exp(-rate x years), stays within 0-1 and grows with the horizon",
+      "passed": true,
+      "detail": "1 year 0.364, 5 years 0.896"
+    },
+    {
+      "name": "Prediction ignores years after its reference period (no look-ahead)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Prediction back-test runs on past data for any, freshet and fatal floods",
+      "passed": true,
+      "detail": "any flood: more accurate than baseline; freshet: more accurate than baseline; deaths: less accurate than baseline"
+    },
+    {
+      "name": "Assistant prediction answer matches a direct calculation",
+      "passed": true,
+      "detail": "69%"
+    },
+    {
+      "name": "Assistant validator limits the prediction horizon to 1-10 years",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "passed": 32,
+  "total": 32,
+  "summary_default_view": {
+    "years": [
+      1980,
+      2025
+    ],
+    "events": 1202,
+    "locations_affected": 5940,
+    "with_deaths": 27,
+    "with_evacuations": 239,
+    "top_provinces": [
+      {
+        "province": "Quebec",
+        "events": 464
+      },
+      {
+        "province": "Ontario",
+        "events": 195
+      },
+      {
+        "province": "Nova Scotia",
+        "events": 191
+      },
+      {
+        "province": "New Brunswick",
+        "events": 118
+      },
+      {
+        "province": "British Columbia",
+        "events": 109
+      }
+    ],
+    "causes": {
+      "heavy rain": 463,
+      "freshet": 449,
+      "unknown": 103,
+      "coastal storm": 89,
+      "beaver dam failure": 40,
+      "frazil": 33,
+      "municipal water main break": 19,
+      "dam failure": 6
+    },
+    "peak_year": {
+      "year": 2023,
+      "events": 63
+    },
+    "trend": {
+      "slope_per_decade": 4.37,
+      "spearman_rho": 0.45,
+      "p_value": 0.0035,
+      "years": 46
+    }
+  },
+  "prediction_backtest": {
+    "any flood": {
+      "horizon": 5,
+      "cause": "All",
+      "impact": "any",
+      "cases": 286,
+      "origins": [
+        2000,
+        2021
+      ],
+      "mean_predicted": 0.772,
+      "observed_rate": 0.839,
+      "brier": 0.113,
+      "baseline_brier": 0.135,
+      "skill": 0.166,
+      "verdict": "more accurate than",
+      "bins": [
+        {
+          "label": "below 50%",
+          "cases": 64,
+          "predicted": 0.288,
+          "observed": 0.516
+        },
+        {
+          "label": "50-90%",
+          "cases": 59,
+          "predicted": 0.703,
+          "observed": 0.763
+        },
+        {
+          "label": "above 90%",
+          "cases": 163,
+          "predicted": 0.987,
+          "observed": 0.994
+        }
+      ]
+    },
+    "freshet": {
+      "horizon": 5,
+      "cause": "freshet",
+      "impact": "any",
+      "cases": 286,
+      "origins": [
+        2000,
+        2021
+      ],
+      "mean_predicted": 0.668,
+      "observed_rate": 0.682,
+      "brier": 0.167,
+      "baseline_brier": 0.217,
+      "skill": 0.232,
+      "verdict": "more accurate than",
+      "bins": [
+        {
+          "label": "below 50%",
+          "cases": 93,
+          "predicted": 0.27,
+          "observed": 0.398
+        },
+        {
+          "label": "50-90%",
+          "cases": 81,
+          "predicted": 0.682,
+          "observed": 0.667
+        },
+        {
+          "label": "above 90%",
+          "cases": 112,
+          "predicted": 0.99,
+          "observed": 0.929
+        }
+      ]
+    },
+    "deaths": {
+      "horizon": 5,
+      "cause": "All",
+      "impact": "deaths",
+      "cases": 286,
+      "origins": [
+        2000,
+        2021
+      ],
+      "mean_predicted": 0.129,
+      "observed_rate": 0.231,
+      "brier": 0.189,
+      "baseline_brier": 0.178,
+      "skill": -0.062,
+      "verdict": "less accurate than",
+      "bins": [
+        {
+          "label": "below 50%",
+          "cases": 282,
+          "predicted": 0.123,
+          "observed": 0.234
+        },
+        {
+          "label": "50-90%",
+          "cases": 4,
+          "predicted": 0.525,
+          "observed": 0.0
+        }
+      ]
+    }
+  }
+}
