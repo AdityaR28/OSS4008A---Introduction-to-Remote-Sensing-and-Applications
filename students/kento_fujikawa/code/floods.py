@@ -867,7 +867,8 @@ def sar_thumbnail(result, size=900):
     layers = result["_ee"]
     west, south, east, north = result["bounds"]
     region = [[west, south], [east, south], [east, north], [west, north]]
-    background = layers["after"].visualize(min=-25, max=0)
+    # A palette makes the radar layer three-band RGB like the overlay; a plain one-band stretch cannot be mixed with it.
+    background = layers["after"].visualize(min=-25, max=0, palette=["000000", "ffffff"])
     overlay = layers["flood"].selfMask().visualize(palette=["00d5ff"], opacity=0.85)
     try:
         return _thumbnail_png(ee.ImageCollection([background, overlay]).mosaic(), region, size), None
